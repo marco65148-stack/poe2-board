@@ -1,0 +1,11 @@
+{
+  "available": ["1_0"],
+  "default": "1_0",
+  "files": {
+    "1_0": {
+      "url": "./data/tree-1_0.min.json",
+      "bytes": 762333,
+      "nodes": 5000
+    }
+  }
+}
