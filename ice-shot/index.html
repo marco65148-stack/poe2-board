@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>僧侶・夏烏拉侍僧 冰霜射擊 完整攻略｜流亡黯道 2</title>
+<meta name="description" content="僧侶・夏烏拉侍僧冰霜射擊九階段養成：置頂防雷、現在階段判斷器、互動壓血計算器、屬性缺口檢查、國際服價格快照與毒爆箭矢轉職比較，勾選進度自動保存。">
+<meta name="theme-color" content="#0e0c0a">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,2 30,16 16,30 2,16' fill='%235cc8f2' stroke='%23c8a45d' stroke-width='2'/%3E%3C/svg%3E">
+<style>@font-face{font-family:"BoardSerif";src:url("./assets/board-serif.woff2") format("woff2");font-display:swap}</style>
+<link rel="stylesheet" href="./assets/styles.css">
+<script src="./assets/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="#top" aria-label="回到頁首"><span class="brand-gem" aria-hidden="true"></span>冰霜射擊養成</a>
+    <nav class="jump" aria-label="區塊導覽">
+      <a href="#stages">階段</a><a href="#boss">打王</a><a href="#compare" aria-label="轉職比較">比較</a><a href="#gear">裝備</a><a href="#maps">地圖</a><a href="#sources">出處</a>
+    </nav>
+    <a class="btn btn-home" href="https://marco65148-stack.github.io/poe2-board/" target="_blank" rel="noopener">回養成中心</a>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <section id="top" class="hero panel" aria-labelledby="hero-title">
+    <p class="eyebrow" id="hero-class">僧侶・夏烏拉侍僧</p>
+    <h1 id="hero-title">僧侶・夏烏拉侍僧 冰霜射擊 完整攻略</h1>
+    <p class="sub" id="hero-sub"></p>
+    <div class="meta-row" id="hero-meta"></div>
+    <div class="progress" aria-live="polite">
+      <div class="progress-label"><span>總進度</span><strong id="total-count">0／0</strong></div>
+      <div class="bar" role="progressbar" aria-label="全部勾選清單的完成度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="total-bar"><i></i></div>
+    </div>
+  </section>
+
+  <section id="warnings" class="warns" aria-labelledby="warn-h">
+    <h2 id="warn-h" class="warn-h">置頂 3 大防雷</h2>
+    <ol class="warn-list" id="warn-list"></ol>
+  </section>
+
+  <div id="load-error" class="panel error" role="alert" hidden></div>
+
+  <section id="tools" class="block" aria-labelledby="tools-h">
+    <h2 id="tools-h" class="sec-h">快速上手與懶人工具</h2>
+    <div class="folds">
+      <details class="fold" id="quick"><summary>30 秒看懂玩法</summary><div class="fold-body" id="quick-body"></div></details>
+      <details class="fold" id="asc"><summary>換昇華教學：武聖 → 夏烏拉</summary><div class="fold-body" id="asc-body"></div></details>
+    </div>
+    <div class="grid g2 tools">
+      <div id="stage-finder" class="panel tool"></div>
+      <div id="stat-check" class="panel tool"></div>
+    </div>
+  </section>
+
+  <section id="stages" class="block" aria-labelledby="stages-h">
+    <h2 id="stages-h" class="sec-h">九階段養成</h2>
+    <div class="stage-tabs" id="stage-tabs" role="tablist" aria-label="選擇養成階段"></div>
+    <div id="stage-view" role="tabpanel" tabindex="-1"></div>
+  </section>
+
+  <section id="boss" class="block" aria-labelledby="boss-h">
+    <h2 id="boss-h" class="sec-h">打王連招與壓血計算器</h2>
+    <div id="boss-view"></div>
+  </section>
+
+  <section id="compare" class="block" aria-labelledby="compare-h">
+    <h2 id="compare-h" class="sec-h">毒爆箭矢與冰霜射擊轉職比較</h2>
+    <div id="compare-view"><p class="panel tiny">比較表載入中…</p></div>
+  </section>
+
+  <section id="gear" class="block" aria-labelledby="gear-h">
+    <h2 id="gear-h" class="sec-h">異界裝備升級順序與能力值總表</h2>
+    <div id="gear-view"><p class="panel tiny">裝備資料載入中…</p></div>
+    <div id="prices" class="panel prices" aria-label="國際服近期價格快照"><p class="tiny">價格快照載入中…</p></div>
+    <div id="stat-view"></div>
+  </section>
+
+  <section id="maps" class="block" aria-labelledby="maps-h">
+    <h2 id="maps-h" class="sec-h">避開地圖詞綴快速檢查</h2>
+    <div id="maps-view"></div>
+  </section>
+</main>
+
+<footer id="sources" class="foot">
+  <div class="wrap" id="foot-view"></div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><p class="panel error">這個頁面需要開啟瀏覽器的指令碼功能才能顯示內容。</p></noscript>
+</body>
+</html>
