@@ -1,0 +1,48 @@
+# Deploy poe2-board static site to GitHub Pages (public, no login required).
+name: Deploy GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build static artifact
+        run: |
+          rm -rf _site
+          mkdir -p _site
+          cp -r index.html assets data _site/
+          touch _site/.nojekyll
+          python3 - <<'PY'
+          import base64, os
+          for root, _, files in os.walk('_site'):
+              for fn in files:
+                  if fn.endswith('.b64'):
+                      src = os.path.join(root, fn)
+                      dst = src[:-4]
+                      with open(src, 'r', encoding='ascii') as f:
+                          data = base64.b64decode(f.read().strip())
+                      with open(dst, 'wb') as out:
+                          out.write(data)
+                      os.remove(src)
+          PY
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
