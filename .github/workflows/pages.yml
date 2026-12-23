@@ -1,4 +1,4 @@
-# Deploy poe2-board static site to GitHub Pages (public, no login required).
+# Deploy poe2-board static site (and /ice-shot/ guide) to GitHub Pages (public, no login required).
 name: Deploy GitHub Pages
 on:
   push:
@@ -38,6 +38,13 @@ jobs:
                           out.write(data)
                       os.remove(src)
           PY
+          if [ -d ice-shot ]; then
+            cp -r ice-shot _site/ice-shot
+            mkdir -p _site/ice-shot/assets
+            for f in OFL.txt board-serif.woff2 bronze_frame.webp button_plate.webp divider_gem.webp ember_vignette.webp gem_socket.webp medallion_base.webp obsidian_stone_tile.webp rare_header.webp unique_header.webp; do
+              cp "_site/assets/$f" "_site/ice-shot/assets/$f"
+            done
+          fi
       - uses: actions/configure-pages@v5
         with:
           enablement: true
