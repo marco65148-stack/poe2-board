@@ -1,4 +1,4 @@
-# Deploy poe2-board static site (and /ice-shot/ guide) to GitHub Pages (public, no login required).
+# Deploy poe2-board static site (shell index.html + board.html + /ice-shot/ guide + builds/) to GitHub Pages (public, no login required).
 name: Deploy GitHub Pages
 on:
   push:
@@ -23,7 +23,8 @@ jobs:
         run: |
           rm -rf _site
           mkdir -p _site
-          cp -r index.html assets data _site/
+          cp -r index.html board.html assets data _site/
+          if [ -d builds ]; then cp -r builds _site/builds; fi
           touch _site/.nojekyll
           python3 - <<'PY'
           import base64, os

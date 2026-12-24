@@ -2,15 +2,20 @@
 <html lang="zh-Hant">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#07080B" />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%2307080B'/><path d='M16 4l3 8 8 3-8 3-3 8-3-8-8-3 8-3z' fill='none' stroke='%23C8A45C' stroke-width='1.6'/></svg>" />
     <title>流亡黯道 2 養成中心</title>
-    <script type="module" crossorigin src="./assets/index-BwgK_J6M.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-D5Iys_sh.css">
+    <link rel="stylesheet" href="./assets/shell.css" />
+    <script src="./assets/shell.js" defer></script>
   </head>
   <body>
-    <div id="r4-sprite" hidden></div>
-    <div id="app"></div>
+    <header class="shell-bar">
+      <span class="shell-label" id="shell-label">流派切換</span>
+      <div class="shell-tabs" id="shell-tabs" role="tablist" aria-labelledby="shell-label"></div>
+      <span class="shell-note" id="shell-note" role="status" hidden></span>
+    </header>
+    <main class="shell-stage" id="shell-stage"></main>
+    <noscript><p class="shell-noscript">這個頁面需要開啟瀏覽器的指令碼功能才能顯示內容。</p></noscript>
   </body>
 </html>
