@@ -33,6 +33,7 @@ li{margin:.25em 0}
 .jump a{flex:0 0 auto;color:var(--ivory2);text-decoration:none;padding:8px 6px;min-height:40px;border-radius:6px;font-size:.9rem;white-space:nowrap}
 .jump a:hover{color:var(--ice);background:rgba(92,200,242,.08)}
 .btn-home{margin-left:auto}
+.embedded .btn-home{display:none}
 
 /* 按鈕 */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:6px 14px;border-radius:8px;border:1px solid var(--gold);background:linear-gradient(#2a2117,#17120d);color:var(--gold-l);font:600 .95rem/1.2 var(--sans);text-decoration:none;cursor:pointer;box-shadow:inset 0 1px 0 rgba(233,206,143,.25),0 0 0 1px #000;transition:background .2s,box-shadow .2s,color .2s}

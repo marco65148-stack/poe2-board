@@ -1,6 +1,8 @@
 /* 僧侶・夏烏拉侍僧 冰霜射擊攻略頁：首屏資料來自 ./assets/build_data.json，下方區塊資料（比較表、價格、版本、裝備總表、影片章節）捲到附近或閒置時才載入 ./assets/extras.json */
 (() => {
   'use strict';
+  // 單獨開啟時 index.html 已導向外殼，不必再讀資料
+  if (document.documentElement.classList.contains('redirecting')) return;
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const NUM = '一二三四五六七八九';
