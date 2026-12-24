@@ -1,0 +1,42 @@
+/* 統一外殼：頂部流派切換列＋下方內嵌頁面 */
+@font-face{font-family:"BoardSerif";src:url("./board-serif.woff2") format("woff2");font-display:swap}
+:root{
+--bg:#07080B;--bg2:#0e0c0a;--gold:#C8A45C;--gold-l:#e9ce8f;--bronze:#5a4630;
+--ivory2:#d6c3a0;--dim:#8a7a62;--ice:#5cc8f2;--vio:#a778e8;
+--serif:"BoardSerif","Noto Serif TC","Source Han Serif TC","PMingLiU",serif}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);color:var(--ivory2);font-family:var(--serif)}
+
+.shell-bar{flex:0 0 auto;height:42px;display:flex;align-items:center;gap:10px;padding:0 12px;min-width:0;
+  background:linear-gradient(#0e0c0a,#090908);border-bottom:1px solid rgba(200,164,92,.55);box-shadow:0 1px 0 rgba(0,0,0,.6)}
+.shell-label{flex:0 0 auto;font-size:.75rem;letter-spacing:.12em;color:var(--dim);white-space:nowrap}
+.shell-tabs{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:6px;height:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.shell-tabs::-webkit-scrollbar{display:none}
+.shell-tab{flex:0 0 auto;height:30px;padding:0 12px;display:inline-flex;align-items:baseline;gap:8px;line-height:28px;white-space:nowrap;cursor:pointer;
+  font:inherit;font-size:.92rem;letter-spacing:.06em;color:var(--dim);background:transparent;border:1px solid transparent;border-radius:6px;
+  transition:color .2s,background .2s,border-color .2s,box-shadow .2s}
+.shell-tab small{font-size:.72rem;letter-spacing:.04em;opacity:.75;display:none}
+.shell-tab:hover{color:var(--ivory2);background:rgba(200,164,92,.06)}
+.shell-tab:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+/* 選中：預設古銅金 */
+.shell-tab[aria-selected="true"]{color:var(--gold-l);border-color:rgba(200,164,92,.7);
+  background:linear-gradient(rgba(200,164,92,.18),rgba(200,164,92,.06));box-shadow:inset 0 -2px 0 var(--gold),0 0 10px rgba(200,164,92,.18)}
+/* 選中：冰藍紫 */
+.shell-tab[data-theme="ice"][aria-selected="true"]{color:#c9eefc;border-color:rgba(92,200,242,.65);
+  background:linear-gradient(rgba(92,200,242,.16),rgba(167,120,232,.10));box-shadow:inset 0 -2px 0 var(--ice),0 0 10px rgba(167,120,232,.25)}
+.shell-tab[data-theme="ice"]:focus-visible{outline-color:var(--ice)}
+.shell-note{flex:0 1 auto;min-width:0;font-size:.75rem;color:#e3b04b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.shell-stage{flex:1 1 auto;min-height:0;position:relative;overflow:hidden}
+.shell-frame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:var(--bg)}
+.shell-frame[hidden]{display:none}
+.shell-noscript{margin:16px;color:var(--ivory2)}
+
+@media (min-width:1024px){.shell-tab small{display:inline}}
+@media (max-width:767px){
+  .shell-bar{height:44px;gap:8px;padding:0 8px}
+  .shell-label{font-size:.7rem;letter-spacing:.06em}
+  .shell-tab{height:32px;line-height:30px;padding:0 10px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
