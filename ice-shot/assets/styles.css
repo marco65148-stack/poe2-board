@@ -278,3 +278,8 @@ td.bad{color:var(--red)}
  html{scroll-behavior:auto}
  *,*::before,*::after{animation:none!important;transition:none!important}
 }
+
+ /* Round 1: next action, clear invalid estimated results */
+.hero-next{margin-top:10px;padding:8px 10px;border-left:3px solid var(--ice-d);background:rgba(42,138,184,.1);border-radius:6px}
+.hero-next p{font-size:.9rem;line-height:1.4;margin:2px 0 6px}.hero-next .btn{min-height:44px}.lamp-box[data-ok=invalid]{border-color:var(--amber);background:rgba(227,176,75,.1)}.lamp-box[data-ok=invalid] b{color:var(--amber)}
+input[aria-invalid=true]{outline:2px solid var(--red);outline-offset:1px}

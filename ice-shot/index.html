@@ -11,8 +11,9 @@
 <script>(function(){var d=document.documentElement,f;try{f=window.self!==window.top}catch(e){f=true}
 if(f||/[?&]embed=1(&|$)/.test(location.search)){d.className+=' embedded'}else{d.className+=' redirecting';location.replace('../?build=ice-shot'+location.hash)}})();</script>
 <style>@font-face{font-family:"BoardSerif";src:url("./assets/board-serif.woff2") format("woff2");font-display:swap}.redirecting body{visibility:hidden}</style>
-<link rel="stylesheet" href="./assets/styles.css">
-<script src="./assets/app.js" defer></script>
+<link rel="stylesheet" href="./assets/styles.css?v=round1">
+<script src="./assets/ice-math.js?v=round1" defer></script>
+<script src="./assets/app.js?v=round1" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">跳到主要內容</a>
@@ -32,10 +33,12 @@ if(f||/[?&]embed=1(&|$)/.test(location.search)){d.className+=' embedded'}else{d.
     <h1 id="hero-title">僧侶・夏烏拉侍僧 冰霜射擊 完整攻略</h1>
     <p class="sub" id="hero-sub"></p>
     <div class="meta-row" id="hero-meta"></div>
+    <p id="hero-source" class="tiny"></p>
     <div class="progress" aria-live="polite">
-      <div class="progress-label"><span>總進度</span><strong id="total-count">0／0</strong></div>
-      <div class="bar" role="progressbar" aria-label="全部勾選清單的完成度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="total-bar"><i></i></div>
+      <div class="progress-label"><span>九階段進度</span><strong id="total-count">0／0</strong></div>
+      <div class="bar" role="progressbar" aria-label="九階段主要清單的完成度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="total-bar"><i></i></div>
     </div>
+    <div id="hero-next" class="hero-next" hidden><b>目前階段下一步</b><p id="hero-next-text"></p><button id="hero-next-go" class="btn sm ice" type="button">前往階段</button></div>
   </section>
 
   <section id="warnings" class="warns" aria-labelledby="warn-h">

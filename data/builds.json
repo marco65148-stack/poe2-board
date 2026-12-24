@@ -1,7 +1,7 @@
 {
   "title": "流派切換",
   "builds": [
-    { "id": "poison-bow", "label": "毒爆箭矢", "subtitle": "夏烏拉侍僧・即時同步", "src": "./board.html", "default": true, "acceptSyncHash": true, "theme": "gold" },
-    { "id": "ice-shot", "label": "冰霜射擊", "subtitle": "夏烏拉侍僧・完整攻略", "src": "./ice-shot/index.html", "embedParam": true, "theme": "ice" }
+    { "id": "poison-bow", "label": "毒爆箭矢", "subtitle": "夏烏拉侍僧・支援角色同步", "src": "./board.html", "default": true, "acceptSyncHash": true, "theme": "gold" },
+    { "id": "ice-shot", "label": "冰霜射擊", "subtitle": "夏烏拉侍僧・固定攻略", "src": "./ice-shot/index.html", "embedParam": true, "theme": "ice" }
   ]
 }

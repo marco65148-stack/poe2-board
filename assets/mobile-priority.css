@@ -1,0 +1,25 @@
+/* Round 1: responsive presentation only. The existing compiled calculator,
+   live/demo state and all three actions stay untouched. Scoped to the overview
+   section's documented DOM so other sections and desktop keep their order. */
+@media (max-width: 767px) {
+  .app-shell > .section:has(> .poe-res-panel) {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .app-shell > .section > .poe-lintel:has(+ .poe-res-panel),
+  .app-shell > .section > .poe-res-panel {
+    order: -1;
+  }
+  .app-shell > .section > .poe-res-panel {
+    gap: 6px;
+    padding: 10px 12px 14px;
+    margin: 4px 0 8px;
+  }
+  .app-shell > .section > .poe-res-panel .poe-res-row {
+    min-height: 38px;
+  }
+  .app-shell > .section > .poe-next-steps .poe-step button {
+    min-height: 44px;
+  }
+}

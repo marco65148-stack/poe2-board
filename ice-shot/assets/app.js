@@ -12,7 +12,11 @@
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 無痕模式等情況無法保存，忽略 */ } }
   };
   let D, cur, step = 0, mapFilter = 'all', extrasP = null, extrasDone = false;
-  const checks = store.get(KC, {}) || {};
+  const savedChecks = store.get(KC, {});
+  const checks = Object.create(null);
+  if (savedChecks && typeof savedChecks === 'object' && !Array.isArray(savedChecks)) {
+    Object.keys(savedChecks).forEach(k => { if (savedChecks[k] === true) checks[k] = true; });
+  }
   const EXTRA_IDS = ['compare', 'compare-view', 'gear', 'gear-view', 'prices', 'stat-view', 'patch', 'sources'];
 
   /* ---------- 小工具 ---------- */
@@ -66,7 +70,9 @@
     $('#hero-class').textContent = m.classAscendancy;
     $('#hero-title').textContent = m.title;
     $('#hero-sub').textContent = m.subtitle;
-    $('#hero-meta').innerHTML = tag(m.version, 'gold') + tag('資料更新 ' + m.dataDate, 'ice') + tag(`${D.stages.length} 個階段`, 'vio');
+    $('#hero-meta').innerHTML = tag(m.version, 'gold') + tag('資料更新 ' + m.dataDate, 'ice') + tag(`${D.stages.length} 個階段`, 'vio') + tag('固定攻略・非角色同步', 'amber');
+    $('#hero-source').innerHTML = '攻略來源：<a href="#sources">查看來源與版本日期</a>。資料不是你的即時角色面板。';
+    updateHeroNext();
     $('#warn-list').innerHTML = (D.topWarnings || []).map((w, i) => `<li class="wcard"><span class="wnum" aria-hidden="true">${i + 1}</span><div><b>${esc(w.title)}</b><p>${esc(w.text)}</p></div></li>`).join('');
     $('#quick-body').innerHTML = `<ol class="qs">${D.quickSummary.map(q => `<li>${esc(q.text)}</li>`).join('')}</ol>`;
 
@@ -81,6 +87,15 @@
       <h4>${esc(sk.title)}</h4>${table([['比較', 'aspect'], ['先點武聖', 'martialFirst'], ['直接夏烏拉', 'chayulaFirst']], sk.rows)}
       <p class="note">${esc(sk.note)}</p>
       <p class="tiny">${esc(a.ruleNote)}</p>`;
+  }
+
+  function updateHeroNext() {
+    const s = getStage();
+    if (!s) { $('#hero-next').hidden = true; return; }
+    $('#hero-next').hidden = false;
+    $('#hero-next-text').textContent = (D.stageFinder.next || {})[s.id] || s.top3Actions[0] || '';
+    $('#hero-next-go').dataset.goto = s.id;
+    $('#hero-next-go').textContent = '前往' + stageLabel(s);
   }
 
   /* ---------- 懶人工具：現在階段判斷器 ---------- */
@@ -116,18 +131,26 @@
     updateStatCheck();
   }
   function updateStatCheck() {
-    const c = D.statCheck, vals = {}, saved = {};
+    const c = D.statCheck, vals = {}, saved = {}, invalid = [];
     SC.forEach(([n, k]) => {
-      const v = $('#sc-' + k).value.trim();
-      if (v !== '' && isFinite(+v)) { vals[n] = +v; saved[k] = v; }
+      const el = $('#sc-' + k), v = el.value.trim();
+      const nValue = Poe2IceMath.boundedInteger(v, 0, 999);
+      const bad = el.validity.badInput || (v !== '' && nValue === null);
+      el.setAttribute('aria-invalid', String(bad));
+      if (bad) invalid.push(n);
+      else if (nValue !== null) { vals[n] = nValue; saved[k] = v; }
     });
     store.set(KT, saved);
     const out = $('#sc-result');
-    if (!Object.keys(vals).length) { out.innerHTML = '<p class="tiny">填入任一數字，就會立刻對照門檻。</p>'; return; }
+    const alert = invalid.length ? '<p class="sc-sum bad">' + esc(invalid.join('、')) + '請輸入 0～999 的整數；其他有效欄位仍依輸入對照。</p>' : '';
+    if (!Object.keys(vals).length) {
+      out.innerHTML = alert || '<p class="tiny">填入任一數字，就會立刻對照門檻。</p>';
+      return;
+    }
     const rows = c.items.filter(it => it.stat in vals).map(it => ({ ...it, gap: Math.ceil(it.need - vals[it.stat]) }));
     const short = rows.filter(r => r.gap > 0).sort((a, b) => (!!a.ref - !!b.ref) || a.need - b.need);
     const fine = rows.filter(r => r.gap <= 0);
-    out.innerHTML = (short.length
+    out.innerHTML = alert + (short.length
       ? `<p class="sc-sum bad">有 ${short.length} 項不夠，從最上面先處理：</p>`
       : '<p class="sc-sum good">你填的數字目前都達標。</p>') +
       `<ul class="sc-list">${short.map(r => `<li class="bad"><b>${esc(r.stat)}差 ${r.gap} 點</b>　${esc(r.label)}（要 ${r.need}）${r.ref ? tag('參考', 'vio') : ''}<br><span class="tiny">${esc(r.fix)}</span></li>`).join('')}${fine.map(r => `<li class="good">✔ ${esc(r.stat)} ${r.need}：${esc(r.label)}，夠了</li>`).join('')}</ul>`;
@@ -203,7 +226,7 @@
     if (!D.stages.some(s => s.id === id)) return;
     cur = id; store.set(KS, id);
     document.querySelectorAll('.stab').forEach(b => { const on = b.dataset.stage === id; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
-    renderStage(); renderBossVariants();
+    renderStage(); renderBossVariants(); updateHeroNext();
     if (focus) document.getElementById('tab-' + id).focus();
   }
 
@@ -230,7 +253,7 @@
       </div>
       <div class="calc-out">
         <div class="nums"><div><span>保留生命</span><strong id="ll-reserved"></strong></div><div><span>剩餘生命</span><strong id="ll-remain"></strong></div></div>
-        <div id="ll-status" class="lamp-box" data-ok="true"></div>
+        <div id="ll-status" class="lamp-box" data-ok="invalid" role="status" aria-live="polite"></div>
         <p class="tiny" id="ll-sum"></p>
         <p class="note">${esc(c.note)}</p>
       </div>
@@ -238,20 +261,27 @@
   }
   function updateCalc() {
     const c = D.bossCombo.lowLifeToggle.lowLifeCalc, qm = c.qualityMax || 20;
-    let q = parseFloat($('#ll-quality').value);
-    if (!isFinite(q)) q = 0;
-    q = Math.min(qm, Math.max(0, q));
+    const input = $('#ll-quality');
+    const q = Poe2IceMath.boundedInteger(input.value, 0, qm);
+    const st = $('#ll-status');
+    input.setAttribute('aria-invalid', String(q === null));
+    if (q === null) {
+      $('#ll-reserved').textContent = '—';
+      $('#ll-remain').textContent = '—';
+      st.dataset.ok = 'invalid';
+      st.innerHTML = '<b>請輸入有效品質</b><small>品質必須是 0～' + qm + ' 的整數；暫不判定壓血。</small>';
+      $('#ll-sum').textContent = '';
+      return;
+    }
     $('#ll-quality-range').value = q;
     const on = c.supports.filter(x => $('#ll-' + x.id).checked);
-    const base = c.baseReservation + on.reduce((s, x) => s + x.extra, 0);
-    const reserved = Math.min(100, base * Math.round(c.lifeFactor * 100) / (100 + q));
-    const remain = 100 - reserved, ok = remain < c.threshold;
+    const result = Poe2IceMath.lowLife(c, q, on.map(x => x.id));
+    const { base, reserved, remain, ok } = result;
     $('#ll-reserved').textContent = fmt(reserved) + '%';
     $('#ll-remain').textContent = fmt(remain) + '%';
-    const st = $('#ll-status');
     st.dataset.ok = String(ok);
-    st.innerHTML = `<span class="lamp" aria-hidden="true"></span><b>${ok ? '成功：貧血成立' : '失敗：壓不住'}</b><small>剩餘 ${fmt(remain)}%，${ok ? '低於' : '沒有低於'} ${c.threshold}%${ok ? '' : '，補齊輔助或降低品質再算一次'}</small>`;
-    $('#ll-sum').textContent = `基礎保留總和 ${base} ＝ 鬼魂之舞 ${c.baseReservation}${on.map(x => ` ＋ ${x.name} ${x.extra}`).join('')}；品質 ${q}`;
+    st.innerHTML = '<span class="lamp" aria-hidden="true"></span><b>' + (ok ? '估算成功：貧血成立' : '估算失敗：壓不住') + '</b><small>剩餘 ' + fmt(remain) + '%，' + (ok ? '不高於' : '高於') + c.threshold + '%' + (ok ? '' : '，補齊輔助或降低品質再算一次') + '。請以實際遊戲面板確認。</small>';
+    $('#ll-sum').textContent = '基礎保留總和 ' + base + ' ＝ 鬼魂之舞 ' + c.baseReservation + on.map(x => ' ＋ ' + x.name + ' ' + x.extra).join('') + '；品質 ' + q;
   }
   function renderBoss() {
     const b = D.bossCombo, w = b.weaponSet2Fire, m = b.mappingLoop, l = b.lowLifeToggle, t = l.lifeTable;
@@ -274,11 +304,11 @@
       <h3>${esc(l.title)}：互動壓血計算器</h3>
       <p class="warn">${esc(l.warning)}</p><p>${esc(l.principle)}</p>
       ${calcHtml(l)}
-      <div class="formula"><p><b>公式：</b>${esc(l.formula)}</p><p>${esc(l.formulaBase)}</p>
+      <div class="formula"><p class="tiny">估算依據：${esc(D.meta.version)} 攻略整理 ${esc(D.meta.dataDate)}；<a href="#sources">查看原始攻略與資料版本</a>。未計入其他裝備或天賦的保留效率、實際生命整數取整；不能取代遊戲面板。35% 門檻參考 <a href="https://poe2db.tw/us/Low_life" target="_blank" rel="noopener noreferrer">PoE2DB 遊戲詞條鏡像</a>、<a href="https://www.poe2wiki.net/wiki/List_of_keywords" target="_blank" rel="noopener noreferrer">PoE2 Wiki 關鍵字</a>（非官方，尚待實機核對）。</p><p><b>公式：</b>${esc(l.formula)}</p><p>${esc(l.formulaBase)}</p>
         <ul class="fx">${l.formulaExamples.map(x => `<li class="${x.ok ? 'good' : 'bad'}">${esc(x.label)}：保留 ${esc(x.reserved)}，剩 ${esc(x.remain)}（${x.ok ? '過關' : '失敗'}）</li>`).join('')}</ul></div>
       <h4>壓血前確認</h4>
       <ul class="req">${l.requirements.map(r => `<li class="${r.critical ? 'crit' : ''}">${r.critical ? tag('缺一不可', 'red') : tag('確認', '')}${esc(r.text)}</li>`).join('')}</ul>
-      <h4>剩餘生命對照（35% 以下才算壓住）</h4>
+      <h4>剩餘生命對照（35% 或以下才算壓住）</h4>
       ${table([['組合', 'label'], ['基礎保留總和', 'base'], ...t.columns.map((c, i) => [c, r => r.values[i]])], t.rows, { plain: true, cellCls: (r, j) => j < 2 ? '' : (r.ok[j - 2] ? 'good' : 'bad') })}
       <p class="tiny">${esc(t.note)}</p>
       <h4>${esc(l.armourBreak.title)}</h4><p>${esc(l.armourBreak.text)}</p>
@@ -339,7 +369,7 @@
     const p = D.priceSnapshot;
     const vc = v => /大坑/.test(v) ? 'red' : /壓血/.test(v) ? 'vio' : 'ok';
     $('#prices').innerHTML = `
-      <h3>${esc(p.title)} ${tag(p.dateRange, 'ice')}</h3><p class="tiny">${esc(p.intro)}</p>
+      <h3>${esc(p.title)} ${tag('歷史快照・非即時', 'amber')} ${tag(p.dateRange, 'ice')}</h3><p class="tiny">攻略整理時保留的價格區間，未附逐筆原始市集紀錄；不能視為即時行情或成交保證。<a href="#sources">查看來源與整理日期</a>。</p>
       <div class="grid g2">${p.items.map(i => `<div class="price">
         <div class="price-top"><b>${esc(i.name)}</b>${tag(i.verdict, vc(i.verdict))}</div>
         <span class="price-v">${esc(i.price)}</span><p class="tiny">${esc(i.note)}</p>
@@ -478,7 +508,6 @@
     const t = e.target;
     if (t.id === 'll-quality-range') { $('#ll-quality').value = t.value; updateCalc(); }
     else if (t.id === 'll-quality') {
-      if (e.type === 'change') { const q = parseFloat(t.value); t.value = isFinite(q) ? Math.min(+t.max, Math.max(0, Math.round(q))) : 0; }
       updateCalc();
     } else if (t.id && t.id.startsWith('ll-')) updateCalc();
     else if (t.dataset && t.dataset.sc) updateStatCheck();
