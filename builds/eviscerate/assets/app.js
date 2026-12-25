@@ -13,7 +13,7 @@
   let D, cur, star, charges = 4, step = 0;
   const checks = Object.assign(Object.create(null), store.get('checks', {}));
 
-  const ico = Guide.icon;
+  const ico = Guide.icon, ph = Guide.phrase; // ph：標題換行時不把詞切開
   const SRC = { data: '數據', guide: '攻略', infer: '推論' };
   const srcTag = s => s ? `<span class="src-tag ${s}">${SRC[s]}</span>` : '';
   const tag = (t, c = '') => `<span class="tag ${c}">${esc(t)}</span>`;
@@ -46,7 +46,7 @@
     $('#hero-class').innerHTML = ico('dual') + '僧侶・夏烏拉侍僧';
     Guide.kpis($('#hero-kpi'), 'eviscerate');
     $('#hero-meta').innerHTML = tag(m.version, 'gold') + tag('資料更新 ' + m.date, 'ice') + tag(D.stages.length + ' 個階段') + tag('固定攻略・非角色同步', 'amber');
-    $('#warn-list').innerHTML = D.warnings.map((w, i) => `<li class="wcard"><span class="wnum" aria-hidden="true">${i + 1}</span><div><b>${esc(w.title)}</b><p>${esc(w.text)}</p></div></li>`).join('');
+    $('#warn-list').innerHTML = D.warnings.map((w, i) => `<li class="wcard"><span class="wnum" aria-hidden="true">${i + 1}</span><div><b>${ph(w.title)}</b><p>${esc(w.text)}</p></div></li>`).join('');
     $('#how-view').innerHTML = `<div class="flow">${D.flow.map(f => `<div class="flow-n">${ico(f.icon)}<div><b>${esc(f.title)}</b><span>${esc(f.text)}</span></div></div>`).join('<div class="flow-a" aria-hidden="true"></div>')}</div><p class="note">${esc(D.flowNote)}</p>`;
     $('#legend').innerHTML = `<span>${srcTag('data')}poe.ninja 真實角色統計</span><span>${srcTag('guide')}公開攻略或影片</span><span>${srcTag('infer')}本站整理者判斷</span>`;
   }
@@ -64,7 +64,7 @@
     // 等級先決定上限，裝備沒到位就往前退
     let i = [0, 1, 2, 3, 4][a.lv], tip = '';
     if (i >= 3 && (a.sword < 2 || !a.ring)) { i = 2; tip = '等級夠了，但艾格納或原罪還沒到位，先把這兩件補齊再往後看。'; }
-    else if (i === 4 && a.sword < 3) { i = 3; tip = '一把艾格納就很能打。屬性湊到 282／156（基礎版 42／33），再進雙巨劍。'; }
+    else if (i === 4 && a.sword < 3) { i = 3; tip = '一把艾格納就很能打。屬性湊到 282/156（基礎版 42/33），再進雙巨劍。'; }
     else if (i === 4) { i = 5; tip = '雙劍都裝上了，直接看畢業取捨。'; }
     const s = D.stages[i];
     $('#finder-result').innerHTML = `<p><b>你適合看：</b>${tag(label(s), 'gold')}<b>${esc(s.title)}</b></p>${tip ? `<p class="note">${esc(tip)}</p>` : ''}<button type="button" class="btn sm" data-goto="${s.id}">前往${label(s)}</button>`;
@@ -96,7 +96,7 @@
     const short = rows.filter(r => r.s || r.d);
     out.innerHTML = `<p class="sc-sum ${short.length ? 'bad' : 'good'}">${short.length ? `有 ${short.length} 項還裝不上` : '全部裝得上'}</p><ul class="sc-list">${rows.map(r => {
       const g = [r.s ? `力量差 ${r.s}` : '', r.d ? `敏捷差 ${r.d}` : ''].filter(Boolean).join('、');
-      return `<li class="${g ? 'bad' : 'good'}">${g ? `<b>${g}</b>　` : '✔ '}${esc(r.it.name)}（${r.n.str}／${r.n.dex}）</li>`;
+      return `<li class="${g ? 'bad' : 'good'}">${g ? `<b>${g}</b>　` : '✔ '}${esc(r.it.name)}（${r.n.str}/${r.n.dex}）</li>`;
     }).join('')}</ul>`;
   }
 
@@ -143,7 +143,7 @@
   const STAR_NOTE = `<b>路線怎麼來的：</b>大點、基石和珠寶插槽照 Nerotox 公開的 96 級配置（2026-12-21）。他沒公開先後順序，也沒列中間的小點，所以先點哪個、走哪條路是本站用最短路線排的${srcTag('infer')}。項鍊塗的「狂暴熊」不佔點數，沒有畫進去。`;
   function renderStage() {
     const s = stage();
-    $('#stage-view').innerHTML = `<div class="panel stage-panel"><div class="stage-head">${tag(label(s), 'gold')}<h3>${esc(s.title)}</h3></div>
+    $('#stage-view').innerHTML = `<div class="panel stage-panel"><div class="stage-head">${tag(label(s), 'gold')}<h3>${ph(s.title)}</h3></div>
       <p class="muted">這階段先做這 3 件事</p>
       <ol class="top3">${s.top3.map(t => `<li>${esc(t)}</li>`).join('')}</ol><p class="note" style="margin-top:12px">${srcTag(s.note[0]).replace('src-tag', 'src-tag n0')} ${esc(s.note[1])}</p></div>
       <div class="card"><h3>過關清單</h3><p class="muted" id="stage-count"></p><ul class="checks two">${s.checks.map((c, i) => `<li><button type="button" class="ck" role="checkbox" aria-checked="${!!checks[cid(s, i)]}" data-ck="${cid(s, i)}"><span>${esc(c)}</span></button></li>`).join('')}</ul></div>`;
@@ -180,7 +180,7 @@
   }
   function rest() {
     const c = D.combo, g = D.gear, u = D.usage;
-    $('#combo-view').innerHTML = `<div class="panel"><h3>${esc(c.map.title)}</h3><ol class="top3">${c.map.steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol></div><div class="panel"><h3>打王：四步一輪</h3><div class="steps4" id="steps4"></div>${list(c.tips)}</div>`;
+    $('#combo-view').innerHTML = `<div class="panel"><h3>${ph(c.map.title)}</h3><ol class="top3">${c.map.steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol></div><div class="panel"><h3>打王：四步一輪</h3><div class="steps4" id="steps4"></div>${list(c.tips)}</div>`;
     steps();
     $('#gear-view').innerHTML = `<div class="panel"><p class="muted">匯率：${esc(g.rate)}</p><div class="grid g2">${g.steps.map((x, i) => {
       const s = D.stages.find(y => y.id === x.stage);

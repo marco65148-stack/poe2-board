@@ -137,9 +137,9 @@ PATCHES = [
     ('示範：胸甲原本要 51 級才能裝', 'baseZh:"走私者外套"', 'baseZh:"蛇鱗外套"', 2),
     ('示範：胸甲的名稱', 'name:"稀有走私者外套（候選 1）"', 'name:"稀有蛇鱗外套（候選 1）"'),
     ('示範：38 級最多 60 精魂（第一、第三章各 30）', 'spirit:{total:100,reserved:60}', 'spirit:{total:60,reserved:60}'),
-    ('示範：來過的人手機裡存的是舊的示範角色，開頁時換成新的（自己勾過的獎勵不動）',
+    ('示範：來過的人手機裡存的是舊的示範角色，開頁時換成新的（自己勾過的獎勵不動：數量和示範附的一樣、時間也都沒變，才算沒動過）',
      'async seedIfEmpty(){if((await H()).length)return;',
-     'async refreshDemo(){const e=(await ot(Kt)).find(o=>o.source==="demo"),t=Re();if(!e||e.data?.demoVersion===t.demoVersion)return;await Ce("snapshots",{...e,generatedAt:t.generatedAt,receivedAt:T(),data:{...t,xmlHash:e.xmlHash}});const i=await ve(Kt),a=Object.values(i?.campaign.rewards??{});if(a.length&&a.every(r=>r.checked&&r.updatedAt===i.updatedAt)){i.campaign.rewards={},i.suggestions={};for(const r of ts)i.campaign.rewards[r]={checked:!0,updatedAt:i.updatedAt,source:"user"};await be(i)}}async seedIfEmpty(){if((await H()).length)return void await this.refreshDemo();'),
+     'async refreshDemo(){const e=(await ot(Kt)).find(o=>o.source==="demo"),t=Re();if(!e||e.data?.demoVersion===t.demoVersion)return;await Ce("snapshots",{...e,generatedAt:t.generatedAt,receivedAt:T(),data:{...t,xmlHash:e.xmlHash}});const i=await ve(Kt),a=Object.values(i?.campaign.rewards??{});if(a.length===(e.data?.demoTicks??3)&&a.every(r=>r.checked&&r.updatedAt===i.updatedAt)){i.campaign.rewards={},i.suggestions={};for(const r of ts)i.campaign.rewards[r]={checked:!0,updatedAt:i.updatedAt,source:"user"};await be(i)}}async seedIfEmpty(){if((await H()).length)return void await this.refreshDemo();'),
 ]
 
 # 示範角色整段換掉（說明, 開頭, 結尾, 中間換成什麼），內容在 tools/demo-character.json
@@ -151,7 +151,7 @@ SWAPS = [
     ('示範：武器組天賦和能力值小點', 'allocatedNodeIds:Qt,', '},generator:{', 'weaponSetNodes:' + js(DEMO['weaponSetNodes']) + ',attrChoice:' + js(DEMO['attrChoice'])),
     ('示範：已經拿過的獎勵', 'const ts=[', '],je={', js(DEMO['rewards'])[1:-1]),
     # 版本是內容算出來的，內容一改就跟著變，舊的示範角色才會被換掉
-    ('示範：版本', 'function Re(s=T()){return{', 'v:2,kind:"snapshot"', 'demoVersion:"' + hashlib.sha1((js(DEMO) + js([p[2] for p in PATCHES if p[0].startswith('示範')])).encode()).hexdigest()[:8] + '",'),
+    ('示範：版本', 'function Re(s=T()){return{', 'v:2,kind:"snapshot"', 'demoVersion:"' + hashlib.sha1((js(DEMO) + js([p[2] for p in PATCHES if p[0].startswith('示範')])).encode()).hexdigest()[:8] + '",demoTicks:ts.length,'),
 ]
 
 

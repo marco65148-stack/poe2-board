@@ -5,6 +5,7 @@
   if (document.documentElement.classList.contains('redirecting')) return;
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const ph = Guide.phrase; // 標題用：換行時不把詞切開
   const NUM = '一二三四五六七八九';
   const KS = 'chayulaIceShot.stage', KC = 'chayulaIceShot.checks', KF = 'chayulaIceShot.finder', KT = 'chayulaIceShot.stats';
   const store = {
@@ -23,7 +24,7 @@
   const list = (a, tag = 'ul', cls = '') => a && a.length ? `<${tag}${cls ? ` class="${cls}"` : ''}>${a.map(x => `<li>${esc(x)}</li>`).join('')}</${tag}>` : '';
   const link = (url, label, cls = 'btn sm mk') => `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
   const tag = (t, c = '') => `<span class="tag ${c}">${esc(t)}</span>`;
-  const card = (title, body, cls = '') => `<div class="card ${cls}">${title ? `<h3>${esc(title)}</h3>` : ''}${body}</div>`;
+  const card = (title, body, cls = '') => `<div class="card ${cls}">${title ? `<h3>${ph(title)}</h3>` : ''}${body}</div>`;
   const ck = (id, text) => `<li><button type="button" class="ck" role="checkbox" aria-checked="${!!checks[id]}" data-ck="${esc(id)}"><span>${esc(text)}</span></button></li>`;
   const stageLabel = s => `階段${NUM[s.index - 1]}`;
   const hlNum = t => esc(t).replace(/(\d+(?:\.\d+)?\s?(?:敏捷|點|級|項|%))/g, '<b class="hl">$1</b>');
@@ -76,7 +77,7 @@
     $('#hero-meta').innerHTML = tag(m.version, 'gold') + tag('資料更新 ' + m.dataDate, 'ice') + tag(`${D.stages.length} 個階段`) + tag('固定攻略・非角色同步', 'amber');
     $('#hero-source').innerHTML = '攻略來源：<a href="#sources">查看來源與版本日期</a>。資料不是你的即時角色面板。';
     updateHeroNext();
-    $('#warn-list').innerHTML = (D.topWarnings || []).map((w, i) => `<li class="wcard"><span class="wnum" aria-hidden="true">${i + 1}</span><div><b>${esc(w.title)}</b><p>${esc(w.text)}</p></div></li>`).join('');
+    $('#warn-list').innerHTML = (D.topWarnings || []).map((w, i) => `<li class="wcard"><span class="wnum" aria-hidden="true">${i + 1}</span><div><b>${ph(w.title)}</b><p>${esc(w.text)}</p></div></li>`).join('');
     $('#quick-body').innerHTML = `<ol class="qs">${D.quickSummary.map(q => `<li>${esc(q.text)}</li>`).join('')}</ol>`;
 
     const a = D.ascendancySwitchGuide, sk = a.skipOption;
@@ -87,7 +88,7 @@
       <h4>換昇華步驟</h4><ol class="checks">${a.steps.map(s => ck(s.id, s.text)).join('')}</ol>
       <h4>四次昇華順序</h4>${table([['次序', 'order'], ['選擇', 'pick'], ['時機', 'when']], a.ascendancyOrder)}
       <h4>紫炎與激怒</h4>${list(a.purpleFlameAndEmbitter)}
-      <h4>${esc(sk.title)}</h4>${table([['比較', 'aspect'], ['先點武聖', 'martialFirst'], ['直接夏烏拉', 'chayulaFirst']], sk.rows)}
+      <h4>${ph(sk.title)}</h4>${table([['比較', 'aspect'], ['先點武聖', 'martialFirst'], ['直接夏烏拉', 'chayulaFirst']], sk.rows)}
       <p class="note">${esc(sk.note)}</p>
       <p class="tiny">${esc(a.ruleNote)}</p>`;
   }
@@ -104,7 +105,7 @@
   /* ---------- 懶人工具：現在階段判斷器 ---------- */
   function renderFinder() {
     const f = D.stageFinder, saved = store.get(KF, {}) || {};
-    $('#stage-finder').innerHTML = `<h3>${esc(f.title)}</h3><p class="tiny">${esc(f.intro)}</p>
+    $('#stage-finder').innerHTML = `<h3>${ph(f.title)}</h3><p class="tiny">${esc(f.intro)}</p>
       <div class="fq">${f.questions.map(q => `<label class="field"><span>${esc(q.label)}</span><select id="finder-${q.id}">${q.options.map((o, i) => `<option value="${i}"${+saved[q.id] === i ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`).join('')}</div>
       <button type="button" class="btn gold" id="finder-go">看我現在該看哪一階段</button>
       <div id="finder-result" class="finder-result" aria-live="polite"></div>`;
@@ -127,7 +128,7 @@
   const SC = [['力量', 'str'], ['敏捷', 'dex'], ['智慧', 'int'], ['精魂', 'spirit']];
   function renderStatCheck() {
     const c = D.statCheck, saved = store.get(KT, {}) || {};
-    $('#stat-check').innerHTML = `<h3>${esc(c.title)}</h3><p class="tiny">${esc(c.intro)}</p>
+    $('#stat-check').innerHTML = `<h3>${ph(c.title)}</h3><p class="tiny">${esc(c.intro)}</p>
       <div class="sc-in">${SC.map(([n, k]) => `<label class="field"><span>${n}</span><input type="number" id="sc-${k}" data-sc="${k}" inputmode="numeric" min="0" max="999" placeholder="數字" value="${esc(saved[k] ?? '')}"></label>`).join('')}</div>
       <div id="sc-result" class="sc-result" aria-live="polite"></div>
       <details class="fold"><summary>魔力不夠怎麼辦</summary><div class="fold-body">${list(c.manaTips)}</div></details>`;
@@ -192,7 +193,7 @@
 
     $('#stage-view').innerHTML = `
     <div class="panel stage-panel">
-      <div class="stage-head">${tag(stageLabel(s), 'gold')}<h3>${esc(s.title)}</h3><span class="muted">${esc(s.levelRange)}</span></div>
+      <div class="stage-head">${tag(stageLabel(s), 'gold')}<h3>${ph(s.title)}</h3><span class="muted">${esc(s.levelRange)}</span></div>
       <p class="muted">這階段先做這 3 件事</p>
       <ol class="top3">${s.top3Actions.map(t => `<li>${esc(t)}</li>`).join('')}</ol>
     </div>
@@ -297,7 +298,7 @@
     const flow = b.steps.map(s => s.title).join(' → ');
     $('#boss-view').innerHTML = `
     <div class="panel">
-      <h3>打王三連技：${esc(flow)}</h3>
+      <h3>${ph('打王三連技：' + flow)}</h3>
       <p>${esc(b.principle)}</p><p class="tiny">點任一步驟可放大強調，四步一次看完。</p>
       <div class="steps4" id="steps4"></div>
       <div class="grid g2">
@@ -310,17 +311,17 @@
       ${card(w.title, `<p class="note">${esc(w.unlock)}</p>${list(w.howItWorks)}<h4>什麼時候切</h4>${list(w.whenToSwap)}<p class="tiny">${esc(w.caution)}</p>`)}
     </div>
     <div class="panel" id="lowlife">
-      <h3>${esc(l.title)}：互動壓血計算器</h3>
+      <h3>${ph(l.title + '：互動壓血計算器')}</h3>
       <p class="warn">${esc(l.warning)}</p><p>${esc(l.principle)}</p>
       ${calcHtml(l)}
       <div class="formula"><p class="tiny">估算依據：${esc(D.meta.version)} 攻略整理 ${esc(D.meta.dataDate)}；<a href="#sources">查看原始攻略與資料版本</a>。未計入其他裝備或天賦的保留效率、實際生命整數取整；不能取代遊戲面板。35% 門檻依遊戲 1.0.1 的繁中關鍵字說明，另見 <a href="https://poe2db.tw/us/Low_life" target="_blank" rel="noopener noreferrer">PoE2DB</a>。</p><p><b>公式：</b>${esc(l.formula)}</p><p>${esc(l.formulaBase)}</p>
         <ul class="fx">${l.formulaExamples.map(x => `<li class="${x.ok ? 'good' : 'bad'}">${esc(x.label)}：保留 ${esc(x.reserved)}，剩 ${esc(x.remain)}（${x.ok ? '過關' : '失敗'}）</li>`).join('')}</ul></div>
       <h4>壓血前確認</h4>
       <ul class="req">${l.requirements.map(r => `<li class="${r.critical ? 'crit' : ''}">${r.critical ? tag('缺一不可', 'red') : tag('確認', '')}${esc(r.text)}</li>`).join('')}</ul>
-      <h4>剩餘生命對照（%，35 或以下才算壓住）</h4>
-      <div class="tbl-wrap"><table class="fit"><thead><tr><th scope="col">鬼魂之舞<br>品質</th>${t.columns.map(c => `<th scope="col">${esc(c.replace('品質 ', ''))}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r => `<tr><th scope="row">${esc(r.label)}<small>基礎保留 ${esc(r.base)}</small></th>${r.values.map((v, i) => `<td class="${r.ok[i] ? 'good' : 'bad'}">${esc(String(v).replace('%', ''))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+      <h4>剩餘生命 %（35 或以下才算壓住）</h4>
+      <div class="tbl-wrap"><table class="fit"><thead><tr><th scope="col">鬼魂之舞<br>品質</th>${t.columns.map(c => `<th scope="col">${esc(c.replace('品質 ', ''))}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r => `<tr><th scope="row">${ph(r.label)}<small>基礎保留 ${esc(r.base)}</small></th>${r.values.map((v, i) => `<td class="${r.ok[i] ? 'good' : 'bad'}">${esc(String(v).replace('%', ''))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
       <p class="tiny">${esc(t.note)}</p>
-      <h4>${esc(l.armourBreak.title)}</h4><p>${esc(l.armourBreak.text)}</p>
+      <h4>${ph(l.armourBreak.title)}</h4><p>${esc(l.armourBreak.text)}</p>
       <details class="fold"><summary>實機畫面算式核對</summary><div class="fold-body">${table([['畫面', 'screen'], ['算式', 'formula'], ['遊戲顯示', 'shown']], l.verification)}<p class="tiny">${esc(l.verificationNote)}</p></div></details>
     </div>`;
     renderSteps(); renderBossVariants(); updateCalc();
@@ -331,7 +332,7 @@
     const c = D.comparisonWithPoison, p = D.patchNotes;
     $('#compare-view').innerHTML = `
     <div class="panel">
-      <h3>${esc(c.title)}</h3><p>${esc(c.scenario)}</p><p class="tiny">${esc(c.sourceNote)}</p>
+      <h3>${ph(c.title)}</h3><p>${esc(c.scenario)}</p><p class="tiny">${esc(c.sourceNote)}</p>
       ${table([['比較項目', 'aspect'], ['冰霜射擊', 'iceShot'], ['毒爆箭矢', 'poison']], c.dimensions, { cls: 'cmp' })}
       <div class="verdict"><h4>結論</h4><p>${esc(c.conclusion)}</p><p class="tiny">${esc(c.trialTip)}</p></div>
     </div>
@@ -341,7 +342,7 @@
       ${card('必須重買或重洗', list(c.mustRebuyOrReset))}
     </div>
     <div class="panel"><h3>轉職前 3 件必做檢查</h3><ul class="checks">${c.preSwitchChecks.map(x => ck(x.id, x.text)).join('')}</ul></div>
-    ${p ? `<div class="panel" id="patch"><h3>${esc(p.title)}</h3><ul class="req">${p.items.map(i => `<li>${tag(i.tag, 'ice')}${i.text ? esc(i.text) : ''}${list(i.points)}</li>`).join('')}</ul></div>` : ''}`;
+    ${p ? `<div class="panel" id="patch"><h3>${ph(p.title)}</h3><ul class="req">${p.items.map(i => `<li>${tag(i.tag, 'ice')}${i.text ? esc(i.text) : ''}${list(i.points)}</li>`).join('')}</ul></div>` : ''}`;
   }
 
   /* ---------- 裝備、價格與能力值（延後載入） ---------- */
@@ -378,7 +379,7 @@
     const p = D.priceSnapshot;
     const vc = v => /大坑/.test(v) ? 'red' : /壓血/.test(v) ? 'acc' : 'ok';
     $('#prices').innerHTML = `
-      <h3>${esc(p.title)}</h3><p class="tag-row">${tag('歷史快照・非即時', 'amber')}${tag(p.dateRange, 'ice')}</p><p class="tiny">攻略整理時保留的價格區間，未附逐筆原始市集紀錄；不能視為即時行情或成交保證。<a href="#sources">查看來源與整理日期</a>。</p>
+      <h3>${ph(p.title)}</h3><p class="tag-row">${tag('歷史快照・非即時', 'amber')}${tag(p.dateRange, 'ice')}</p><p class="tiny">攻略整理時保留的價格區間，未附逐筆原始市集紀錄；不能視為即時行情或成交保證。<a href="#sources">查看來源與整理日期</a>。</p>
       <div class="grid g2">${p.items.map(i => `<div class="price">
         <div class="price-top"><b>${esc(i.name)}</b>${tag(i.verdict, vc(i.verdict))}</div>
         <span class="price-v">${esc(i.price)}</span><p class="tiny">${esc(i.note)}</p>

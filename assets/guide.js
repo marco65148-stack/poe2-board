@@ -6,6 +6,13 @@
   var BASE = (document.currentScript && document.currentScript.src || '').replace(/assets\/guide\.js.*$/, '') || './';
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
+  /* 標題和名稱要換行時，整個詞一起走，不要斷成「開啟彈／幕」「冷卻時／間恢復」。
+     每一段包成 inline-block：放得下就整段走，比畫面還寬的才在裡面斷 */
+  var phrase = function (s) {
+    var a = esc(s).replace(/([、，：；]|→ |時間(?=恢復)|持續(?=時間)|的)(?=.)/g, '$1\n').replace(/(.)(?=（|＋)/g, '$1\n').split('\n');
+    return a.length < 2 ? a[0] : a.map(function (x) { var t = x.trim(); return '<span class="ph">' + t + '</span>' + (t === x ? '' : ' '); }).join('');
+  };
+
   var WING = '<path d="M9 13C6 12.500 3.500 9.500 3 5c-1.500 6 0 13 7 16M23 13c3-.5 5.500-3.500 6-8 1.500 6 0 13-7 16"/>';
   var ARROW = '<path d="M5 27 17 15M5 27v-4.500M5 27h4.500M8.500 23.500V19M8.500 23.500H13"/>';
   var FLAKE = 'M16 9v14M9.900 12.500l12.200 7M22.100 12.500l-12.200 7';
@@ -108,14 +115,14 @@
   function skillCard(o) {
     return '<article class="sk"><header class="sk-h">' + sock(o.name, o.icon) + '<div><button type="button" class="skill-name" data-copy="' + esc(o.name) + '" aria-label="複製技能「' + esc(o.name) + '」">' + esc(o.name) + '</button>' +
       (o.en ? '<span class="en">' + esc(o.en) + '</span>' : '') + (o.tags && o.tags.length ? '<div class="sk-tags">' + o.tags.map(function (t) { return tag(t[0], t[1]); }).join('') + '</div>' : '') + '</div></header>' +
-      (o.sup.length ? '<ul class="links">' + o.sup.map(function (x) { return '<li><button type="button" class="lk" data-copy="' + esc(x) + '" aria-label="複製「' + esc(x) + '」">' + gem({}) + '<span>' + esc(x) + '</span></button></li>'; }).join('') + '</ul>' : '') +
+      (o.sup.length ? '<ul class="links">' + o.sup.map(function (x) { return '<li><button type="button" class="lk" data-copy="' + esc(x) + '" aria-label="複製「' + esc(x) + '」">' + gem({}) + '<span>' + phrase(x) + '</span></button></li>'; }).join('') + '</ul>' : '') +
       (o.note ? '<p class="sk-note">' + (o.sup.length || /先不掛/.test(o.note) ? '' : '<b>先不掛輔助。</b>') + esc(o.note) + '</p>' : (o.sup.length ? '' : '<p class="sk-note"><b>先不掛輔助。</b></p>')) + '</article>';
   }
 
   /* o = { slot, name, sub, rarity:'unique'|'rare'|'base', mods:[], actions:html, badge:html } */
   var RAR = { unique: '傳奇', rare: '稀有', base: '' }; // 一般物品不標，避免誤導
   function itemCard(o) {
-    return '<article class="item" data-r="' + o.rarity + '"><header class="item-h"><span class="slot-i">' + icon(o.icon || gearIcon(o.slot, o.name)) + '</span><div><span class="item-n">' + esc(o.name) + '</span><span class="item-s">' + esc(o.slot) + (o.sub ? '・' + esc(o.sub) : '') + (o.badge || '') + '</span></div>' + (RAR[o.rarity] ? '<span class="rar">' + RAR[o.rarity] + '</span>' : '') + '</header>' +
+    return '<article class="item" data-r="' + o.rarity + '"><header class="item-h"><span class="slot-i">' + icon(o.icon || gearIcon(o.slot, o.name)) + '</span><div><span class="item-n">' + phrase(o.name) + '</span><span class="item-s">' + esc(o.slot) + (o.sub ? '・' + esc(o.sub) : '') + (o.badge || '') + '</span></div>' + (RAR[o.rarity] ? '<span class="rar">' + RAR[o.rarity] + '</span>' : '') + '</header>' +
       '<ul class="mods">' + o.mods.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul>' + (o.actions ? '<div class="item-a">' + o.actions + '</div>' : '') + '</article>';
   }
 
@@ -152,7 +159,7 @@
     if (a && go(a.dataset.build)) e.preventDefault();
   });
 
-  root.Guide = { esc: esc, icon: icon, skillIcon: skillIcon, gearIcon: gearIcon, gem: gem, sock: sock, tag: tag, skillCard: skillCard, itemCard: itemCard, kpis: kpis, compare: compare, builds: builds, base: BASE };
+  root.Guide = { esc: esc, phrase: phrase, icon: icon, skillIcon: skillIcon, gearIcon: gearIcon, gem: gem, sock: sock, tag: tag, skillCard: skillCard, itemCard: itemCard, kpis: kpis, compare: compare, builds: builds, base: BASE };
   function boot() { sprite(); motes(); }
   if (document.body) boot(); else document.addEventListener('DOMContentLoaded', boot);
 })(window);

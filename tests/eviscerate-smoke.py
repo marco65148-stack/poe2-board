@@ -24,7 +24,7 @@ with sync_playwright() as p:
     expect(t('#k-count')).to_have_text('12'); t('[data-orb="6"]').click(); expect(t('#k-count')).to_have_text('18')
     t('#k-q').check(); expect(t('#k-count')).to_have_text('24'); t('#k-dual').check(); expect(t('#k-note')).to_contain_text('48 次')
     t('#a-str').fill('286'); t('#a-dex').fill('156'); expect(t('#attr-out')).to_contain_text('全部裝得上')
-    t('#a-giant').check(); expect(t('#attr-out')).to_contain_text('艾格納（升級版）（282／156）'); expect(t('#attr-out')).to_contain_text('敏捷差 18')  # 升級版綠獠牙 174
+    t('#a-giant').check(); expect(t('#attr-out')).to_contain_text('艾格納（升級版）（282/156）'); expect(t('#attr-out')).to_contain_text('敏捷差 18')  # 升級版綠獠牙 174
     t('#a-str').fill('-1'); expect(t('#attr-out')).to_contain_text('0～999'); t('#a-str').fill('280'); expect(t('#attr-out')).to_contain_text('力量差 2')
     for (lv, sw, rg), want in {(0,0,0):'階段一',(1,1,0):'階段二',(2,2,1):'階段三',(4,1,0):'階段三',(3,2,1):'階段四',(4,2,1):'階段四',(4,3,1):'階段六'}.items():
         t('#f-lv').select_option(str(lv)); t('#f-sword').select_option(str(sw)); t('#f-ring').select_option(str(rg)); t('#finder-go').click()
