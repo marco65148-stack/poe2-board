@@ -10,7 +10,7 @@
     get(k, d) { try { const v = localStorage.getItem(K + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(K + k, JSON.stringify(v)); } catch (e) { /* 無痕模式無法保存 */ } }
   };
-  let D, cur, charges = 4, step = 0;
+  let D, cur, star, charges = 4, step = 0;
   const checks = Object.assign(Object.create(null), store.get('checks', {}));
 
   const ico = Guide.icon;
@@ -140,6 +140,7 @@
   });
   // 技能、裝備、天賦三區共用的階段選單，和「進度」的階段按鈕同步
   const picker = title => `<div class="stage-pick"><h3>${esc(title)}</h3><label>看哪個階段<select data-pick aria-label="${esc(title)}：選擇階段">${D.stages.map(x => `<option value="${x.id}"${x.id === cur ? ' selected' : ''}>${esc(label(x) + "・" + x.short)}</option>`).join('')}</select></label></div>`;
+  const STAR_NOTE = `<b>路線怎麼來的：</b>大點、基石和珠寶插槽照 Nerotox 公開的 96 級配置（2026-12-21）。他沒公開先後順序，也沒列中間的小點，所以先點哪個、走哪條路是本站用最短路線排的${srcTag('infer')}。項鍊塗的「狂暴熊」不佔點數，沒有畫進去。`;
   function renderStage() {
     const s = stage();
     $('#stage-view').innerHTML = `<div class="panel stage-panel"><div class="stage-head">${tag(label(s), 'gold')}<h3>${esc(s.title)}</h3></div>
@@ -148,6 +149,8 @@
       <div class="card"><h3>過關清單</h3><p class="muted" id="stage-count"></p><ul class="checks two">${s.checks.map((c, i) => `<li><button type="button" class="ck" role="checkbox" aria-checked="${!!checks[cid(s, i)]}" data-ck="${cid(s, i)}"><span>${esc(c)}</span></button></li>`).join('')}</ul></div>`;
     $('#stage-skills').innerHTML = `<div class="panel">${picker('技能與輔助')}<p class="tiny">點名稱可以複製繁中名稱。</p><div class="grid skills">${s.skills.map(skillCard).join('')}</div></div>`;
     $('#stage-gear').innerHTML = `<div class="panel">${picker('裝備重點')}<p class="tiny">國際服市集請用英文名搜尋。</p><div class="grid ${s.gear.length > 2 ? 'g3' : 'g2'}">${s.gear.map(gearCard).join('')}</div></div>`;
+    star = star || TreePanel($('#stage-star'), { build: 'eviscerate', routes: [[0], [1], [2], [3], [4], [5]], note: STAR_NOTE });
+    star.stage(D.stages.indexOf(s), picker('天賦星盤'));
     $('#stage-passive').innerHTML = `<div class="panel">${picker('天賦怎麼點')}${list(s.passive)}</div>`;
     $('#hero-next-text').textContent = s.next;
     $('#hero-next-go').textContent = '前往' + label(s); $('#hero-next-go').dataset.goto = s.id;
@@ -163,9 +166,10 @@
 
   // 換階段後重畫內容，但畫面和焦點留在原本那一區
   function pickStage(sel) {
-    const host = sel.closest('section').id, y = sel.getBoundingClientRect().top;
+    // 天賦區有兩個選單（星盤、文字），換完要回到剛剛按的那一個
+    const all = () => [...document.querySelectorAll('#' + host + ' [data-pick]')], host = sel.closest('section').id, k = all().indexOf(sel), y = sel.getBoundingClientRect().top;
     setStage(sel.value);
-    const now = document.querySelector('#' + host + ' [data-pick]');
+    const now = all()[k];
     window.scrollBy({ top: now.getBoundingClientRect().top - y, behavior: 'instant' });
     now.focus({ preventScroll: true });
   }

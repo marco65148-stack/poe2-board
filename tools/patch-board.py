@@ -124,6 +124,18 @@ PATCHES = [
     ('示範：逃脫之矢的說明', 'effect:"向後躍開並射出箭矢。"', 'effect:"往後跳開並射出冰箭，冰緩或冰凍附近敵人。"', 2),
     ('示範：加速催化 → 冷卻時間恢復 I', 'name:"加速催化"', 'name:"冷卻時間恢復 I"', 2),
     ('示範：近身戰是敏捷寶石', 'name:"近身戰 I",attr:"str"', 'name:"近身戰 I",attr:"dex"', 2),
+    ('獎勵：選項文字照遊戲寫法，數字旁邊不空格', '增加 25% 暈眩門檻', '增加25%暈眩門檻'),
+    ('獎勵：選項文字照遊戲寫法，數字旁邊不空格', '增加 30% 元素異常狀態門檻', '增加30%元素異常狀態門檻'),
+    ('獎勵：選項文字照遊戲寫法，數字旁邊不空格', '增加 25% 魔力回復率', '增加25%魔力回復率'),
+    ('星盤：「顯示全樹」按下去才亮，和另外兩頁一樣', '<button class="chip ${this.pathOnly?"on":""}" id="path-only" type="button">${this.pathOnly?"顯示全樹":"清爽聚焦模式"}</button>', '<button class="chip ${this.pathOnly?"":"on"}" id="path-only" type="button">${this.pathOnly?"顯示全樹":"只看路線"}</button>'),
+    ('星盤：「顯示全樹」按下去以後', 't.classList.toggle("on",this.pathOnly),t.textContent=this.pathOnly?"顯示全樹":"清爽聚焦模式"', 't.classList.toggle("on",!this.pathOnly),t.textContent=this.pathOnly?"顯示全樹":"只看路線"'),
+    ('星盤：篩選拿掉「昇華」，已經有獨立的昇華盤', '["unallocated","未點"],["asc","昇華"]]', '["unallocated","未點"]]'),
+    ('星盤改用三頁共用的元件 assets/star-map.js', 'this.treeView=new oi(e,this.tree);', 'this.treeView=new(window.StarMap||oi)(e,this.tree);'),
+    ('星盤：放大縮小一次多一點，和另外兩頁一樣', 'i==="in"&&this.treeView?.zoomBy(1.15),i==="out"&&this.treeView?.zoomBy(1/1.15)', 'i==="in"&&this.treeView?.zoomBy(1.35),i==="out"&&this.treeView?.zoomBy(1/1.35)'),
+    ('星盤：進了全螢幕，按鈕要寫怎麼離開', '<button data-zoom="full" title="全螢幕" aria-label="全螢幕">全螢幕</button>', '<button data-zoom="full">${this.fullscreen?"離開全螢幕":"全螢幕"}</button>'),
+    ('星盤：進出全螢幕後重新對準整條路線', 'toggleFullscreen(e){this.fullscreen=e??!this.fullscreen;', 'toggleFullscreen(e){this.treeFocusKey="",this.fullscreen=e??!this.fullscreen;'),
+    ('星盤：有分武器組時說明顏色', '<div class="tree-layout${this.treeMode==="asc"?" poe-asc-layout":""}">',
+     '${this.treeMode!=="asc"&&["1","2"].some(r=>this.view?.passiveTree?.weaponSetNodes[r]?.length)?\'<p class="star-key"><span class="g">公用</span><span class="a">武器組一</span><span class="b">武器組二</span></p>\':""}<div class="tree-layout ${this.treeMode==="asc"?"poe-asc-layout":""}">'),
     ('示範：近身戰的需求', 'effect:"靠近敵人時提高傷害。",req:"需求 力量 26"', 'effect:"靠近敵人時提高傷害。",req:"需求 敏捷 26"', 2),
 ]
 

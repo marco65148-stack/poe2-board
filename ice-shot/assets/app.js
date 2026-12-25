@@ -11,7 +11,7 @@
     get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 無痕模式等情況無法保存，忽略 */ } }
   };
-  let D, cur, step = 0, mapFilter = 'all', extrasP = null, extrasDone = false;
+  let D, cur, star, step = 0, mapFilter = 'all', extrasP = null, extrasDone = false;
   const savedChecks = store.get(KC, {});
   const checks = Object.create(null);
   if (savedChecks && typeof savedChecks === 'object' && !Array.isArray(savedChecks)) {
@@ -175,6 +175,7 @@
 
   // 技能、裝備、天賦三區共用的階段選單，和「進度」的階段按鈕同步
   const picker = title => `<div class="stage-pick"><h3>${esc(title)}</h3><label>看哪個階段<select data-pick aria-label="${esc(title)}：選擇階段">${D.stages.map(x => `<option value="${x.id}"${x.id === cur ? ' selected' : ''}>${esc(stageLabel(x) + "・" + x.shortTitle)}</option>`).join('')}</select></label></div>`;
+  const STAR_NOTE = '<b>路線怎麼來的：</b>老E遊戲手記（2026-12-21）只給圖片，沒有可以匯入的天賦碼。這裡照他每一檔列的大點和小點數量，在官方天賦樹上還原，他寫的換點步驟也逐條對過。有 3 個小點（滿溢箭矢、閃避、閃避和能量護盾各 1）左右兩邊效果一樣，走哪邊都行。';
   function renderStage() {
     const s = getStage(), p = s.passiveAdjustment;
     const groups = ROLES.map(([r, label]) => {
@@ -209,6 +210,9 @@
       ${picker('裝備重點')}<p class="tiny">${esc(D.meta.tradeNotice)}</p>
       <div class="grid g3">${s.gearFocus.map(gearCard).join('')}</div>
     </div>`;
+    // 每個階段對應 data/routes.json 裡的第幾條路線；第一階段分 1–14 級、15–26 級兩張圖
+    star = star || TreePanel($('#stage-star'), { build: 'ice-shot', routes: [[0, 1], [2], [3], [4], [5], [6], [7], [8], [9]], note: STAR_NOTE });
+    star.stage(D.stages.indexOf(s), picker('天賦星盤'));
     $('#stage-passive').innerHTML = `<div class="panel">${picker('天賦怎麼點')}
       <div class="grid g2"><div><h4>昇華</h4><p>${tag(s.ascendancy, 'acc')}</p>${s.ascendancyPoints.map(a => `<p><b>${esc(a.name)}</b>：${esc(a.note)}</p>`).join('')}
         <h4>核心大點</h4><dl class="kv">${p.keyNodes.map(n => `<div><dt>${esc(n.name)}</dt><dd>${esc(n.effect)}</dd></div>`).join('')}</dl></div>
@@ -227,9 +231,10 @@
 
   // 換階段後重畫內容，但畫面和焦點留在原本那一區
   function pickStage(sel) {
-    const host = sel.closest('section').id, y = sel.getBoundingClientRect().top;
+    // 天賦區有兩個選單（星盤、文字），換完要回到剛剛按的那一個
+    const all = () => [...document.querySelectorAll('#' + host + ' [data-pick]')], host = sel.closest('section').id, k = all().indexOf(sel), y = sel.getBoundingClientRect().top;
     setStage(sel.value);
-    const now = document.querySelector('#' + host + ' [data-pick]');
+    const now = all()[k];
     window.scrollBy({ top: now.getBoundingClientRect().top - y, behavior: 'instant' });
     now.focus({ preventScroll: true });
   }
@@ -312,8 +317,8 @@
         <ul class="fx">${l.formulaExamples.map(x => `<li class="${x.ok ? 'good' : 'bad'}">${esc(x.label)}：保留 ${esc(x.reserved)}，剩 ${esc(x.remain)}（${x.ok ? '過關' : '失敗'}）</li>`).join('')}</ul></div>
       <h4>壓血前確認</h4>
       <ul class="req">${l.requirements.map(r => `<li class="${r.critical ? 'crit' : ''}">${r.critical ? tag('缺一不可', 'red') : tag('確認', '')}${esc(r.text)}</li>`).join('')}</ul>
-      <h4>剩餘生命對照（35% 或以下才算壓住）</h4>
-      ${table([['組合', 'label'], ['基礎保留總和', 'base'], ...t.columns.map((c, i) => [c, r => r.values[i]])], t.rows, { plain: true, cellCls: (r, j) => j < 2 ? '' : (r.ok[j - 2] ? 'good' : 'bad') })}
+      <h4>剩餘生命對照（%，35 或以下才算壓住）</h4>
+      <div class="tbl-wrap"><table class="fit"><thead><tr><th scope="col">鬼魂之舞品質</th>${t.columns.map(c => `<th scope="col">${esc(c.replace('品質 ', ''))}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r => `<tr><th scope="row">${esc(r.label)}<small>基礎保留 ${esc(r.base)}</small></th>${r.values.map((v, i) => `<td class="${r.ok[i] ? 'good' : 'bad'}">${esc(String(v).replace('%', ''))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
       <p class="tiny">${esc(t.note)}</p>
       <h4>${esc(l.armourBreak.title)}</h4><p>${esc(l.armourBreak.text)}</p>
       <details class="fold"><summary>實機畫面算式核對</summary><div class="fold-body">${table([['畫面', 'screen'], ['算式', 'formula'], ['遊戲顯示', 'shown']], l.verification)}<p class="tiny">${esc(l.verificationNote)}</p></div></details>
@@ -373,7 +378,7 @@
     const p = D.priceSnapshot;
     const vc = v => /大坑/.test(v) ? 'red' : /壓血/.test(v) ? 'acc' : 'ok';
     $('#prices').innerHTML = `
-      <h3>${esc(p.title)} ${tag('歷史快照・非即時', 'amber')} ${tag(p.dateRange, 'ice')}</h3><p class="tiny">攻略整理時保留的價格區間，未附逐筆原始市集紀錄；不能視為即時行情或成交保證。<a href="#sources">查看來源與整理日期</a>。</p>
+      <h3>${esc(p.title)}</h3><p class="tag-row">${tag('歷史快照・非即時', 'amber')}${tag(p.dateRange, 'ice')}</p><p class="tiny">攻略整理時保留的價格區間，未附逐筆原始市集紀錄；不能視為即時行情或成交保證。<a href="#sources">查看來源與整理日期</a>。</p>
       <div class="grid g2">${p.items.map(i => `<div class="price">
         <div class="price-top"><b>${esc(i.name)}</b>${tag(i.verdict, vc(i.verdict))}</div>
         <span class="price-v">${esc(i.price)}</span><p class="tiny">${esc(i.note)}</p>

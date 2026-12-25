@@ -71,10 +71,14 @@ html.embedded{overflow-x:hidden;overflow-anchor:none;scroll-padding:12px 0 0;bac
 .embedded .poe-step+.poe-step::after{content:"";position:absolute;left:33px;top:-11px;width:4px;height:13px;border-radius:2px;background:linear-gradient(90deg,#1c1510,#8c6f3a 45%,#1c1510)}
 .embedded .poe-step__no{width:44px;height:44px;font:700 1.22rem/1 var(--serif);color:var(--gold-l);text-shadow:0 1px 0 #000,0 0 10px rgba(240,215,154,.35);border-radius:0;box-shadow:none;background:url("./medallion_base.webp") center/contain no-repeat}
 .embedded .poe-step__no::after{display:none}
+/* keep-all 在 Safari 遇到標點也不換行，整句會衝到按鈕底下 */
+.embedded .poe-step__title,.embedded .poe-step__sub{word-break:normal;overflow-wrap:anywhere}
+.embedded p{text-wrap:wrap}
 .embedded .poe-step__title{font:700 1.05rem/1.5 var(--serif);color:var(--ivory)}
 .embedded .poe-step__sub{font-size:.92rem;line-height:1.55;color:var(--ivory2)}
 .embedded .poe-step .poe-btn-gold,.embedded .poe-step .poe-btn-iron{width:auto;min-width:96px;min-height:44px;padding:4px 13px}
 .embedded .poe-step__tag,.embedded .poe-verdict__tag{display:inline-flex;align-items:center;min-height:24px;margin-right:8px;padding:0 9px;border-radius:4px;font:600 .8rem/1.35 var(--sans);letter-spacing:.02em;color:var(--gold-l);background:rgba(0,0,0,.32);border:1px solid rgba(214,178,104,.6);vertical-align:2px}
+.embedded .poe-step__tag{display:flex;width:max-content;margin:0 0 4px}
 .embedded .poe-step__tag--dps,.embedded .poe-verdict--match .poe-verdict__tag{color:var(--ok);background:rgba(127,211,160,.10);border-color:rgba(151,219,164,.6)}
 .embedded .poe-step__tag--resist{color:#ffb9a9;background:rgba(190,60,40,.2);border-color:rgba(238,122,99,.7)}
 .embedded .poe-btn-gold,.embedded .poe-btn-iron{min-height:44px;padding:6px 14px;border-radius:var(--r2);overflow:visible}
@@ -227,9 +231,18 @@ html.embedded{overflow-x:hidden;overflow-anchor:none;scroll-padding:12px 0 0;bac
 .embedded .tree-toolbar{gap:9px;margin:0 0 12px}
 .embedded .tree-toolbar .tree-search{height:44px;min-height:44px;border-radius:var(--r2);border:1px solid #4b3b26;background:var(--well);font-size:1rem;padding:6px 12px}
 .embedded .tree-stage{border:1px solid #070605;border-image:none;border-radius:var(--r);box-shadow:var(--panel-sh)}
-.embedded .tree-stage.full{border-radius:0}
-.embedded .fabs-bar{border-radius:var(--r);border-color:rgba(200,164,92,.3);background:rgba(10,8,7,.86)}
-.embedded .fabs-bar button{border-radius:var(--r2)}
+/* 按鈕收到圖下方一條，不蓋住節點 */
+.embedded .tree-stage{padding-bottom:58px}
+.embedded .tree-stage .fabs-bar,.embedded .poe-asc-layout .tree-stage .fabs-bar{inset:auto 0 0;transform:none;max-width:none;justify-content:center;gap:6px;padding:7px 8px;border:0;border-top:1px solid var(--line);border-radius:0;background:#100c09}
+.embedded .tree-stage .fabs-bar button{flex:1 1 auto;min-height:42px;padding:0 6px;font:700 .84rem/1.2 var(--sans);color:#f3e4c2;border:1px solid #5a4630;border-radius:var(--r2);background:linear-gradient(180deg,#382c1e,#2b2217 48%,#1e1811);box-shadow:inset 0 1px rgba(255,230,180,.16),0 2px #0d0a07}
+/* 單欄時節點說明就放在圖下面，旁邊那張卡不再重複一次 */
+@media (max-width:1023px){
+  .embedded .tree-inspect{display:block}
+  .embedded .tree-side>.block-title:not(.core-title),.embedded .tree-side>#node-detail-slot{display:none}
+}
+/* 全螢幕：節點說明留在下面，點了才看得到 */
+.embedded .tree-stage.full{height:calc(100dvh - 148px);min-height:0;border-radius:0}
+.embedded .tree-stage.full~.tree-inspect{display:block;position:fixed;inset:auto 0 0;z-index:81;height:148px;margin:0;overflow:auto;border-radius:0;background:#120e0b}
 .embedded .tree-inspect,.embedded .tree-filter-sheet{padding:12px 13px;border:0;border-radius:var(--r2);background:var(--inner);box-shadow:inset 0 0 0 1px var(--line)}
 .embedded .tree-filter-sheet summary{display:flex;align-items:center;gap:10px;min-height:28px;list-style:none;font:700 1rem/1.6 var(--serif);color:var(--gold-l)}
 .embedded .tree-filter-sheet summary::-webkit-details-marker{display:none}
@@ -237,6 +250,7 @@ html.embedded{overflow-x:hidden;overflow-anchor:none;scroll-padding:12px 0 0;bac
 .embedded .tree-filter-sheet summary::after{content:"";flex:none;width:14px;height:14px;margin-left:auto;background:var(--chev) center/contain no-repeat;transition:transform .2s}
 .embedded .tree-filter-sheet[open] summary::after{transform:rotate(180deg)}
 .embedded .tree-filter-sheet .chips{margin:12px 0 2px}
+.embedded .poe-asc-filter{display:none}
 .embedded .core-item{min-height:46px;padding:8px 12px;border:0;border-radius:var(--r2);font-size:1rem;background:var(--inner);box-shadow:inset 0 0 0 1px var(--line);color:var(--ivory)}
 .embedded .core-item.on{color:var(--acc-l);box-shadow:inset 0 0 0 1px var(--acc)}
 .embedded .core-item small{font-size:.84rem;color:var(--dim)}
@@ -274,10 +288,6 @@ html.embedded{overflow-x:hidden;overflow-anchor:none;scroll-padding:12px 0 0;bac
   .embedded .poe-gear-slot .poe-hplate__base{overflow:visible;white-space:normal}
   .embedded .poe-gear-slot:not(.poe-gear-slot--weapon)>*:not(.poe-hplate-wrap){margin-left:10px;margin-right:10px}
   .embedded .btn-backup{display:none}
-  /* 星盤按鈕收到圖下方一條，不再蓋住節點 */
-  .embedded .tree-stage{padding-bottom:58px}
-  .embedded .tree-stage .fabs-bar,.embedded .poe-asc-layout .tree-stage .fabs-bar{inset:auto 0 0;transform:none;max-width:none;justify-content:center;gap:6px;padding:7px 8px;border:0;border-top:1px solid var(--line);border-radius:0;background:#100c09}
-  .embedded .tree-stage .fabs-bar button{flex:1 1 auto;min-height:42px;padding:0 6px;font-size:.84rem}
   .embedded .poe-kpi4-card{padding:12px 11px;grid-template-columns:44px minmax(0,1fr);column-gap:10px}
   .embedded .poe-kpi4-card__niche{width:44px;height:44px}
   .embedded .poe-kpi4-card__icon{width:36px;height:36px}

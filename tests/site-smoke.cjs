@@ -123,6 +123,60 @@ const {spawn}=require('child_process');
       assert.equal(await page.locator('#shell-cat-passives').getAttribute('aria-current'),'true');
       await page.close();console.log('category jump survives late content');
     }
+    // 天賦星盤：冰霜和剔骨每個階段都要亮、點數和路線檔一致；點節點、搜尋、全螢幕、兩個階段選單都要能用
+    {
+      const routes=(await (await fetch(base+'data/routes.json')).json()).builds;
+      const lit=c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=16)if(d[i]>170&&d[i+1]>130)n++;return n};
+      for(const [id,first] of [['ice-shot',1],['eviscerate',0]]){
+        const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true});page.on('pageerror',e=>errors.push(String(e)));
+        await page.goto(base+'?build='+id);const f=page.frameLocator('#shell-frame-'+id),host=f.locator('#stage-star'),canvas=host.locator('canvas');
+        await f.locator('#hero-next-go').waitFor();await page.locator('#shell-cat-passives').click();
+        await host.locator('.star-load').waitFor({state:'detached'});
+        const pick=host.locator('[data-pick]'),n=await pick.locator('option').count();assert.equal(n+first,routes[id].length);
+        for(let i=0;i<n;i++){
+          const r=routes[id][i+first];await pick.selectOption({index:i});await page.waitForTimeout(120);
+          const got=await host.evaluate(h=>({nodes:h.starMap.allocated.size,sum:h.querySelector('.star-sum b').textContent,big:h.querySelectorAll('.star-list li').length,diff:h.querySelectorAll('.star-row').length}));
+          assert.equal(got.nodes,1+r.g.length+r.a.length+r.b.length+r.ascNodes.length,id+' 階段 '+(i+1)+' 亮的節點數不對');
+          assert.equal(+got.sum,r.g.length+r.a.length);assert.ok(got.big>=6&&got.diff>=1);assert.ok(await canvas.evaluate(lit)>250,id+' 階段 '+(i+1)+' 星盤是空的');
+        }
+        const spot=async name=>{const at=await host.evaluate((h,name)=>{const v=h.starMap,q=v.tree.nodes.find(x=>x.n===name&&v.allocated.has(x.i)),r=v.worldToScreen(q.x,q.y);return {x:r.x,y:r.y}},name);await canvas.click({position:at})};
+        await spot('騰雲踏霧');assert.match(await host.locator('.star-node').textContent(),/騰雲踏霧.*已點.*移動速度/s);
+        await host.locator('.star-q').fill('野性之心');await host.locator('.star-hits button').first().click();assert.match(await host.locator('.star-node').textContent(),/野性之心.*這一檔沒點.*狂怒球/s);
+        await host.locator('[data-zoom="full"]').click();
+        const full=await host.evaluate(h=>{const b=h.querySelector('.star-box').getBoundingClientRect(),d=h.querySelector('.star-node').getBoundingClientRect();return {fill:b.top<=0&&b.left<=0&&Math.abs(b.bottom-innerHeight)<2,detail:d.height>40&&d.bottom<=innerHeight+1}});assert.deepEqual(full,{fill:true,detail:true},'全螢幕要鋪滿，說明要看得到');
+        await host.locator('[data-zoom="full"]').click();
+        await host.locator('[data-mode="asc"]').click();assert.match(await host.locator('.star-sum').textContent(),/夏烏拉侍僧：已點 8 點/);assert.ok(await canvas.evaluate(c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=16)if(d[i+2]>150)n++;return n})>250,'昇華盤是空的');
+        await host.locator('[data-mode="tree"]').click();
+        const low=f.locator('#stage-passive [data-pick]');await low.scrollIntoViewIfNeeded();const y=()=>low.evaluate(e=>e.getBoundingClientRect().top),y0=await y();
+        await low.selectOption({index:1});await page.waitForTimeout(250);assert.ok(Math.abs(await y()-y0)<4,'換階段後畫面跳走 '+y0+'→'+await y());assert.equal(await pick.evaluate(e=>e.selectedIndex),1,'星盤要跟著換');
+        await page.close();
+      }
+      // 毒爆用同一個元件；全螢幕時點節點也要看得到說明
+      const page=await browser.newPage({viewport:{width:390,height:844}});page.on('pageerror',e=>errors.push(String(e)));
+      await page.goto(base+'board.html?embed=1');await page.locator('#tree-canvas').scrollIntoViewIfNeeded();await page.waitForTimeout(1500);
+      assert.ok(await page.locator('#tree-canvas').evaluate(lit)>250);assert.equal(await page.evaluate(()=>typeof StarMap),'function');
+      await page.locator('[data-zoom="full"]').click();await page.waitForTimeout(400);assert.equal(await page.locator('[data-zoom="full"]').textContent(),'離開全螢幕');
+      const seen=await page.evaluate(()=>{const s=document.querySelector('.tree-stage').getBoundingClientRect(),d=document.querySelector('.tree-inspect').getBoundingClientRect();return [s.top<=0,Math.abs(d.bottom-innerHeight)<2,d.top>=s.bottom-1]});assert.deepEqual(seen,[true,true,true]);
+      await page.locator('[data-zoom="full"]').click();await page.close();
+      console.log('star maps: every stage lit on both builds, tap, search, full screen, plate and both pickers passed');
+    }
+    // 版面：字不能跑出框、不能被按鈕蓋住、不用左右滑；四塊大標固定一行。每頁每個階段、摺疊全開都檢查
+    for(const width of [360,430,820,1280]){
+      for(const [name,url] of [['毒爆','board.html'],['冰霜','ice-shot/index.html'],['剔骨','builds/eviscerate/index.html']]){
+        const page=await browser.newPage({viewport:{width,height:860}});page.on('pageerror',e=>errors.push(String(e)));
+        await page.goto(base+url+'?embed=1');await page.locator('.cat-h').first().waitFor();await page.waitForTimeout(700);
+        await page.evaluate(()=>{window.guideLoadRest&&guideLoadRest();for(let i=1;i<7;i++){const h=document.querySelector(`[data-act="${i}"]`);if(h&&h.getAttribute('aria-expanded')!=='true')h.click()}});await page.waitForTimeout(500);
+        await page.addScriptTag({path:require('path').join(__dirname,'layout-audit.js')});
+        const tabs=page.locator('.stab'),n=await tabs.count()||1;
+        for(let i=0;i<n;i++){
+          if(await tabs.count())await tabs.nth(i).click();
+          const bad=await page.evaluate(()=>{document.querySelectorAll('details').forEach(d=>d.open=true);const wrap=[...document.querySelectorAll('.cat-h span')].filter(s=>s.scrollHeight>60||getComputedStyle(s).whiteSpace!=='nowrap').map(s=>'大標換行 '+s.textContent);return wrap.concat(layoutAudit(),document.documentElement.scrollWidth>innerWidth?['整頁可以左右滑']:[])});
+          assert.deepEqual(bad,[],`${name} ${width}px 階段 ${i+1}`);
+        }
+        await page.close();
+      }
+    }
+    console.log('layout audit: no clipped, covered or overflowing text at 360, 430, 820 and 1280');
     const p=await browser.newPage({viewport:{width:1440,height:900}});
     p.on('pageerror',e=>errors.push(String(e)));
     await p.goto(base);

@@ -10,7 +10,7 @@
 
 1. 先 `git pull` 拿最新版。這個 repo 會有不同的人和 AI 輪流改，拿舊檔強推（force push）會蓋掉別人的修改。
 2. 改完跑 `tools/test.sh`，最後要看到「全部通過」。
-3. 用手機寬度（390）和電腦寬度（1280）把三個流派都看過一次。
+3. 用手機寬度（390）和電腦寬度（1280）把三個流派**每一個畫面都用眼睛看過**，不是只看測試有沒有過。iPhone 的瀏覽器全部是 Safari 引擎，只用 Chrome 看會漏掉東西：跑 `python3 tools/check-safari.py 390 --shots 資料夾`，會把每一段畫面存成圖。
 4. 推 `main`，等部署完成，再開線上網站確認。
 
 ## 想改什麼，去改哪個檔
@@ -25,7 +25,10 @@
 | 毒爆：版面對應 | `assets/board-hero.js`、`assets/board-unified.css` |
 | 毒爆：章節獎勵的地點和拿法 | `tools/rewards.py`（改完要跑一次） |
 | 毒爆：編譯檔裡的功能和文字 | `tools/patch-board.py`（改完要跑一次） |
-| 毒爆：天賦節點的名稱和效果 | `tools/check-tree.py`（遊戲改版後跑） |
+| 天賦星盤的畫圖（三頁共用） | `assets/star-map.js` |
+| 冰霜、剔骨的星盤面板（選階段、搜尋、這一檔要改什麼） | `assets/tree-panel.js` |
+| 冰霜、剔骨每個階段點哪些天賦 | `tools/solve-routes.py`（產生 `data/routes.json`，不要手改） |
+| 天賦節點的名稱和效果（三頁共用） | `tools/check-tree.py`（遊戲改版後跑） |
 | 冰霜：攻略內容 | `ice-shot/assets/build_data.json`、`extras.json` |
 | 冰霜：畫面和計算 | `ice-shot/assets/app.js`、`ice-math.js` |
 | 剔骨：攻略內容 | `builds/eviscerate/assets/build_data.json` |
@@ -41,16 +44,17 @@
 - **要改章節獎勵的地點、拿法、標題：** 改 `tools/rewards.py` 的表，跑 `python3 tools/rewards.py`。它會寫進 `data/tree-1_0.min.json`，那個檔壓成一行，不要手改。
 - 主程式每次互動（勾獎勵、展開技能、開選單）都會把 `#app` 整個重畫。`board-hero.js` 的 `dress()` 會在每次重畫後跑一次，把共用外觀套回去。要加東西就加在 `dress()` 裡。
 - 只改外觀，用上面兩個 `board-*` 檔就夠。
-- 大改功能（角色同步、市集建議、星盤），還是先向站主要原始碼比較穩。
+- 天賦星盤已經換成三頁共用的 `assets/star-map.js`（`board.html` 裡要排在編譯檔前面），編譯檔裡原本那份沒在用。
+- 大改功能（角色同步、市集建議），還是先向站主要原始碼比較穩。
 - 同步連結是網址後面的 `#r=…`，會由外殼轉給毒爆頁。改網址或轉址時，`#` 後面的內容要保留。
 
 ## 規則
 
 - **三頁要一致。** 外觀只改 `theme.css`，不要在某一頁另外寫一套；流派之間只差主色（`<html data-theme="poison｜ice｜chaos">`）。`tests/site-smoke.cjs` 會檢查三頁開頭的結構和尺寸相同。
 - **改了 CSS 或 JS 要換版號。** 網址後面的 `?v=` 不換，手機可能還拿到舊檔。一次換完：
-  `grep -rl '?v=1225d' --include=*.html . | xargs sed -i 's/?v=1225d/?v=新版號/g'`（換完記得把這行的舊版號也改掉）。JSON 不用換。
-- **標題加了新字要重做字型。** 標題字型只收用到的字，缺字會粗細不一。跑 `tools/update-fonts.py`，用法寫在檔案開頭。
-- **手機優先。** 360 寬不能左右捲動，按鈕至少 44 高。
+  `grep -rl '?v=1226a' --include=*.html . | xargs sed -i 's/?v=1226a/?v=新版號/g'`（換完記得把這行的舊版號也改掉）。JSON 不用換。
+- **標題加了新字要重做字型。** 標題字型只收用到的字，缺字會粗細不一。跑 `tools/update-fonts.py`，用法寫在檔案開頭；`--check` 會告訴你缺哪些字。內容會一直變的名稱（天賦名）用一般字型，不要用標題字型。
+- **手機優先。** 360 寬不能左右捲動，按鈕至少 44 高。字不能跑出框、不能被按鈕蓋住（`tests/layout-audit.js` 會抓）。不要用 `word-break:keep-all`，Safari 遇到標點也不換行，整句會衝出去。
 - **圖一律自製。** 不放遊戲官方圖檔、截圖或現成角色。
 - **數字要有來源和日期。** 查不到就去查，還是查不到就不要寫上去，也不要猜。「待確認」這種字不要留在上線的頁面，`tools/test.sh` 會擋。
 - **名稱以官方繁中為準。** 技能、輔助、地名、王、道具的官方繁中字串在 `github.com/repoe-fork/poe2` 的 `data/Traditional Chinese/`（跟著遊戲版本更新）：`world_areas.json` 地名、`skill_gems.json` 寶石、`base_items/QuestItem.json` 任務道具、`audio.json` 有 NPC 和王的名字。網路攻略常把國服譯名轉成繁體，不能直接用。
@@ -62,6 +66,7 @@
 
 - 冰霜和剔骨的輔助寶石一律畫成象牙色；毒爆的顏色來自角色資料。官方檔 `skill_gems.json` 有每顆的 `color`（r 力量、g 敏捷、b 智慧），之後可以照它上色。
 - 天賦星盤的節點名稱和效果已對到 1.0.1（2026-12-25）。遊戲改版後跑 `tools/check-tree.py`，會列出哪些節點變了，加 `--apply` 直接更新。節點位置和連線還是 1.0.0 的。
+- 天賦路線的來歷：冰霜是照原攻略的增減表還原的，攻略寫的 10 條換點步驟全部對得上（`tools/solve-routes.py` 每次都會驗），只有 3 個小點左右兩邊效果相同、分不出原作走哪邊。剔骨的大點是 Nerotox 公開的配置，先後順序和中間的小點是本站用最短路線排的，頁面上標「推論」，找到原作的順序要換掉。天賦樹改版後兩條都要重跑。
 - 毒爆頁沒有同步角色時顯示示範資料，畫面上有標示。
 - 第四章有兩筆獎勵的 `id` 帶著舊版地名（Isle Of Kin、Eye of Hinekora:Tribal Medicine），實際地點以 `tools/rewards.py` 為準。`id` 不要改，會弄丟使用者的進度。
 - 冰霜頁的價格是 2026-12-20～23 的快照，剔骨頁是 12-24～25，兩邊對不起來是正常的。
