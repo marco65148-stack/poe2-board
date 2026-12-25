@@ -25,6 +25,7 @@
 | 毒爆：版面對應 | `assets/board-hero.js`、`assets/board-unified.css` |
 | 毒爆：章節獎勵的地點和拿法 | `tools/rewards.py`（改完要跑一次） |
 | 毒爆：編譯檔裡的功能和文字 | `tools/patch-board.py`（改完要跑一次） |
+| 毒爆：天賦節點的名稱和效果 | `tools/check-tree.py`（遊戲改版後跑） |
 | 冰霜：攻略內容 | `ice-shot/assets/build_data.json`、`extras.json` |
 | 冰霜：畫面和計算 | `ice-shot/assets/app.js`、`ice-math.js` |
 | 剔骨：攻略內容 | `builds/eviscerate/assets/build_data.json` |
@@ -47,7 +48,7 @@
 
 - **三頁要一致。** 外觀只改 `theme.css`，不要在某一頁另外寫一套；流派之間只差主色（`<html data-theme="poison｜ice｜chaos">`）。`tests/site-smoke.cjs` 會檢查三頁開頭的結構和尺寸相同。
 - **改了 CSS 或 JS 要換版號。** 網址後面的 `?v=` 不換，手機可能還拿到舊檔。一次換完：
-  `grep -rl '?v=1225b' --include=*.html . | xargs sed -i 's/?v=1225b/?v=新版號/g'`（換完記得把這行的舊版號也改掉）。JSON 不用換。
+  `grep -rl '?v=1225c' --include=*.html . | xargs sed -i 's/?v=1225c/?v=新版號/g'`（換完記得把這行的舊版號也改掉）。JSON 不用換。
 - **標題加了新字要重做字型。** 標題字型只收用到的字，缺字會粗細不一。跑 `tools/update-fonts.py`，用法寫在檔案開頭。
 - **手機優先。** 360 寬不能左右捲動，按鈕至少 44 高。
 - **圖一律自製。** 不放遊戲官方圖檔、截圖或現成角色。
@@ -60,7 +61,7 @@
 ## 目前已知的狀況
 
 - 冰霜和剔骨的輔助寶石一律畫成象牙色；毒爆的顏色來自角色資料。官方檔 `skill_gems.json` 有每顆的 `color`（r 力量、g 敏捷、b 智慧），之後可以照它上色。
-- 天賦星盤的資料是 1.0.0 版，1.0.1 有改到一部分節點的數值，還沒更新。
+- 天賦星盤的節點名稱和效果已對到 1.0.1（2026-12-25）。遊戲改版後跑 `tools/check-tree.py`，會列出哪些節點變了，加 `--apply` 直接更新。節點位置和連線還是 1.0.0 的。
 - 毒爆頁沒有同步角色時顯示示範資料，畫面上有標示。
 - 第四章有兩筆獎勵的 `id` 帶著舊版地名（Isle Of Kin、Eye of Hinekora:Tribal Medicine），實際地點以 `tools/rewards.py` 為準。`id` 不要改，會弄丟使用者的進度。
 - 冰霜頁的價格是 2026-12-20～23 的快照，剔骨頁是 12-24～25，兩邊對不起來是正常的。
