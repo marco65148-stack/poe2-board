@@ -154,14 +154,17 @@
   }
   const skillCard = k => `<div class="skill"><div class="skill-top">${ico(k.icon)}<div><button type="button" class="skill-name" data-copy="${esc(k.name)}" aria-label="複製技能「${esc(k.name)}」">${esc(k.name)}</button><span class="en">${esc(k.en)}</span></div></div><p class="tiny">${esc(k.role)}</p><div class="sup">${k.sup.map(x => `<button type="button" class="chip vio" data-copy="${esc(x)}" aria-label="複製「${esc(x)}」">${esc(x)}</button>`).join('')}</div></div>`;
   const gearCard = g => `<div class="card gear${g.uniq ? ' uniq' : ''}"><div class="gear-head">${ico(g.icon)}<div><span class="slot">${esc(g.slot)}${srcTag(g.src)}</span><br><span class="tgt">${esc(g.name)}</span><span class="en">${esc(g.en)}</span></div></div>${list(g.mods)}${g.uniq ? `<div class="acts"><button type="button" class="btn sm ghost" data-copy="${esc(g.en)}">複製英文名</button>${link(D.meta.tradeBase, '開市集', 'btn sm ice')}</div>` : ''}</div>`;
+  // 技能、裝備、天賦三區共用的階段選單，和「進度」的階段按鈕同步
+  const picker = title => `<div class="stage-pick"><h3>${esc(title)}</h3><label>看哪個階段<select data-pick aria-label="${esc(title)}：選擇階段">${D.stages.map(x => `<option value="${x.id}"${x.id === cur ? ' selected' : ''}>${esc(label(x) + "・" + x.short)}</option>`).join('')}</select></label></div>`;
   function renderStage() {
-    const s = stage(), solo = s.skills.length === 1 && s.gear.length === 1;
+    const s = stage();
     $('#stage-view').innerHTML = `<div class="panel stage-panel"><div class="stage-head">${tag(label(s), 'gold')}<h3>${esc(s.title)}</h3></div>
+      <p class="muted" style="margin-top:10px">這階段先做這 3 件事</p>
       <ol class="top3">${s.top3.map(t => `<li>${esc(t)}</li>`).join('')}</ol><p class="note" style="margin-top:12px">${srcTag(s.note[0]).replace('src-tag', 'src-tag n0')} ${esc(s.note[1])}</p></div>
-      ${solo ? '<div class="grid g2 solo">' : ''}<div class="panel"><h3>技能與輔助</h3><p class="tiny">點名稱可以複製繁中名稱。</p><div class="grid skills">${s.skills.map(skillCard).join('')}</div></div>
-      <div class="panel"><h3>裝備重點</h3><p class="tiny">國際服市集請用英文名搜尋。</p><div class="grid ${s.gear.length > 2 ? 'g3' : 'g2'}">${s.gear.map(gearCard).join('')}</div></div>${solo ? '</div><div style="height:16px"></div>' : ''}
-      <div class="grid g2"><div class="card"><h3>天賦怎麼點</h3>${list(s.passive)}</div>
-      <div class="card"><h3>過關清單</h3><p class="muted" id="stage-count"></p><ul class="checks">${s.checks.map((c, i) => `<li><button type="button" class="ck" role="checkbox" aria-checked="${!!checks[cid(s, i)]}" data-ck="${cid(s, i)}"><span>${esc(c)}</span></button></li>`).join('')}</ul></div></div>`;
+      <div class="card"><h3>過關清單</h3><p class="muted" id="stage-count"></p><ul class="checks two">${s.checks.map((c, i) => `<li><button type="button" class="ck" role="checkbox" aria-checked="${!!checks[cid(s, i)]}" data-ck="${cid(s, i)}"><span>${esc(c)}</span></button></li>`).join('')}</ul></div>`;
+    $('#stage-skills').innerHTML = `<div class="panel">${picker('技能與輔助')}<p class="tiny">點名稱可以複製繁中名稱。</p><div class="grid skills">${s.skills.map(skillCard).join('')}</div></div>`;
+    $('#stage-gear').innerHTML = `<div class="panel">${picker('裝備重點')}<p class="tiny">國際服市集請用英文名搜尋。</p><div class="grid ${s.gear.length > 2 ? 'g3' : 'g2'}">${s.gear.map(gearCard).join('')}</div></div>`;
+    $('#stage-passive').innerHTML = `<div class="panel">${picker('天賦怎麼點')}${list(s.passive)}</div>`;
     $('#hero-next-text').textContent = s.next;
     $('#hero-next-go').textContent = '前往' + label(s); $('#hero-next-go').dataset.goto = s.id;
     progress();
@@ -172,6 +175,15 @@
     document.querySelectorAll('.stab').forEach(b => { const on = b.dataset.stage === id; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
     renderStage();
     if (focus) document.getElementById('tab-' + id).focus();
+  }
+
+  // 換階段後重畫內容，但畫面和焦點留在原本那一區
+  function pickStage(sel) {
+    const host = sel.closest('section').id, y = sel.getBoundingClientRect().top;
+    setStage(sel.value);
+    const now = document.querySelector('#' + host + ' [data-pick]');
+    window.scrollBy({ top: now.getBoundingClientRect().top - y, behavior: 'instant' });
+    now.focus({ preventScroll: true });
   }
 
   /* ---------- 連招、裝備、比較、數據、出處 ---------- */
@@ -187,7 +199,7 @@
       return `<div class="price"><div class="price-top"><b>${i + 1}．${esc(x.item)}</b>${tag(label(s), 'gold')}</div><span class="price-v">${esc(x.price)}</span><p class="tiny">${esc(x.why)}</p><div><button type="button" class="btn sm ghost" data-copy="${esc(x.en)}">複製英文名</button></div></div>`;
     }).join('')}</div><div class="verdict"><h4>預算抓多少</h4><p>${esc(g.sum)}</p></div><p class="tiny" style="margin-top:10px">${esc(g.note)}</p></div>`;
     const h = ['流派', '距離', '造價', '操作量', '適合'];
-    $('#compare-view').innerHTML = `<div class="panel"><div class="tbl-wrap"><table class="rsp"><thead><tr>${h.map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${D.compare.map(r => `<tr>${r.map((v, i) => `<td data-label="${h[i]}">${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="note" style="margin-top:12px">三套都是夏烏拉侍僧。毒爆箭矢開荒，存到幾顆神聖石再轉剔骨，最省事。</p></div>`;
+    $('#compare-view').innerHTML = `<div><div class="tbl-wrap"><table class="rsp"><thead><tr>${h.map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${D.compare.map(r => `<tr>${r.map((v, i) => `<td data-label="${h[i]}">${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="note" style="margin-top:12px">三套都是夏烏拉侍僧。毒爆箭矢開荒，存到幾顆神聖石再轉剔骨，最省事。</p></div>`;
     $('#data-view').innerHTML = `<div class="panel"><p class="muted">${esc(u.base)}</p><div class="grid g2">${u.groups.map(x => `<div><h4>${esc(x.title)}</h4><div class="usage">${x.rows.map(r => `<div class="u-row"><span>${esc(r[0])}</span><strong>${r[1]}%</strong><div class="u-bar"><i style="width:${r[1]}%"></i></div></div>`).join('')}</div></div>`).join('')}</div></div>
       <h3>三隻範例角色</h3><div class="grid g3">${D.samples.map(x => `<div class="card sample"><h3>${esc(x.name)}</h3>${tag(x.tag, 'ice')}${x.lv ? tag(x.lv + ' 級', 'gold') : ''}<dl>${x.stats.map(y => `<div><dt>${esc(y[0])}</dt><dd>${esc(y[1])}</dd></div>`).join('')}</dl><p class="tiny">${esc(x.text)}</p>${link(x.url, /youtube/.test(x.url) ? '看影片' : '看完整配置')}</div>`).join('')}</div>`;
     $('#foot-view').innerHTML = `<h2 class="sec-h">資料出處</h2><div class="grid g2 src">${D.sources.map(x => `<div class="card"><b>${esc(x.label)}</b><p class="tiny">${esc(x.text)}</p>${link(x.url, '開啟來源')}</div>`).join('')}</div><p class="tiny" style="margin-top:14px">${esc(D.sourceNote)}</p><p class="tiny">主視覺與圖示為本站自製。標題字型依<a href="../../assets/OFL.txt" target="_blank" rel="noopener">開放字型授權</a>使用。非官方玩家整理，勾選進度只存在你的瀏覽器。</p>`;
@@ -218,7 +230,7 @@
     else if (d.step) { step = +d.step; steps(); $(`[data-step="${step}"]`).focus(); }
     else if (d.goto) { setStage(d.goto); $('#stages').scrollIntoView(); $('#stage-view').focus({ preventScroll: true }); }
   });
-  const field = e => { if (!D || !e.target.id) return; if (e.target.id.startsWith('a-')) attrOut(); else if (e.type === 'change' && e.target.id.startsWith('k-')) strikeOut(); };
+  const field = e => { if (!D) return; if (e.target.matches('[data-pick]')) { if (e.type === 'change') pickStage(e.target); return; } if (!e.target.id) return; if (e.target.id.startsWith('a-')) attrOut(); else if (e.type === 'change' && e.target.id.startsWith('k-')) strikeOut(); };
   document.addEventListener('input', field); document.addEventListener('change', field);
   document.addEventListener('keydown', e => {
     if (!D || !e.target.classList || !e.target.classList.contains('stab')) return;
@@ -231,7 +243,7 @@
   fetch('./assets/build_data.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
     D = d; const sv = store.get('stage', null); cur = D.stages.some(s => s.id === sv) ? sv : D.stages[0].id;
     hero(); finder(); attr(); strike(); tabs(); renderStage(); rest();
-    if (location.hash.length > 1) { const t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) t.scrollIntoView(); }
+    if (location.hash.length > 1) { const t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) { if (t.tagName === 'DETAILS') t.open = true; t.scrollIntoView(); } }
   }).catch(() => {
     const el = $('#load-error'); el.hidden = false;
     el.innerHTML = '<h2>攻略資料載入失敗</h2><p>請檢查網路連線後重新整理。</p><button type="button" class="btn" onclick="location.reload()">重新整理</button>';

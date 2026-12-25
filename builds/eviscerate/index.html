@@ -11,17 +11,14 @@
 <script>(function(){var d=document.documentElement,f;try{f=window.self!==window.top}catch(e){f=true}
 if(f||/[?&]embed=1(&|$)/.test(location.search)){d.className+=' embedded'}else{d.className+=' redirecting';location.replace('../../?build=eviscerate'+location.hash)}})();</script>
 <style>@font-face{font-family:"BoardSerif";src:url("./assets/evis-serif.woff2") format("woff2");font-display:swap}.redirecting body{visibility:hidden}</style>
-<link rel="stylesheet" href="./assets/styles.css?v=1">
-<script src="./assets/evis-math.js?v=1" defer></script>
-<script src="./assets/app.js?v=1" defer></script>
+<link rel="stylesheet" href="./assets/styles.css?v=unified1">
+<script src="./assets/evis-math.js?v=unified1" defer></script>
+<script src="./assets/app.js?v=unified1" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">跳到主要內容</a>
-<header class="topbar"><div class="topbar-in">
-  <a class="brand" href="#top" aria-label="回到頁首"><span class="brand-gem" aria-hidden="true"></span>剔骨雙劍養成</a>
-  <nav class="jump" aria-label="區塊導覽"><a href="#tools">工具</a><a href="#stages">階段</a><a href="#combo">連招</a><a href="#gear">裝備</a><a href="#data">數據</a><a href="#sources">出處</a></nav>
-</div></header>
 <main id="main" class="wrap">
+  <div id="overview">
   <section id="top" class="hero panel" aria-labelledby="hero-title">
     <picture><source media="(min-width:768px)" srcset="./assets/hero.webp" width="1600" height="720"><img class="hero-art" src="./assets/hero-m.webp" width="760" height="576" alt="披斗篷的僧侶手持雙巨劍，站在紫色裂痕前"></picture>
     <div class="hero-in">
@@ -37,17 +34,25 @@ if(f||/[?&]embed=1(&|$)/.test(location.search)){d.className+=' embedded'}else{d.
   </section>
   <section class="warns" aria-labelledby="warn-h"><h2 id="warn-h" class="warn-h">置頂 3 大防雷</h2><ol class="warn-list" id="warn-list"></ol></section>
   <div id="load-error" class="panel error" role="alert" hidden></div>
-  <section id="how" class="block" aria-labelledby="how-h"><h2 id="how-h" class="sec-h">傷害怎麼來的</h2><div class="panel" id="how-view"></div></section>
-  <section id="tools" class="block" aria-labelledby="tools-h"><h2 id="tools-h" class="sec-h">懶人工具</h2>
-    <div class="grid g2 tools"><div id="finder" class="panel tool"></div><div id="attr" class="panel tool"></div></div>
-    <div id="strike" class="panel"></div></section>
-  <section id="stages" class="block" aria-labelledby="stages-h"><h2 id="stages-h" class="sec-h">六階段養成</h2>
-    <div class="legend" id="legend"></div>
-    <div class="stage-tabs" id="stage-tabs" role="tablist" aria-label="選擇養成階段"></div><div id="stage-view" role="tabpanel" tabindex="-1"></div></section>
-  <section id="combo" class="block" aria-labelledby="combo-h"><h2 id="combo-h" class="sec-h">刷圖與打王連招</h2><div id="combo-view"></div></section>
-  <section id="gear" class="block" aria-labelledby="gear-h"><h2 id="gear-h" class="sec-h">採購順序與價格</h2><div id="gear-view"></div></section>
-  <section id="compare" class="block" aria-labelledby="compare-h"><h2 id="compare-h" class="sec-h">三流派怎麼選</h2><div id="compare-view"></div></section>
-  <section id="data" class="block" aria-labelledby="data-h"><h2 id="data-h" class="sec-h">高手都怎麼配</h2><div id="data-view"></div></section>
+  <section id="tools" class="block" aria-labelledby="tools-h"><h2 id="tools-h" class="sec-h">快速上手與懶人工具</h2>
+    <div class="folds">
+      <details class="fold" id="how"><summary>30 秒看懂傷害怎麼來</summary><div class="fold-body" id="how-view"></div></details>
+      <details class="fold" id="compare"><summary>三流派比較：該選哪一套</summary><div class="fold-body" id="compare-view"></div></details>
+    </div>
+    <div class="grid g2 tools"><div id="finder" class="panel tool"></div><div id="attr" class="panel tool"></div></div></section>
+  </div>
+  <section id="progress" class="cat" aria-labelledby="progress-h"><h2 id="progress-h" class="cat-h"><span>進度</span></h2>
+    <div id="stages"><div class="legend" id="legend"></div>
+    <div class="stage-tabs" id="stage-tabs" role="tablist" aria-label="選擇養成階段"></div><div id="stage-view" role="tabpanel" tabindex="-1"></div></div>
+    <h3 id="data" class="sec-h">範例角色與使用率</h3><div id="data-view"></div></section>
+  <section id="skills" class="cat" aria-labelledby="skills-h"><h2 id="skills-h" class="cat-h"><span>技能</span></h2>
+    <div id="stage-skills"></div>
+    <h3 id="combo" class="sec-h">刷圖、打王連招與打擊計算器</h3><div id="combo-view"></div><div id="strike" class="panel"></div></section>
+  <section id="gear" class="cat" aria-labelledby="gear-h"><h2 id="gear-h" class="cat-h"><span>裝備</span></h2>
+    <div id="stage-gear"></div>
+    <h3 class="sec-h">採購順序與價格</h3><div id="gear-view"></div></section>
+  <section id="passives" class="cat" aria-labelledby="passives-h"><h2 id="passives-h" class="cat-h"><span>天賦</span></h2>
+    <div id="stage-passive"></div></section>
 </main>
 <footer id="sources" class="foot"><div class="wrap" id="foot-view"></div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

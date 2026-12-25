@@ -10,24 +10,15 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,2 30,16 16,30 2,16' fill='%235cc8f2' stroke='%23c8a45d' stroke-width='2'/%3E%3C/svg%3E">
 <script>(function(){var d=document.documentElement,f;try{f=window.self!==window.top}catch(e){f=true}
 if(f||/[?&]embed=1(&|$)/.test(location.search)){d.className+=' embedded'}else{d.className+=' redirecting';location.replace('../?build=ice-shot'+location.hash)}})();</script>
-<style>@font-face{font-family:"BoardSerif";src:url("./assets/board-serif.woff2") format("woff2");font-display:swap}.redirecting body{visibility:hidden}</style>
-<link rel="stylesheet" href="./assets/styles.css?v=round1">
-<script src="./assets/ice-math.js?v=round1" defer></script>
-<script src="./assets/app.js?v=round1" defer></script>
+<style>@font-face{font-family:"BoardSerif";src:url("./assets/ice-serif.woff2") format("woff2");font-display:swap}.redirecting body{visibility:hidden}</style>
+<link rel="stylesheet" href="./assets/styles.css?v=unified1">
+<script src="./assets/ice-math.js?v=unified1" defer></script>
+<script src="./assets/app.js?v=unified1" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">跳到主要內容</a>
-<header class="topbar">
-  <div class="topbar-in">
-    <a class="brand" href="#top" aria-label="回到頁首"><span class="brand-gem" aria-hidden="true"></span>冰霜射擊養成</a>
-    <nav class="jump" aria-label="區塊導覽">
-      <a href="#stages">階段</a><a href="#boss">打王</a><a href="#compare" aria-label="轉職比較">比較</a><a href="#gear">裝備</a><a href="#maps">地圖</a><a href="#sources">出處</a>
-    </nav>
-    <a class="btn btn-home" href="https://marco65148-stack.github.io/poe2-board/" target="_blank" rel="noopener">回養成中心</a>
-  </div>
-</header>
-
 <main id="main" class="wrap">
+  <div id="overview">
   <section id="top" class="hero panel" aria-labelledby="hero-title">
     <p class="eyebrow" id="hero-class">僧侶・夏烏拉侍僧</p>
     <h1 id="hero-title">僧侶・夏烏拉侍僧 冰霜射擊 完整攻略</h1>
@@ -52,7 +43,7 @@ if(f||/[?&]embed=1(&|$)/.test(location.search)){d.className+=' embedded'}else{d.
     <h2 id="tools-h" class="sec-h">快速上手與懶人工具</h2>
     <div class="folds">
       <details class="fold" id="quick"><summary>30 秒看懂玩法</summary><div class="fold-body" id="quick-body"></div></details>
-      <details class="fold" id="asc"><summary>換昇華教學：武聖 → 夏烏拉</summary><div class="fold-body" id="asc-body"></div></details>
+      <details class="fold" id="compare"><summary>和毒爆箭矢比較：該不該轉</summary><div class="fold-body" id="compare-view"><p class="tiny">比較表載入中…</p></div></details>
     </div>
     <div class="grid g2 tools">
       <div id="stage-finder" class="panel tool"></div>
@@ -60,32 +51,38 @@ if(f||/[?&]embed=1(&|$)/.test(location.search)){d.className+=' embedded'}else{d.
     </div>
   </section>
 
-  <section id="stages" class="block" aria-labelledby="stages-h">
-    <h2 id="stages-h" class="sec-h">九階段養成</h2>
-    <div class="stage-tabs" id="stage-tabs" role="tablist" aria-label="選擇養成階段"></div>
-    <div id="stage-view" role="tabpanel" tabindex="-1"></div>
+  </div>
+
+  <section id="progress" class="cat" aria-labelledby="progress-h">
+    <h2 id="progress-h" class="cat-h"><span>進度</span></h2>
+    <div id="stages">
+      <div class="stage-tabs" id="stage-tabs" role="tablist" aria-label="選擇養成階段"></div>
+      <div id="stage-view" role="tabpanel" tabindex="-1"></div>
+    </div>
+    <h3 id="maps" class="sec-h">避開地圖詞綴快速檢查</h3>
+    <div id="maps-view"></div>
   </section>
 
-  <section id="boss" class="block" aria-labelledby="boss-h">
-    <h2 id="boss-h" class="sec-h">打王連招與壓血計算器</h2>
+  <section id="skills" class="cat" aria-labelledby="skills-h">
+    <h2 id="skills-h" class="cat-h"><span>技能</span></h2>
+    <div id="stage-skills"></div>
+    <h3 id="boss" class="sec-h">刷圖、打王連招與壓血計算器</h3>
     <div id="boss-view"></div>
   </section>
 
-  <section id="compare" class="block" aria-labelledby="compare-h">
-    <h2 id="compare-h" class="sec-h">毒爆箭矢與冰霜射擊轉職比較</h2>
-    <div id="compare-view"><p class="panel tiny">比較表載入中…</p></div>
-  </section>
-
-  <section id="gear" class="block" aria-labelledby="gear-h">
-    <h2 id="gear-h" class="sec-h">異界裝備升級順序與能力值總表</h2>
+  <section id="gear" class="cat" aria-labelledby="gear-h">
+    <h2 id="gear-h" class="cat-h"><span>裝備</span></h2>
+    <div id="stage-gear"></div>
+    <h3 class="sec-h">採購順序、價格與能力值</h3>
     <div id="gear-view"><p class="panel tiny">裝備資料載入中…</p></div>
     <div id="prices" class="panel prices" aria-label="國際服近期價格快照"><p class="tiny">價格快照載入中…</p></div>
     <div id="stat-view"></div>
   </section>
 
-  <section id="maps" class="block" aria-labelledby="maps-h">
-    <h2 id="maps-h" class="sec-h">避開地圖詞綴快速檢查</h2>
-    <div id="maps-view"></div>
+  <section id="passives" class="cat" aria-labelledby="passives-h">
+    <h2 id="passives-h" class="cat-h"><span>天賦</span></h2>
+    <div id="stage-passive"></div>
+    <details class="fold" id="asc"><summary>換昇華教學：武聖 → 夏烏拉</summary><div class="fold-body" id="asc-body"></div></details>
   </section>
 </main>
 

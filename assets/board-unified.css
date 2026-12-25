@@ -1,0 +1,15 @@
+/* 只在外殼內生效：依共用分類「總覽→進度→技能→裝備→天賦」排列毒爆頁的區塊，並隱藏頁內舊導覽。
+   編譯後的程式與區塊 id 都沒有更動；單獨開啟 board.html 仍是原本順序與底部導覽。 */
+.embedded .bottom-nav{display:none!important}
+.embedded .app-shell{display:flex;flex-direction:column;align-items:stretch;padding-bottom:40px}
+.embedded .app-shell>*{min-width:0}
+.embedded .app-shell>.section-rule{display:none}
+.embedded #rewards{order:1}
+.embedded #skills{order:2}
+.embedded #market{order:3}
+.embedded #gear{order:4}
+.embedded #tree{order:5}
+.embedded #rewards>.poe-lintel .poe-lintel__title,.embedded #market>.poe-lintel .poe-lintel__title{letter-spacing:.06em}
+/* 毒爆的進度區原本沒有標題牌，補上和其他流派相同的一塊 */
+.embedded #rewards::before{content:"進度";display:block;width:max-content;margin:0 auto 16px;padding:6px 34px 7px;font:700 20px/1.25 "ShellSerif","BoardSerif","Noto Serif TC",serif;letter-spacing:.2em;text-indent:.2em;color:#f0d79a;background:linear-gradient(#241a10,#120d08);border:solid rgba(200,164,92,.65);border-width:1px 0;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%,0 50%)}
+@font-face{font-family:"ShellSerif";src:url("./shell-serif.woff2") format("woff2");font-display:swap}

@@ -28,8 +28,10 @@ const {spawn}=require('child_process');
       await f.locator('.poe-res-panel').waitFor();
       const result=await f.locator('body').evaluate(el=>{
         const rec=s=>{const a=el.querySelector(s),r=a.getBoundingClientRect();return{x:r.x,y:r.y,bottom:r.bottom,right:r.right,height:r.height,width:r.width}};
-        return{res:rec('.poe-res-panel'),action:rec('.poe-step:first-child'),button:rec('.poe-step:first-child button'),nav:rec('.bottom-nav'),rows:[...el.querySelectorAll('.poe-res-row')].map(a=>a.innerText.trim()),scrollWidth:document.documentElement.scrollWidth}
+        return{res:rec('.poe-res-panel'),action:rec('.poe-step:first-child'),button:rec('.poe-step:first-child button'),nav:{y:innerHeight,height:rec('.bottom-nav').height},rows:[...el.querySelectorAll('.poe-res-row')].map(a=>a.innerText.trim()),scrollWidth:document.documentElement.scrollWidth}
       });
+      assert.equal(result.nav.height,0,'內嵌時應隱藏頁內導覽');
+      assert.equal(await page.locator('.shell-cat').count(),5);
       assert.equal(result.rows.length,4);
       assert.ok(result.res.bottom<result.nav.y);
       assert.ok(result.action.bottom<=result.nav.y);

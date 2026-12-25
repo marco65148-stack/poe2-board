@@ -34,6 +34,18 @@ body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidd
 .shell-tab[data-theme="chaos"]:focus-visible{outline-color:#dc8bff}
 .shell-note{flex:0 1 auto;min-width:0;font-size:.75rem;color:#e3b04b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
+/* 共用分類列：桌機在流派列下方，手機固定在底部 */
+.shell-cats{--c:#e9ce8f;--g:200,164,92;flex:0 0 auto;display:flex;justify-content:center;gap:6px;height:46px;padding:0 12px;background:linear-gradient(#15110d,#0c0a08);border-bottom:1px solid rgba(200,164,92,.3)}
+.shell-cats[data-theme="ice"]{--c:#8adcf8;--g:92,200,242}
+.shell-cats[data-theme="chaos"]{--c:#e3a6ff;--g:220,139,255}
+.shell-cat{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:104px;padding:0 14px;border:0;background:none;color:#a4937a;font:inherit;font-size:1rem;letter-spacing:.08em;cursor:pointer;transition:color .2s,background .2s}
+.shell-cat svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.shell-cat::after{content:"";position:absolute;left:18%;right:18%;bottom:0;height:2px;background:transparent}
+.shell-cat:hover{color:var(--ivory2);background:rgba(var(--g),.06)}
+.shell-cat[aria-current]{color:var(--c);background:linear-gradient(rgba(var(--g),0),rgba(var(--g),.14))}
+.shell-cat[aria-current]::after{background:var(--c);box-shadow:0 0 8px rgba(var(--g),.9)}
+.shell-cat:focus-visible{outline:2px solid var(--c);outline-offset:-3px}
+
 .shell-stage{flex:1 1 auto;min-height:0;position:relative;overflow:hidden}
 .shell-frame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:var(--bg)}
 .shell-frame[hidden]{display:none}
@@ -44,5 +56,9 @@ body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidd
   .shell-bar{height:44px;gap:8px;padding:0 8px}
   .shell-label{font-size:.7rem;letter-spacing:.06em}
   .shell-tab{height:32px;line-height:30px;padding:0 10px}
+  .shell-cats{order:2;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:0;height:calc(58px + env(safe-area-inset-bottom));padding:0 0 env(safe-area-inset-bottom);border:0;border-top:1px solid rgba(200,164,92,.5);background:linear-gradient(#1a1510,#0c0a08)}
+  .shell-cat{min-width:0;padding:0;flex-direction:column;gap:3px;font-size:.78rem;letter-spacing:.04em}
+  .shell-cat svg{width:22px;height:22px}
+  .shell-cat::after{top:0;bottom:auto}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}

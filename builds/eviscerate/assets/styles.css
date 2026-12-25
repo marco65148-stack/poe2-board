@@ -354,3 +354,21 @@ input[aria-invalid=true]{outline:2px solid var(--red);outline-offset:1px}
  .strike{grid-template-columns:1fr 1fr;align-items:start}
 }
 @media (min-width:1100px){.skills{grid-template-columns:1fr 1fr}}
+
+/* ===== 三流派共用分類：總覽／進度／技能／裝備／天賦（導覽列在外殼） ===== */
+html{scroll-padding-top:12px}
+.cat{margin:44px 0 28px;scroll-margin-top:14px}
+.cat-h{display:grid;grid-template-columns:minmax(16px,1fr) auto minmax(16px,1fr);align-items:center;gap:10px;margin:0 0 16px;font-size:1.25rem}
+.cat-h::before,.cat-h::after{content:"";height:5px;border-top:1px solid rgba(200,164,92,.7);border-bottom:1px solid rgba(200,164,92,.3);-webkit-mask:linear-gradient(90deg,transparent,#000);mask:linear-gradient(90deg,transparent,#000)}
+.cat-h::after{transform:scaleX(-1)}
+.cat-h span{position:relative;padding:7px 34px;letter-spacing:.2em;text-indent:.2em;color:#f0d79a;background:linear-gradient(#241a10,#120d08);border:solid rgba(200,164,92,.65);border-width:1px 0;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%,0 50%)}
+.cat-h span::before,.cat-h span::after{content:"";position:absolute;top:50%;width:7px;height:7px;margin-top:-3.5px;transform:rotate(45deg);background:linear-gradient(135deg,#fff0c4,#b38a45)}
+.cat-h span::before{left:14px}.cat-h span::after{right:14px}
+.cat .sec-h{margin-top:28px;font-size:1.25rem}
+.stage-pick{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.stage-pick h3{margin:0}
+.stage-pick label{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--ivory2)}
+.stage-pick select{min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid var(--ice-d);background:#0b0907;color:var(--ivory);font:1rem var(--sans)}
+.fold-body>.panel{margin:12px 0}
+@media (max-width:767px){.stage-pick label{width:100%}.stage-pick select{flex:1;min-width:0}}
+@media (min-width:768px){.checks.two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.fold[open]{grid-column:1/-1}}

@@ -179,6 +179,8 @@
       <span class="tiny">點開後為國際服市集介面</span></div>`;
   }
 
+  // 技能、裝備、天賦三區共用的階段選單，和「進度」的階段按鈕同步
+  const picker = title => `<div class="stage-pick"><h3>${esc(title)}</h3><label>看哪個階段<select data-pick aria-label="${esc(title)}：選擇階段">${D.stages.map(x => `<option value="${x.id}"${x.id === cur ? ' selected' : ''}>${esc(stageLabel(x) + "・" + x.shortTitle)}</option>`).join('')}</select></label></div>`;
   function renderStage() {
     const s = getStage(), p = s.passiveAdjustment;
     const groups = ROLES.map(([r, label]) => {
@@ -196,29 +198,28 @@
     $('#stage-view').innerHTML = `
     <div class="panel stage-panel">
       <div class="stage-head">${tag(stageLabel(s), 'gold')}<h3>${esc(s.title)}</h3><span class="muted">${esc(s.levelRange)}</span></div>
-      <p class="muted" style="margin-top:10px">這階段最該做的 3 件事</p>
+      <p class="muted" style="margin-top:10px">這階段先做這 3 件事</p>
       <ol class="top3">${s.top3Actions.map(t => `<li>${esc(t)}</li>`).join('')}</ol>
     </div>
     <div class="grid g2">
-      ${card('昇華', `<p>${tag(s.ascendancy, 'vio')}</p>${s.ascendancyPoints.map(a => `<p><b>${esc(a.name)}</b>：${esc(a.note)}</p>`).join('')}`)}
       ${card('能力值、精魂與門檻', `<dl class="kv">${s.thresholds.map(t => `<div><dt>${esc(t.type)}</dt><dd>${hlNum(t.text)}</dd></div>`).join('')}</dl>`)}
-    </div>
-    <div class="panel">
-      <h3>主技能與輔助寶石</h3><p class="tiny">點技能名稱或輔助寶石即可複製繁中名稱。</p>
-      ${groups}${extras}
-      <details class="fold" style="margin-top:12px"><summary>插槽與品質提醒</summary><div class="fold-body">${list(D.gearUpgradeOrder.socketAndQuality)}</div></details>
-    </div>
-    <div class="panel">
-      <h3>裝備重點與推薦傳奇</h3><p class="tiny">${esc(D.meta.tradeNotice)}</p>
-      <div class="grid g3">${s.gearFocus.map(gearCard).join('')}</div>
-    </div>
-    <div class="grid g2">
-      ${card('換到這檔的天賦怎麼改', `<p>${p.needRespec ? tag('需要洗點', 'red') : tag('不用洗點', 'ok')}${tag(`洗點數 ${p.respecPoints}`, 'gold')}</p>
-        <p class="muted">${esc(p.totalPoints)}</p>${list(p.steps, 'ol')}
-        <h4>核心大點</h4><dl class="kv">${p.keyNodes.map(n => `<div><dt>${esc(n.name)}</dt><dd>${esc(n.effect)}</dd></div>`).join('')}</dl>`)}
-      ${card('本階段自檢清單', `<p class="muted" id="stage-count"></p><ul class="checks">${s.checklist.map(c => ck(c.id, c.text)).join('')}</ul>
+      ${card('過關清單', `<p class="muted" id="stage-count"></p><ul class="checks">${s.checklist.map(c => ck(c.id, c.text)).join('')}</ul>
         <button type="button" class="btn sm ghost" data-reset="${s.id}" style="margin-top:8px">重設本階段</button>`)}
     </div>`;
+    $('#stage-skills').innerHTML = `<div class="panel">
+      ${picker('技能與輔助')}<p class="tiny">點技能名稱或輔助寶石即可複製繁中名稱。</p>
+      ${groups}${extras}
+      <details class="fold" style="margin-top:12px"><summary>插槽與品質提醒</summary><div class="fold-body">${list(D.gearUpgradeOrder.socketAndQuality)}</div></details>
+    </div>`;
+    $('#stage-gear').innerHTML = `<div class="panel">
+      ${picker('裝備重點')}<p class="tiny">${esc(D.meta.tradeNotice)}</p>
+      <div class="grid g3">${s.gearFocus.map(gearCard).join('')}</div>
+    </div>`;
+    $('#stage-passive').innerHTML = `<div class="panel">${picker('天賦怎麼點')}
+      <div class="grid g2"><div><h4>昇華</h4><p>${tag(s.ascendancy, 'vio')}</p>${s.ascendancyPoints.map(a => `<p><b>${esc(a.name)}</b>：${esc(a.note)}</p>`).join('')}
+        <h4>核心大點</h4><dl class="kv">${p.keyNodes.map(n => `<div><dt>${esc(n.name)}</dt><dd>${esc(n.effect)}</dd></div>`).join('')}</dl></div>
+      <div><h4>換到這檔怎麼改</h4><p>${p.needRespec ? tag('需要洗點', 'red') : tag('不用洗點', 'ok')}${tag(`洗點數 ${p.respecPoints}`, 'gold')}</p>
+        <p class="muted">${esc(p.totalPoints)}</p>${list(p.steps, 'ol')}</div></div></div>`;
     updateProgress();
   }
 
@@ -228,6 +229,15 @@
     document.querySelectorAll('.stab').forEach(b => { const on = b.dataset.stage === id; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
     renderStage(); renderBossVariants(); updateHeroNext();
     if (focus) document.getElementById('tab-' + id).focus();
+  }
+
+  // 換階段後重畫內容，但畫面和焦點留在原本那一區
+  function pickStage(sel) {
+    const host = sel.closest('section').id, y = sel.getBoundingClientRect().top;
+    setStage(sel.value);
+    const now = document.querySelector('#' + host + ' [data-pick]');
+    window.scrollBy({ top: now.getBoundingClientRect().top - y, behavior: 'instant' });
+    now.focus({ preventScroll: true });
   }
 
   /* ---------- 打王與壓血計算器 ---------- */
@@ -445,6 +455,7 @@
   function jumpTo(id) {
     const t = document.getElementById(id);
     if (!t) return;
+    if (t.tagName === 'DETAILS') t.open = true;
     if (needsExtras(t)) loadExtras().then(() => { const n = document.getElementById(id); if (n) n.scrollIntoView(); });
     else t.scrollIntoView();
   }
@@ -506,6 +517,7 @@
   function onField(e) {
     if (!D) return;
     const t = e.target;
+    if (t.matches && t.matches('[data-pick]')) { if (e.type === 'change') pickStage(t); return; }
     if (t.id === 'll-quality-range') { $('#ll-quality').value = t.value; updateCalc(); }
     else if (t.id === 'll-quality') {
       updateCalc();

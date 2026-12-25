@@ -2,11 +2,21 @@
 (function () {
   'use strict';
   var STORE_KEY = 'poe2-board.shell.build';
-  var FALLBACK = [{ id: 'poison-bow', label: '毒爆箭矢', src: './board.html', default: true, acceptSyncHash: true, theme: 'gold' }];
+  var FALLBACK = [{ id: 'poison-bow', label: '毒爆箭矢', src: './board.html', default: true, acceptSyncHash: true, theme: 'gold', sections: { progress: 'rewards', gear: 'market', passives: 'tree' } }];
   var tabsEl = document.getElementById('shell-tabs');
   var stageEl = document.getElementById('shell-stage');
   var noteEl = document.getElementById('shell-note');
+  var catsEl = document.getElementById('shell-cats');
   var builds = [], tabs = {}, frames = {}, current = null;
+  var DEFAULT_CATS = [{ id: 'overview', label: '總覽' }, { id: 'progress', label: '進度' }, { id: 'skills', label: '技能' }, { id: 'gear', label: '裝備' }, { id: 'passives', label: '天賦' }];
+  var cats = DEFAULT_CATS, catBtns = {}, cat = 'overview', lockUntil = 0;
+  var ICONS = {
+    overview: '<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>',
+    progress: '<path d="M6 21V4M6 5h11l-3 4 3 4H6"/>',
+    skills: '<path d="M13 2 5 14h6l-1 8 9-13h-7z"/>',
+    gear: '<path d="M8 3 3 7l2 5 2-1v10h10V11l2 1 2-5-5-4c-1 3-7 3-8 0z"/>',
+    passives: '<circle cx="12" cy="12" r="3"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="m6.5 6.5 3.3 3.3M17.5 6.5l-3.3 3.3M6.5 17.5l3.3-3.3M17.5 17.5l-3.3-3.3"/>'
+  };
 
   function isSync(h) { return typeof h === 'string' && h.indexOf('#r=') === 0; }
   function find(id) { for (var i = 0; i < builds.length; i++) if (builds[i].id === id) return builds[i]; return null; }
@@ -14,6 +24,67 @@
   function defaultBuild() { for (var i = 0; i < builds.length; i++) if (builds[i].default) return builds[i]; return builds[0]; }
   function remember(id) { try { localStorage.setItem(STORE_KEY, id); } catch (e) {} }
   function recalled() { try { return localStorage.getItem(STORE_KEY); } catch (e) { return null; } }
+
+  /* ---------- 共用分類列：每個流派都用同一組分類，切換流派時停在同一類 ---------- */
+  function frameDoc(b) { try { return frames[b.id].contentWindow.document; } catch (e) { return null; } }
+  function target(b, c) { var d = frameDoc(b); return d && d.getElementById((b.sections && b.sections[c]) || c); }
+  function mark(c) {
+    cat = c;
+    for (var k in catBtns) {
+      if (k === c) catBtns[k].setAttribute('aria-current', 'true'); else catBtns[k].removeAttribute('aria-current');
+    }
+  }
+  function spy() {
+    var b = find(current);
+    if (!b || Date.now() < lockUntil) return;
+    var d = frameDoc(b), w = frames[b.id].contentWindow, hit = cats[0].id;
+    if (!d || !d.documentElement) return;
+    cats.forEach(function (c) { var t = target(b, c.id); if (t && t.getBoundingClientRect().top <= w.innerHeight * 0.35) hit = c.id; });
+    if (hit !== cat) mark(hit);
+  }
+  function go(c, smooth) {
+    var b = find(current), t = b && target(b, c);
+    mark(c);
+    if (!t) return false;
+    var w = frames[b.id].contentWindow, calm = !smooth || (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches);
+    lockUntil = Date.now() + (calm ? 150 : 900);
+    if (c === cats[0].id) w.scrollTo({ top: 0, behavior: calm ? 'instant' : 'smooth' });
+    else t.scrollIntoView({ behavior: calm ? 'instant' : 'smooth', block: 'start' });
+    return true;
+  }
+  // 新開的頁面要等內容畫好才跳；使用者自己先捲動就不搶
+  function goWhenReady(b, c) {
+    var tries = 0, w = frames[b.id].contentWindow, stop = false;
+    function cancel() { stop = true; }
+    w.addEventListener('wheel', cancel, { once: true, passive: true });
+    w.addEventListener('touchmove', cancel, { once: true, passive: true });
+    (function tick() {
+      if (stop || current !== b.id || cat !== c) return;
+      var t = target(b, c);
+      if (t && t.offsetHeight > 40) { go(c, false); if (tries > 2) return; tries = Math.max(tries, 1); }
+      if (++tries < 40) setTimeout(tick, 120);
+    })();
+  }
+  function watch(b, f, wanted) {
+    f.addEventListener('load', function () {
+      try { f.contentWindow.addEventListener('scroll', function () { if (current === b.id) requestAnimationFrame(spy); }, { passive: true }); } catch (e) { return; }
+      if (wanted && wanted !== cats[0].id) goWhenReady(b, wanted);
+    });
+  }
+  function renderCats() {
+    cats.forEach(function (c) {
+      var t = document.createElement('button');
+      t.type = 'button';
+      t.className = 'shell-cat';
+      t.id = 'shell-cat-' + c.id;
+      t.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[c.id] || '<circle cx="12" cy="12" r="7"/>') + '</svg>';
+      t.appendChild(document.createTextNode(c.label));
+      t.addEventListener('click', function () { go(c.id, true); });
+      catsEl.appendChild(t);
+      catBtns[c.id] = t;
+    });
+    mark(cat);
+  }
 
   function setUrl(id) {
     try {
@@ -38,6 +109,7 @@
       f.className = 'shell-frame';
       f.id = 'shell-frame-' + b.id;
       f.title = b.label;
+      watch(b, f, opts.hash ? null : cat);
       f.src = frameSrc(b, opts.hash);
       stageEl.appendChild(f);
       frames[b.id] = f;
@@ -52,7 +124,11 @@
       tabs[t].tabIndex = on ? 0 : -1;
     }
     if (tabs[b.id].scrollIntoView) tabs[b.id].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    var again = current !== b.id && f.dataset.seen === '1';
     current = b.id;
+    f.dataset.seen = '1';
+    if (b.theme) catsEl.setAttribute('data-theme', b.theme); else catsEl.removeAttribute('data-theme');
+    if (again && !opts.hash) { var keep = cat; spy(); if (cat !== keep) go(keep, false); }
     remember(b.id);
     if (opts.updateUrl) setUrl(b.id);
   }
@@ -97,6 +173,7 @@
     builds = list;
     if (failed) { noteEl.textContent = '流派清單讀取失敗，先顯示毒爆箭矢'; noteEl.hidden = false; }
     render();
+    renderCats();
     var hash = location.hash;
     var param = new URLSearchParams(location.search).get('build');
     if (isSync(hash)) {
@@ -114,6 +191,7 @@
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (data) {
       if (data && typeof data.title === 'string' && data.title) document.getElementById('shell-label').textContent = data.title;
+      if (data && Array.isArray(data.categories) && data.categories.length) cats = data.categories.filter(function (c) { return c && typeof c.id === 'string' && typeof c.label === 'string'; });
       return (data && Array.isArray(data.builds) ? data.builds : []).filter(function (b) {
         return b && typeof b.id === 'string' && typeof b.label === 'string' && typeof b.src === 'string';
       });
