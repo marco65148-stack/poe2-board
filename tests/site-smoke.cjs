@@ -72,10 +72,10 @@ const {spawn}=require('child_process');
       const row=f.locator('.reward-row[aria-checked],.reward-row').nth(2);await row.waitFor();await f.locator('#hero-kpi .kpi-c').first().waitFor();
       await body.evaluate(()=>{window.__pic=document.querySelector('.hero-pic img')});
       await row.scrollIntoViewIfNeeded();await page.waitForTimeout(300);
-      const y0=await body.evaluate(()=>scrollY),c0=await f.locator('#total-count').textContent();
+      const top=()=>row.evaluate(r=>r.getBoundingClientRect().top),y0=await top(),c0=await f.locator('#total-count').textContent();
       await row.click();await page.waitForTimeout(300);
-      const after=await body.evaluate(()=>({y:scrollY,same:window.__pic===document.querySelector('.hero-pic img'),heroes:document.querySelectorAll('.hero').length,plaques:document.querySelectorAll('.cat-h').length}));
-      assert.ok(Math.abs(after.y-y0)<3,'勾選後畫面跳動 '+y0+'→'+after.y);assert.deepEqual([after.same,after.heroes,after.plaques],[true,1,4]);
+      const y1=await top(),after=await body.evaluate(()=>({same:window.__pic===document.querySelector('.hero-pic img'),heroes:document.querySelectorAll('.hero').length,plaques:document.querySelectorAll('.cat-h').length}));
+      assert.ok(Math.abs(y1-y0)<3,'勾選後按的那一列在畫面上移動了 '+y0+'→'+y1);assert.deepEqual([after.same,after.heroes,after.plaques],[true,1,4]);
       assert.notEqual(await f.locator('#total-count').textContent(),c0);
       await page.locator('#shell-cat-passives').click();await page.waitForTimeout(2200);
       assert.ok(await f.locator('#tree-canvas').evaluate(c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]+d[i+1]+d[i+2]>120)n++;return c.hasAttribute('width')&&n>1000}),'星盤空白');
@@ -87,6 +87,41 @@ const {spawn}=require('child_process');
       // 單獨開 board.html 會導回外殼，同步連結的 # 內容要帶著走
       await page.goto(base+'board.html#rewards');await page.waitForURL(/\?build=poison-bow#rewards$/);
       await page.close();console.log('board re-render, tree, dialog, compare switch and redirect passed');
+    }
+    // 章節獎勵：28 筆都要有地點和拿法；打勾、整章完成、用過篩選之後，每一章都還打得開
+    {
+      const page=await browser.newPage({viewport:{width:390,height:844}});page.on('pageerror',e=>errors.push(String(e)));
+      await page.goto(base+'board.html?embed=1');await page.locator('#hero-kpi .kpi-c').first().waitFor();
+      const ALL=[5,4,5,8,4,2],act=n=>page.locator(`[data-act="${n}"]`),sum=page.locator('.reward-sum');
+      const rows=()=>page.evaluate(()=>[...document.querySelectorAll('#rewards .acc')].map(a=>a.querySelectorAll('.poe-reward-card').length));
+      const tick=async(id,on)=>{const r=page.locator('[data-reward]').and(page.locator(`[data-reward=${JSON.stringify(id)}]`)),is=async()=>/\bdone\b/.test(await r.getAttribute('class'));if(await is()!==on){await r.click();for(let i=0;i<40&&await is()!==on;i++)await page.waitForTimeout(25);assert.equal(await is(),on,id)}};
+      for(let n=1;n<=6;n++)if(await act(n).getAttribute('aria-expanded')!=='true')await act(n).click();
+      assert.deepEqual(await rows(),ALL);
+      const list=await page.evaluate(()=>[...document.querySelectorAll('.poe-reward-card')].map(c=>({id:c.querySelector('[data-reward]').dataset.reward,t:['.name','.reward-place','.reward-how'].map(q=>(c.querySelector(q)||{textContent:''}).textContent.trim())})));
+      for(const x of list){assert.ok(x.t.every(Boolean),'缺名稱、地點或拿法 '+x.id);assert.ok(!/待確認|天賦點數/.test(x.t.join()),x.t.join('｜'))}
+      for(const x of list)await tick(x.id,true);
+      assert.deepEqual(await rows(),ALL,'打勾後章節不可以自己收起來');
+      assert.match(await sum.textContent(),/天賦點 ＋24・精魂 ＋100・生命 ＋20・生命 ＋5%/);
+      await act(1).click();assert.equal((await rows())[0],0);await act(1).click();assert.equal((await rows())[0],5,'完成的章節要能再打開');
+      await tick(list.find(x=>/^quest:13:/.test(x.id)).id,false);
+      const chip=page.locator('[data-miss]');assert.equal(await chip.textContent(),'＋10% 火抗');
+      await chip.click();assert.deepEqual(await rows(),[0,0,1,0,0,0]);assert.match(await chip.getAttribute('class'),/\bon\b/);
+      await chip.click();assert.deepEqual(await rows(),ALL,'再按一次要恢復');
+      await chip.click();await page.locator('[data-rfilter="all"]').click();assert.deepEqual(await rows(),ALL,'按全部要清掉篩選');
+      const opts=await page.evaluate(()=>[...document.querySelectorAll('.poe-reward-option')].map(o=>o.innerText.trim().split('\n').filter(Boolean)));
+      assert.ok(opts.length>=15&&opts.every(o=>o.length<2||o[0]!==o[1]),'選項名稱和說明重複');
+      await page.close();console.log('28 rewards: places, how-to, ticking, finished chapters, filters and totals passed');
+    }
+    // 冰霜頁剛打開、下面的內容還沒載入時就按「天賦」，停的位置要對
+    {
+      const page=await browser.newPage({viewport:{width:390,height:844}});page.on('pageerror',e=>errors.push(String(e)));
+      await page.route('**/extras.json*',async r=>{await new Promise(d=>setTimeout(d,900));await r.continue()});
+      await page.goto(base+'?build=ice-shot');const f=page.frameLocator('#shell-frame-ice-shot');await f.locator('#hero-next-go').waitFor();
+      const top=()=>f.locator('body').evaluate(()=>Math.round([...document.querySelectorAll('.cat-h')].find(h=>h.innerText.trim()==='天賦').getBoundingClientRect().top));
+      await page.locator('#shell-cat-passives').click();await page.waitForTimeout(300);assert.ok(Math.abs(await top()-26)<30,'剛按下 '+await top());
+      await page.waitForTimeout(2200);assert.ok(Math.abs(await top()-26)<30,'載入後 '+await top());
+      assert.equal(await page.locator('#shell-cat-passives').getAttribute('aria-current'),'true');
+      await page.close();console.log('category jump survives late content');
     }
     const p=await browser.newPage({viewport:{width:1440,height:900}});
     p.on('pageerror',e=>errors.push(String(e)));

@@ -23,6 +23,8 @@
 | 最上面的流派列和分類列 | `index.html`、`assets/shell.js`、`assets/shell.css` |
 | 毒爆：介紹、防雷、30 秒看懂的文字 | `assets/board-hero.js` 最上面的 `TEXT` |
 | 毒爆：版面對應 | `assets/board-hero.js`、`assets/board-unified.css` |
+| 毒爆：章節獎勵的地點和拿法 | `tools/rewards.py`（改完要跑一次） |
+| 毒爆：編譯檔裡的功能和文字 | `tools/patch-board.py`（改完要跑一次） |
 | 冰霜：攻略內容 | `ice-shot/assets/build_data.json`、`extras.json` |
 | 冰霜：畫面和計算 | `ice-shot/assets/app.js`、`ice-math.js` |
 | 剔骨：攻略內容 | `builds/eviscerate/assets/build_data.json` |
@@ -32,26 +34,33 @@
 
 ## 毒爆頁是特例
 
-`assets/index-BwgK_J6M.js` 和 `assets/index-D5Iys_sh.css` 是編譯後的檔案，**原始碼不在這個 repo**。請不要手改這兩個檔。
+`assets/index-BwgK_J6M.js` 和 `assets/index-D5Iys_sh.css` 是編譯後的檔案，**原始碼不在這個 repo**。不要直接手改。
 
+- **要改編譯檔的功能或文字：** 在 `tools/patch-board.py` 的 `PATCHES` 加一筆（說明、原字串、新字串），跑 `python3 tools/patch-board.py`。已經套用的會跳過，對不上會報錯。拿到新的編譯檔時，整批重跑就好。
+- **要改章節獎勵的地點、拿法、標題：** 改 `tools/rewards.py` 的表，跑 `python3 tools/rewards.py`。它會寫進 `data/tree-1_0.min.json`，那個檔壓成一行，不要手改。
 - 主程式每次互動（勾獎勵、展開技能、開選單）都會把 `#app` 整個重畫。`board-hero.js` 的 `dress()` 會在每次重畫後跑一次，把共用外觀套回去。要加東西就加在 `dress()` 裡。
-- 只改外觀和文字，用上面兩個 `board-*` 檔就夠。
-- 要改功能（角色同步、市集建議、星盤），得先向站主要原始碼。
+- 只改外觀，用上面兩個 `board-*` 檔就夠。
+- 大改功能（角色同步、市集建議、星盤），還是先向站主要原始碼比較穩。
 - 同步連結是網址後面的 `#r=…`，會由外殼轉給毒爆頁。改網址或轉址時，`#` 後面的內容要保留。
 
 ## 規則
 
 - **三頁要一致。** 外觀只改 `theme.css`，不要在某一頁另外寫一套；流派之間只差主色（`<html data-theme="poison｜ice｜chaos">`）。`tests/site-smoke.cjs` 會檢查三頁開頭的結構和尺寸相同。
 - **改了 CSS 或 JS 要換版號。** 網址後面的 `?v=` 不換，手機可能還拿到舊檔。一次換完：
-  `grep -rl '?v=trio1' --include=*.html . | xargs sed -i 's/?v=trio1/?v=新版號/g'`（換完記得把這行的舊版號也改掉）。JSON 不用換。
+  `grep -rl '?v=1225b' --include=*.html . | xargs sed -i 's/?v=1225b/?v=新版號/g'`（換完記得把這行的舊版號也改掉）。JSON 不用換。
 - **標題加了新字要重做字型。** 標題字型只收用到的字，缺字會粗細不一。跑 `tools/update-fonts.py`，用法寫在檔案開頭。
 - **手機優先。** 360 寬不能左右捲動，按鈕至少 44 高。
 - **圖一律自製。** 不放遊戲官方圖檔、截圖或現成角色。
-- **數字要有來源和日期。** 查不到就寫「待確認」，不要猜。
+- **數字要有來源和日期。** 查不到就去查，還是查不到就不要寫上去，也不要猜。「待確認」這種字不要留在上線的頁面，`tools/test.sh` 會擋。
+- **名稱以官方繁中為準。** 技能、輔助、地名、王、道具的官方繁中字串在 `github.com/repoe-fork/poe2` 的 `data/Traditional Chinese/`（跟著遊戲版本更新）：`world_areas.json` 地名、`skill_gems.json` 寶石、`base_items/QuestItem.json` 任務道具、`audio.json` 有 NPC 和王的名字。網路攻略常把國服譯名轉成繁體，不能直接用。
+- **說「檢查過了」之前，要真的每個按鈕都按過。** 包括整章完成、用過篩選、剛打開還沒載完的狀態。
 - 文字用繁體中文，口語、短句。
 - 勾選進度存在瀏覽器（localStorage、IndexedDB），不要改既有的鍵名和清單 `id`，不然大家的進度會不見。
 
 ## 目前已知的狀況
 
-- 冰霜和剔骨的輔助寶石一律畫成象牙色，因為查不到可靠的寶石屬性顏色；毒爆的顏色來自角色資料。
+- 冰霜和剔骨的輔助寶石一律畫成象牙色；毒爆的顏色來自角色資料。官方檔 `skill_gems.json` 有每顆的 `color`（r 力量、g 敏捷、b 智慧），之後可以照它上色。
+- 天賦星盤的資料是 1.0.0 版，1.0.1 有改到一部分節點的數值，還沒更新。
 - 毒爆頁沒有同步角色時顯示示範資料，畫面上有標示。
+- 第四章有兩筆獎勵的 `id` 帶著舊版地名（Isle Of Kin、Eye of Hinekora:Tribal Medicine），實際地點以 `tools/rewards.py` 為準。`id` 不要改，會弄丟使用者的進度。
+- 冰霜頁的價格是 2026-12-20～23 的快照，剔骨頁是 12-24～25，兩邊對不起來是正常的。

@@ -308,7 +308,7 @@
       <h3>${esc(l.title)}：互動壓血計算器</h3>
       <p class="warn">${esc(l.warning)}</p><p>${esc(l.principle)}</p>
       ${calcHtml(l)}
-      <div class="formula"><p class="tiny">估算依據：${esc(D.meta.version)} 攻略整理 ${esc(D.meta.dataDate)}；<a href="#sources">查看原始攻略與資料版本</a>。未計入其他裝備或天賦的保留效率、實際生命整數取整；不能取代遊戲面板。35% 門檻參考 <a href="https://poe2db.tw/us/Low_life" target="_blank" rel="noopener noreferrer">PoE2DB 遊戲詞條鏡像</a>、<a href="https://www.poe2wiki.net/wiki/List_of_keywords" target="_blank" rel="noopener noreferrer">PoE2 Wiki 關鍵字</a>（非官方，尚待實機核對）。</p><p><b>公式：</b>${esc(l.formula)}</p><p>${esc(l.formulaBase)}</p>
+      <div class="formula"><p class="tiny">估算依據：${esc(D.meta.version)} 攻略整理 ${esc(D.meta.dataDate)}；<a href="#sources">查看原始攻略與資料版本</a>。未計入其他裝備或天賦的保留效率、實際生命整數取整；不能取代遊戲面板。35% 門檻依遊戲 1.0.1 的繁中關鍵字說明，另見 <a href="https://poe2db.tw/us/Low_life" target="_blank" rel="noopener noreferrer">PoE2DB</a>。</p><p><b>公式：</b>${esc(l.formula)}</p><p>${esc(l.formulaBase)}</p>
         <ul class="fx">${l.formulaExamples.map(x => `<li class="${x.ok ? 'good' : 'bad'}">${esc(x.label)}：保留 ${esc(x.reserved)}，剩 ${esc(x.remain)}（${x.ok ? '過關' : '失敗'}）</li>`).join('')}</ul></div>
       <h4>壓血前確認</h4>
       <ul class="req">${l.requirements.map(r => `<li class="${r.critical ? 'crit' : ''}">${r.critical ? tag('缺一不可', 'red') : tag('確認', '')}${esc(r.text)}</li>`).join('')}</ul>
@@ -402,7 +402,6 @@
       <div class="grid g2 src">${m.sources.map(s => card('', `<b>${esc(s.label)}</b><p class="tiny">${esc(s.detail)}・更新 ${esc(s.updated)}</p>${link(s.url, s.id === 'laoe-video' ? '觀看影片' : s.id === 'laoe-doc' ? '看文字攻略' : '看配置頁')}`)).join('')}</div>
       <div class="panel">
         <h3>資料庫核對說明</h3><p>${hlNum(m.translationNotice)}</p>
-        <p class="tiny">標示「需遊戲內核對」的詞條，代表本機資料庫查不到或有疑義，請以遊戲內顯示為準。</p>
         <p class="tiny">${esc(m.dataDateNote)}</p><p class="tiny">${esc(m.priceNotice)}</p>
       </div>
       ${v ? `<details class="fold"><summary>影片章節時間軸（共 ${v.length} 段）</summary><div class="fold-body">
@@ -434,6 +433,7 @@
       });
     return extrasP;
   }
+  window.guideLoadRest = loadExtras; // 外殼跳到下面的分類時，先叫它把剩下的內容載入
   function watchExtras() {
     if ('IntersectionObserver' in window) {
       const io = new IntersectionObserver(es => {

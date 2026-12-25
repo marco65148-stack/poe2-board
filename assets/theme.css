@@ -133,6 +133,7 @@ li::marker{color:var(--gold)}
   background:linear-gradient(90deg,rgba(var(--acc-rgb),.20),rgba(var(--acc-rgb),.06));box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.42)}
 .hero-next b{font-size:.82rem;letter-spacing:.08em;color:var(--acc-l)}
 .hero-next p{grid-row:2;margin:0;font-size:.95rem;line-height:1.5}
+.hero-next small{display:block;margin-top:2px;font-size:.88rem;line-height:1.5;color:var(--ivory2)}
 .hero-next .btn{grid-column:2;grid-row:1/3;padding:6px 13px;font-size:.94rem;white-space:nowrap}
 .hero-gaps{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
 .hero-kpi{order:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 12px}

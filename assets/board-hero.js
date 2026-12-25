@@ -54,12 +54,12 @@
     if (step) {
       var t = one(step, '.poe-step__title').cloneNode(true), tg = one(t, '.poe-step__tag'); if (tg) tg.remove();
       one(hero, '#hero-next b').textContent = demo ? '現在先做（示範角色）' : '現在先做';
-      one(hero, '#hero-next-text').textContent = t.textContent.trim();
+      one(hero, '#hero-next-text').innerHTML = esc(t.textContent.trim()) + (text(step, '.poe-step__sub') ? '<small>' + esc(text(step, '.poe-step__sub')) + '</small>' : '');
       one(hero, '#hero-next-go').textContent = text(step, 'button') || '去看看';
     }
     var gaps = all(main, '.poe-res-row').map(function (r) { return [r.dataset.el, text(r, '.poe-res-row__name'), /缺\s*(\d+)/.exec(text(r, '.poe-gap-badge__gap'))]; }).filter(function (g) { return g[2]; });
     one(hero, '#hero-gaps').innerHTML = gaps.length ? gaps.map(function (g) { return '<span class="poe-stat-chip poe-stat-chip--' + esc(g[0]) + '">' + esc(g[1]) + '抗性缺 ' + g[2][1] + '</span>'; }).join('') : '<span class="tag ok">三元素抗性已滿 75%</span>';
-    one(hero, '#hero-meta').innerHTML = G.tag('流亡黯道 2 1.0', 'gold') + (demo ? G.tag('示範資料・同步後換成你的角色', 'amber') : G.tag('角色同步', 'acc'));
+    one(hero, '#hero-meta').innerHTML = G.tag('流亡黯道 2・1.0 版', 'gold') + (demo ? G.tag('示範資料・同步後換成你的角色', 'amber') : G.tag('角色同步', 'acc'));
   }
 
   function skill(card) {
@@ -134,8 +134,21 @@
     main.appendChild(foot);
     fillHero(main);
     watchTree();
-    if (Math.abs(window.scrollY - lastY) > 1) window.scrollTo({ top: lastY, behavior: 'instant' });
+    var y = lastY, h = held && Date.now() < held.until && one(main, held.sel);
+    if (h) {
+      y = window.scrollY + h.getBoundingClientRect().top - held.top;
+      if (held.focus) h.focus({ preventScroll: true });
+    }
+    if (Math.abs(window.scrollY - y) > 1) window.scrollTo({ top: y, behavior: 'instant' });
   }
+  /* 記住剛剛點的是哪一個、在畫面的哪個高度；重畫後放回原位，清單才不會在手指下跳動 */
+  var held = null, HOLD = ['reward', 'choice', 'act', 'expand', 'miss', 'rfilter'];
+  app.addEventListener('click', function (e) {
+    var t = e.target.closest(HOLD.map(function (k) { return '[data-' + k + ']'; }).join()), sel = '';
+    if (t) HOLD.concat('idx').forEach(function (k) { if (t.dataset[k] !== undefined) sel += '[data-' + k + '="' + t.dataset[k].replace(/["\\]/g, '\\$&') + '"]'; });
+    held = t && { sel: sel, top: t.getBoundingClientRect().top, focus: document.activeElement === t, until: Date.now() + 800 };
+  }, true);
+  ['touchmove', 'wheel'].forEach(function (n) { window.addEventListener(n, function () { held = null; }, { passive: true }); });
   window.addEventListener('scroll', function () { lastY = window.scrollY; }, { passive: true });
   new MutationObserver(dress).observe(app, { childList: true });
   dress();

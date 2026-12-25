@@ -89,7 +89,8 @@ html.embedded{overflow-x:hidden;overflow-anchor:none;scroll-padding:12px 0 0;bac
 .embedded .poe-stat-chip--fire,.embedded .reward-tag.fire{color:#ffc3ae;border-color:rgba(255,140,105,.6);background:rgba(170,56,26,.24)}
 .embedded .poe-stat-chip--cold,.embedded .reward-tag.cold{color:#c3e3ff;border-color:rgba(130,190,240,.6);background:rgba(36,84,130,.28)}
 .embedded .poe-stat-chip--lightning,.embedded .reward-tag.lightning{color:#fbe99a;border-color:rgba(235,205,90,.6);background:rgba(120,96,16,.28)}
-.embedded .chips,.embedded .missing{gap:8px;margin:12px 0}
+.embedded .chips,.embedded .missing{align-items:center;gap:8px;margin:12px 0}
+.embedded .reward-sum{font-size:.92rem;line-height:1.7;color:var(--ivory2)}
 .embedded .chip{min-height:42px;padding:4px 14px;border:1px solid #5a4630;border-radius:var(--r2);font:700 .9rem/1.2 var(--sans);color:#f3e4c2;background:linear-gradient(180deg,#382c1e,#2b2217 48%,#1e1811);box-shadow:inset 0 1px rgba(255,230,180,.16),0 2px #0d0a07}
 .embedded .chip.on{color:var(--acc-l);border-color:var(--acc);background:linear-gradient(180deg,rgba(var(--acc-rgb),.28),rgba(var(--acc-rgb),.08)),#17120d;box-shadow:none}
 .embedded .missing .chip{min-height:40px;padding:3px 11px;font-size:.86rem;color:var(--ivory2)}
@@ -126,10 +127,15 @@ html.embedded{overflow-x:hidden;overflow-anchor:none;scroll-padding:12px 0 0;bac
 .embedded .check{width:24px;height:24px;border-radius:4px;border:1px solid #8a6d3c;background:linear-gradient(#0a0806,#1a140d);box-shadow:inset 0 2px 3px rgba(0,0,0,.8);font:900 .95rem/1 var(--sans)}
 .embedded .check.on{color:#1c1306;border-color:#6e5220;background:linear-gradient(180deg,#f6e0a0,#d0ab5c 60%,#a9823a);box-shadow:inset 0 1px rgba(255,250,230,.8),0 0 10px rgba(232,190,100,.35)}
 .embedded .reward-top .name{font-size:1rem;font-weight:700;line-height:1.5}
-.embedded .reward-place{font-size:.88rem;line-height:1.5;color:var(--dim)}
+.embedded .reward-sub{gap:2px}
+.embedded .reward-place{font-size:.88rem;font-weight:600;line-height:1.5;color:var(--acc-l)}
+.embedded .reward-how{font-size:.94rem;line-height:1.6;color:var(--ivory2)}
+.embedded .reward-tags{margin-top:6px}
+.embedded .reward-tags:empty,.embedded .poe-reward-option-desc:empty{display:none}
+.embedded .reward-hint,.embedded .reward-src,.embedded .reward-none{margin:10px 0;font-size:.9rem;line-height:1.6;color:var(--ivory2)}
+.embedded .reward-src{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:.86rem;color:var(--dim)}
+.embedded .reward-none{margin:2px 0 14px;color:var(--dim)}
 .embedded .verify-tip{font-size:.88rem;line-height:1.6;color:var(--amber)}
-.embedded .poe-reward-snapshot-note{position:relative;margin:8px 0 0;padding:0 0 0 36px;border:0;background:none;font-size:.88rem;line-height:1.55;color:var(--dim)}
-.embedded .poe-reward-snapshot-note::before{content:"";position:absolute;left:9px;top:.62em;width:6px;height:6px;transform:rotate(45deg);background:var(--ok)}
 .embedded .poe-reward-option{border-radius:var(--r2)}
 
 /* ---------- 技能：外觀由 .sk 決定，這裡只補毒爆才有的列 ---------- */

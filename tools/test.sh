@@ -10,6 +10,8 @@ trap 'kill $SRV 2>/dev/null; rm -rf "$SITE"' EXIT
 export NODE_PATH="${NODE_PATH:-$(npm root -g)}" POE2_TEST_SITE="$SITE" CHROMIUM_ARGS='["--no-sandbox"]'
 [ -n "$1" ] && export CHROMIUM_PATH="$1"
 cd "$ROOT"
+python3 tools/patch-board.py --check
+if grep -rnE '待確認|需遊戲內核對|譯名待' data ice-shot/assets/*.json builds/*/assets/*.json; then echo '還有沒查完的內容'; exit 1; fi
 node tests/evis-math.test.cjs
 node --test tests/ice-math.test.cjs > /dev/null && echo "ice-math passed"
 node tests/site-smoke.cjs

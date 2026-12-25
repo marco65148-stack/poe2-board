@@ -49,14 +49,30 @@
     cats.forEach(function (c) { var t = target(b, c.id); if (t && t.getBoundingClientRect().top <= w.innerHeight * 0.35) hit = c.id; });
     if (hit !== cat) mark(hit);
   }
+  /* 冰霜頁有些內容是後來才載入，會把下面的位置推走；跳過去之後盯三秒，高度變了就補正。使用者一動就停 */
+  var settleId = 0;
+  function settle(b, c) {
+    var id = ++settleId, w = frames[b.id].contentWindow, root = w.document.documentElement, h = root.scrollHeight, n = 0;
+    function stop() { if (id === settleId) { settleId++; lockUntil = 0; } }
+    ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(function (e) { w.addEventListener(e, stop, { once: true, passive: true }); });
+    if (w.guideLoadRest) w.guideLoadRest();
+    (function tick() {
+      if (id !== settleId || current !== b.id) return;
+      var t = target(b, c);
+      if (t && root.scrollHeight !== h) { h = root.scrollHeight; t.scrollIntoView({ behavior: 'instant', block: 'start' }); }
+      lockUntil = Math.max(lockUntil, Date.now() + 200);
+      if (++n < 25) setTimeout(tick, 120);
+    })();
+  }
   function go(c, smooth) {
     var b = find(current), t = b && target(b, c);
     mark(c);
     if (!t) return false;
-    var w = frames[b.id].contentWindow, calm = !smooth || (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches);
+    var w = frames[b.id].contentWindow, top = c === cats[0].id, far = Math.abs(top ? w.scrollY : t.getBoundingClientRect().top) > w.innerHeight * 2.5;
+    var calm = !smooth || far || (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches), how = calm ? 'instant' : 'smooth';
     lockUntil = Date.now() + (calm ? 150 : 900);
-    if (c === cats[0].id) w.scrollTo({ top: 0, behavior: calm ? 'instant' : 'smooth' });
-    else t.scrollIntoView({ behavior: calm ? 'instant' : 'smooth', block: 'start' });
+    if (top) { settleId++; w.scrollTo({ top: 0, behavior: how }); }
+    else { t.scrollIntoView({ behavior: how, block: 'start' }); settle(b, c); }
     return true;
   }
   // 新開的頁面要等內容畫好才跳；使用者自己先捲動就不搶
