@@ -1,0 +1,21 @@
+/* 執行：node tests/evis-math.test.cjs */
+const assert = require('node:assert/strict');
+const fs = require('node:fs'), path = require('node:path');
+const M = require('../builds/eviscerate/assets/evis-math.js');
+const D = JSON.parse(fs.readFileSync(path.join(__dirname, '../builds/eviscerate/assets/build_data.json'), 'utf8'));
+assert.deepEqual(M.strikes(0), { count: 0, total: 0, last: 0, average: 0, hits: 0 });
+let r = M.strikes(3); assert.equal(r.count, 9); assert.ok(Math.abs(r.total - 10.8) < 1e-9); assert.ok(Math.abs(r.last - 1.4) < 1e-9);
+assert.equal(M.strikes(4, { extraPerCharge: true, dual: true }).hits, 32);
+assert.throws(() => M.strikes(-1)); assert.throws(() => M.strikes(1.5));
+assert.equal(M.boundedInteger('', 0, 9), null); assert.equal(M.boundedInteger('12', 0, 999), 12); assert.equal(M.boundedInteger(1000, 0, 999), null);
+const item = id => D.attr.items.find(x => x.id === id);
+assert.deepEqual(M.need(item('agnar'), true), { str: 282, dex: 156 });
+assert.deepEqual(M.need(item('agnar'), false), { str: 94, dex: 52 });
+assert.deepEqual(M.need(item('evis20'), true), { str: 86, dex: 86 });
+assert.deepEqual(M.need(item('gt'), true), { str: 33, dex: 45 });
+assert.equal(D.stages.length, 6); assert.equal(new Set(D.stages.map(s => s.id)).size, 6);
+D.gear.steps.forEach(g => assert.ok(D.stages.some(s => s.id === g.stage), g.item));
+const reg = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/builds.json'), 'utf8')).builds;
+assert.equal(new Set(reg.map(b => b.id)).size, reg.length); assert.equal(reg.filter(b => b.default).length, 1);
+reg.forEach(b => assert.ok(fs.existsSync(path.join(__dirname, '..', b.src)), b.src));
+console.log('evis-math and data checks passed');
