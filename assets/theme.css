@@ -80,7 +80,8 @@ li::marker{color:var(--gold)}
 .cat-h::before,.cat-h::after{content:"";height:9px;
   background:radial-gradient(circle at calc(100% - 4.500px) 50%,var(--acc) 0 2px,transparent 2.800px),linear-gradient(90deg,transparent,rgba(200,164,92,.85)) 0 2px/calc(100% - 9px) 1px no-repeat,linear-gradient(90deg,transparent,rgba(200,164,92,.38)) 0 6px/calc(100% - 9px) 1px no-repeat}
 .cat-h::after{transform:scaleX(-1)}
-.cat-h span{position:relative;padding:9px 42px 10px;letter-spacing:.24em;text-indent:.24em;color:#f8e3ac;text-shadow:0 2px 0 rgba(0,0,0,.8),0 0 16px rgba(var(--acc-rgb),.45);
+/* 不准換行：Safari 算寬度時沒算到縮排，會把第二個字擠到下一行 */
+.cat-h span{position:relative;padding:9px 42px 10px;white-space:nowrap;letter-spacing:.24em;text-indent:.24em;color:#f8e3ac;text-shadow:0 2px 0 rgba(0,0,0,.8),0 0 16px rgba(var(--acc-rgb),.45);
   background:linear-gradient(#33261480,transparent 40%),linear-gradient(#2a1f12,#120d08);clip-path:polygon(13px 0,calc(100% - 13px) 0,100% 50%,calc(100% - 13px) 100%,13px 100%,0 50%);
   border:solid rgba(214,178,104,.8);border-width:1px 0}
 .cat-h span::before,.cat-h span::after{content:"";position:absolute;top:50%;width:9px;height:9px;margin-top:-4.500px;transform:rotate(45deg);background:linear-gradient(135deg,var(--acc-l),var(--acc-d));box-shadow:0 0 0 1px #0b0907,0 0 0 2px rgba(214,178,104,.7),0 0 12px rgba(var(--acc-rgb),.9)}
