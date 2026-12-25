@@ -318,7 +318,7 @@
       <h4>壓血前確認</h4>
       <ul class="req">${l.requirements.map(r => `<li class="${r.critical ? 'crit' : ''}">${r.critical ? tag('缺一不可', 'red') : tag('確認', '')}${esc(r.text)}</li>`).join('')}</ul>
       <h4>剩餘生命對照（%，35 或以下才算壓住）</h4>
-      <div class="tbl-wrap"><table class="fit"><thead><tr><th scope="col">鬼魂之舞品質</th>${t.columns.map(c => `<th scope="col">${esc(c.replace('品質 ', ''))}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r => `<tr><th scope="row">${esc(r.label)}<small>基礎保留 ${esc(r.base)}</small></th>${r.values.map((v, i) => `<td class="${r.ok[i] ? 'good' : 'bad'}">${esc(String(v).replace('%', ''))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+      <div class="tbl-wrap"><table class="fit"><thead><tr><th scope="col">鬼魂之舞<br>品質</th>${t.columns.map(c => `<th scope="col">${esc(c.replace('品質 ', ''))}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r => `<tr><th scope="row">${esc(r.label)}<small>基礎保留 ${esc(r.base)}</small></th>${r.values.map((v, i) => `<td class="${r.ok[i] ? 'good' : 'bad'}">${esc(String(v).replace('%', ''))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
       <p class="tiny">${esc(t.note)}</p>
       <h4>${esc(l.armourBreak.title)}</h4><p>${esc(l.armourBreak.text)}</p>
       <details class="fold"><summary>實機畫面算式核對</summary><div class="fold-body">${table([['畫面', 'screen'], ['算式', 'formula'], ['遊戲顯示', 'shown']], l.verification)}<p class="tiny">${esc(l.verificationNote)}</p></div></details>

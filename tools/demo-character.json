@@ -1,0 +1,339 @@
+{
+ "說明": "毒爆頁沒有同步角色時顯示的示範角色（38 級）。改完跑 python3 tools/patch-board.py 才會寫進編譯檔。寶石數字照遊戲 1.0.1 官方資料（2026-12-26）。輔助寶石沒有等級，level 一律寫 null。",
+ "nodes": [74, 1347, 2091, 2408, 4083, 6078, 6792, 12253, 12890, 13411, 14658, 16460, 22517, 24401, 24825, 26565, 26598, 28992, 29479, 29517, 31918, 32183, 32701, 32896, 33245, 33463, 33815, 34136, 35644, 35696, 40024, 42118, 42959, 43677, 44343, 44683, 45304, 47560, 49996, 50098, 50469, 52980, 55276, 60323, 61119, 61741, 63431, 63759, 65009],
+ "weaponSetNodes": {
+  "1": [],
+  "2": []
+ },
+ "attrChoice": {
+  "str": [],
+  "dex": [13411, 16460, 24825, 26598, 29479, 29517, 32701, 34136, 44343, 50469, 55276],
+  "int": [2408, 12253, 12890, 14658, 32183, 33463, 35696, 42118, 49996, 65009]
+ },
+ "rewards": [
+  "quest:1:Act 1:Clearfell:Beira",
+  "quest:2:Act 1:Hunting Grounds:Crowbell",
+  "quest:3:Act 1:Freythorn:King In The Mists",
+  "quest:4:Act 1:Ogham Farmlands:Una's Lute",
+  "quest:5:Act 1:Ogham Manor:Candlemass",
+  "quest:6:Act 2:Keth:Kabala",
+  "quest:8:Act 2:Deshar:The Final Letter",
+  "quest:9:Act 2:Spires of Deshar:Sisters of Garukhan Shrine",
+  "quest:11:Act 3:Azak Bog:Ignagduk"
+ ],
+ "skills": [
+  {
+   "id": "core-poisonburst",
+   "section": "core",
+   "name": "毒爆箭矢",
+   "tags": [
+    "攻擊",
+    "投射物",
+    "混沌",
+    "持續"
+   ],
+   "mainAttr": "dex",
+   "keyLabel": "每秒傷害",
+   "keyValue": "1,286",
+   "weaponSet": 2,
+   "socketsMax": 4,
+   "socketsOpen": 4,
+   "gems": [
+    {
+     "name": "毒爆箭矢",
+     "attr": "dex",
+     "level": 10,
+     "quality": 12,
+     "state": "filled",
+     "effect": "射出劇毒箭，命中後爆開，讓範圍內的敵人中毒。",
+     "req": "需求 等級 36、敏捷 65",
+     "cost": "魔力消耗 16"
+    },
+    {
+     "name": "多重射擊 I",
+     "attr": "dex",
+     "level": null,
+     "quality": 0,
+     "state": "filled",
+     "effect": "多射 2 支箭，傷害少 35%，技能速度少 20%。",
+     "req": "需求 敏捷 +5",
+     "cost": ""
+    },
+    {
+     "name": "致命毒藥 I",
+     "attr": "dex",
+     "level": null,
+     "quality": 0,
+     "state": "filled",
+     "effect": "中毒幅度多 75%，擊中傷害少 25%。",
+     "req": "需求 敏捷 +5",
+     "cost": ""
+    },
+    {
+     "name": "極速苦痛 I",
+     "attr": "dex",
+     "level": null,
+     "quality": 0,
+     "state": "suggest",
+     "effect": "中毒幅度多 30%，持續時間少 20%。",
+     "req": "需求 敏捷 +5",
+     "cost": ""
+    }
+   ],
+   "suggestion": {
+    "title": "還缺：極速苦痛 I",
+    "reason": "第三孔還空著，補上後中毒傷害更高。",
+    "copyName": "極速苦痛 I"
+   },
+   "alternatives": [
+    "遞增之毒"
+   ]
+  },
+  {
+   "id": "core-toxicgrowth",
+   "section": "core",
+   "name": "毒素植栽",
+   "tags": [
+    "攻擊",
+    "投射物",
+    "範圍",
+    "混沌"
+   ],
+   "mainAttr": "dex",
+   "keyLabel": "膿包上限",
+   "keyValue": "12 個",
+   "weaponSet": 2,
+   "socketsMax": 3,
+   "socketsOpen": 3,
+   "complete": true,
+   "gems": [
+    {
+     "name": "毒素植栽",
+     "attr": "dex",
+     "level": 9,
+     "quality": 0,
+     "state": "filled",
+     "effect": "射出 4 個膿包，吃到中毒傷害會更快、更痛地炸開。打王用。",
+     "req": "需求 等級 31、敏捷 57",
+     "cost": "魔力消耗 25"
+    },
+    {
+     "name": "集中範圍",
+     "attr": "int",
+     "level": null,
+     "quality": 0,
+     "state": "filled",
+     "effect": "範圍傷害多 30%，範圍少 50%。",
+     "req": "需求 智慧 +5",
+     "cost": ""
+    },
+    {
+     "name": "疾速攻擊 I",
+     "attr": "dex",
+     "level": null,
+     "quality": 0,
+     "state": "filled",
+     "effect": "攻擊速度增加 15%。",
+     "req": "需求 敏捷 +5",
+     "cost": ""
+    }
+   ]
+  },
+  {
+   "id": "aura-wind",
+   "section": "aura",
+   "name": "風魔舞者",
+   "tags": [
+    "增益",
+    "持續"
+   ],
+   "mainAttr": "dex",
+   "keyLabel": "保留精魂",
+   "keyValue": "30",
+   "spiritCost": 30,
+   "socketsMax": 3,
+   "socketsOpen": 3,
+   "gems": [
+    {
+     "name": "風魔舞者",
+     "attr": "dex",
+     "level": 10,
+     "quality": 0,
+     "state": "filled",
+     "effect": "定時疊加閃避，被打中時用掉全部層數震開周圍敵人。",
+     "req": "需求 等級 36、敏捷 65",
+     "cost": "精魂 30"
+    },
+    {
+     "name": "癱瘓",
+     "attr": "dex",
+     "level": null,
+     "quality": 0,
+     "state": "filled",
+     "effect": "震開敵人時讓牠們癱瘓。",
+     "req": "需求 敏捷 +5",
+     "cost": ""
+    },
+    {
+     "name": "增幅光環 I",
+     "attr": "int",
+     "level": null,
+     "quality": 0,
+     "state": "empty",
+     "effect": "範圍增加 35%。",
+     "req": "需求 智慧 +5",
+     "cost": ""
+    }
+   ],
+   "suggestion": {
+    "title": "還缺：增幅光環 I",
+    "reason": "輔助孔還空著，補上後震開的範圍更大。",
+    "copyName": "增幅光環 I"
+   },
+   "alternatives": [
+    "擊退"
+   ]
+  },
+  {
+   "id": "aura-plague",
+   "section": "aura",
+   "name": "瘟疫之捷",
+   "tags": [
+    "之捷",
+    "持續"
+   ],
+   "mainAttr": "dex",
+   "keyLabel": "保留精魂",
+   "keyValue": "30",
+   "spiritCost": 30,
+   "socketsMax": 3,
+   "socketsOpen": 2,
+   "gems": [
+    {
+     "name": "瘟疫之捷",
+     "attr": "dex",
+     "level": 10,
+     "quality": 5,
+     "state": "filled",
+     "effect": "擊殺中毒的敵人時，把中毒擴散給附近敵人。",
+     "req": "需求 等級 36、敏捷 65",
+     "cost": "精魂 30"
+    },
+    {
+     "name": "精準 I",
+     "attr": "dex",
+     "level": null,
+     "quality": 0,
+     "state": "empty",
+     "effect": "命中值增加 30%，再保留 10 精魂。",
+     "req": "需求 敏捷 +5",
+     "cost": ""
+    }
+   ],
+   "suggestion": {
+    "title": "還缺：精準 I",
+    "reason": "這顆要再保留 10 精魂，現在剛好用完，拿到更多精魂再補。",
+    "copyName": "精準 I"
+   }
+  },
+  {
+   "id": "util-escape",
+   "section": "util",
+   "name": "逃脫之矢",
+   "tags": [
+    "位移",
+    "攻擊"
+   ],
+   "mainAttr": "dex",
+   "keyLabel": "魔力消耗",
+   "keyValue": "28",
+   "weaponSet": 2,
+   "socketsMax": 3,
+   "socketsOpen": 3,
+   "complete": true,
+   "gems": [
+    {
+     "name": "逃脫之矢",
+     "attr": "dex",
+     "level": 9,
+     "quality": 0,
+     "state": "filled",
+     "effect": "往後跳開並射出冰箭，冰緩或冰凍附近敵人。",
+     "req": "需求 等級 31、敏捷 57",
+     "cost": "魔力消耗 28"
+    },
+    {
+     "name": "疾速攻擊 I",
+     "attr": "dex",
+     "level": null,
+     "quality": 0,
+     "state": "filled",
+     "effect": "攻擊速度增加 15%。",
+     "req": "需求 敏捷 +5",
+     "cost": ""
+    },
+    {
+     "name": "冰凍",
+     "attr": "int",
+     "level": null,
+     "quality": 0,
+     "state": "filled",
+     "effect": "冰凍累積多 50%。",
+     "req": "需求 智慧 +5",
+     "cost": ""
+    }
+   ]
+  },
+  {
+   "id": "util-despair",
+   "section": "util",
+   "name": "絕望",
+   "tags": [
+    "詛咒",
+    "混沌"
+   ],
+   "mainAttr": "int",
+   "keyLabel": "持續",
+   "keyValue": "8.4 秒",
+   "socketsMax": 3,
+   "socketsOpen": 3,
+   "gems": [
+    {
+     "name": "絕望",
+     "attr": "int",
+     "level": 9,
+     "quality": 0,
+     "state": "filled",
+     "effect": "詛咒敵人，混沌抗性 -41%。",
+     "req": "需求 等級 31、智慧 57",
+     "cost": "魔力消耗 89"
+    },
+    {
+     "name": "增幅光環 I",
+     "attr": "int",
+     "level": null,
+     "quality": 0,
+     "state": "filled",
+     "effect": "詛咒範圍增加 35%，魔力消耗 ×1.3。",
+     "req": "需求 智慧 +5",
+     "cost": ""
+    },
+    {
+     "name": "延長持續時間 I",
+     "attr": "str",
+     "level": null,
+     "quality": 0,
+     "state": "empty",
+     "effect": "持續時間多 30%。",
+     "req": "需求 力量 +5",
+     "cost": ""
+    }
+   ],
+   "suggestion": {
+    "title": "還缺：延長持續時間 I",
+    "reason": "輔助孔還空著，補上後詛咒多撐一陣子。",
+    "copyName": "延長持續時間 I"
+   }
+  }
+ ]
+}

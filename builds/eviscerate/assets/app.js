@@ -64,7 +64,7 @@
     // 等級先決定上限，裝備沒到位就往前退
     let i = [0, 1, 2, 3, 4][a.lv], tip = '';
     if (i >= 3 && (a.sword < 2 || !a.ring)) { i = 2; tip = '等級夠了，但艾格納或原罪還沒到位，先把這兩件補齊再往後看。'; }
-    else if (i === 4 && a.sword < 3) { i = 3; tip = '單手一把艾格納就很能打。屬性湊到 282／156，再進雙巨劍。'; }
+    else if (i === 4 && a.sword < 3) { i = 3; tip = '一把艾格納就很能打。屬性湊到 282／156（基礎版 42／33），再進雙巨劍。'; }
     else if (i === 4) { i = 5; tip = '雙劍都裝上了，直接看畢業取捨。'; }
     const s = D.stages[i];
     $('#finder-result').innerHTML = `<p><b>你適合看：</b>${tag(label(s), 'gold')}<b>${esc(s.title)}</b></p>${tip ? `<p class="note">${esc(tip)}</p>` : ''}<button type="button" class="btn sm" data-goto="${s.id}">前往${label(s)}</button>`;
@@ -108,7 +108,7 @@
         <label class="tick"><input type="checkbox" id="k-dual"><span>雙持<span class="sub">兩把武器各自命中</span></span></label></div>
       <div><svg class="slashes" id="slashes" viewBox="0 0 400 190" role="img" aria-label="打擊示意圖"></svg>
         <div class="nums n3" style="margin-top:10px"><div><span>打擊次數</span><strong id="k-count"></strong></div><div><span>最後一擊威力</span><strong id="k-last"></strong></div><div><span>等於幾下普通</span><strong id="k-total"></strong></div></div></div></div>
-      <p class="note" id="k-note"></p><p class="tiny">估算方式：每顆球 3 次打擊，之後每次比第一次多 5%，以線性累加計算；沒算擊殺送的額外打擊、暴擊和攻速。</p>`;
+      <p class="note" id="k-note"></p><p class="tiny">估算方式：每顆球 3 次打擊，之後每次比第一次多 5%，以線性累加計算；沒算擊殺送的額外打擊、暴擊和攻速。遊戲繁中寫「先前每有一次打擊，便造成 5% 更少傷害」是翻錯，英文原文是更多。</p>`;
     strikeOut();
   }
   function strikeOut() {
@@ -147,7 +147,7 @@
       <p class="muted">這階段先做這 3 件事</p>
       <ol class="top3">${s.top3.map(t => `<li>${esc(t)}</li>`).join('')}</ol><p class="note" style="margin-top:12px">${srcTag(s.note[0]).replace('src-tag', 'src-tag n0')} ${esc(s.note[1])}</p></div>
       <div class="card"><h3>過關清單</h3><p class="muted" id="stage-count"></p><ul class="checks two">${s.checks.map((c, i) => `<li><button type="button" class="ck" role="checkbox" aria-checked="${!!checks[cid(s, i)]}" data-ck="${cid(s, i)}"><span>${esc(c)}</span></button></li>`).join('')}</ul></div>`;
-    $('#stage-skills').innerHTML = `<div class="panel">${picker('技能與輔助')}<p class="tiny">點名稱可以複製繁中名稱。</p><div class="grid skills">${s.skills.map(skillCard).join('')}</div></div>`;
+    $('#stage-skills').innerHTML = `<div class="panel">${picker('技能與輔助')}<p class="tiny">點名稱可以複製繁中名稱。</p>${s.spirit ? `<p class="note"><b>精魂夠不夠：</b>${esc(s.spirit)}</p>` : ''}<div class="grid skills">${s.skills.map(skillCard).join('')}</div></div>`;
     $('#stage-gear').innerHTML = `<div class="panel">${picker('裝備重點')}<p class="tiny">國際服市集請用英文名搜尋。</p><div class="grid ${s.gear.length > 2 ? 'g3' : 'g2'}">${s.gear.map(gearCard).join('')}</div></div>`;
     star = star || TreePanel($('#stage-star'), { build: 'eviscerate', routes: [[0], [1], [2], [3], [4], [5]], note: STAR_NOTE });
     star.stage(D.stages.indexOf(s), picker('天賦星盤'));

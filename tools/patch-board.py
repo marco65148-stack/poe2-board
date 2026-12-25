@@ -7,11 +7,16 @@
 要改這個編譯檔，就在 PATCHES 加一筆（說明, 原本的字串, 換成的字串），同一串有好幾處要一起換，
 就在後面加上處數。不要直接手改，
 這樣拿到新的編譯檔時可以整批重套。找不到原字串會直接報錯，不會改到一半。
+沒有同步角色時顯示的示範角色在 tools/demo-character.json，改完同樣跑這支。
 """
+import hashlib
+import json
 import pathlib
 import sys
 
-FILE = pathlib.Path(__file__).resolve().parent.parent / 'assets' / 'index-BwgK_J6M.js'
+HERE = pathlib.Path(__file__).resolve().parent
+FILE = HERE.parent / 'assets' / 'index-BwgK_J6M.js'
+DEMO = json.loads((HERE / 'demo-character.json').read_text(encoding='utf-8'))
 ROWS = 'forEach(e=>e.addEventListener("click",()=>'
 
 PATCHES = [
@@ -102,28 +107,6 @@ PATCHES = [
      'sub:r?"第一章獎勵是否已拿，請在遊戲內確認":i?a:',
      'sub:r?`${oe(i,this.tree)}（${a}）拿過就打勾，沒拿過先去拿。`:i?`${a}：${i.how??""}`:'),
 
-    # 示範角色：名稱和說明照遊戲 1.0.1 官方繁中（2026-12-25 核對）
-    ('示範：散射 → 多重射擊 I', 'name:"散射",attr:"dex"', 'name:"多重射擊 I",attr:"dex"', 2),
-    ('示範：機會之窗只給完美時機的引導技能用，改成真的能掛的輔助',
-     'name:"機會之窗 I",attr:"dex",level:1,quality:0,state:"suggest",effect:"提高造成異常狀態的機率。"',
-     'name:"極速苦痛 I",attr:"dex",level:1,quality:0,state:"suggest",effect:"持續傷害更高，但時間變短。"'),
-    ('示範：毒爆箭矢的建議',
-     'title:"還缺：機會之窗 I",reason:"第四孔仍空著，補上後中毒覆蓋會明顯變穩。",copyName:"機會之窗 I"',
-     'title:"還缺：極速苦痛 I",reason:"第四孔還空著，補上後中毒傷害更高。",copyName:"極速苦痛 I"'),
-    ('示範：風魔舞者的說明', 'effect:"保留精魂，提高閃避並在閃避後強化下一次攻擊。"', 'effect:"定時疊加閃避，被打中時用掉全部層數震開周圍敵人。"', 2),
-    ('示範：清晰是加魔力回復', 'effect:"提高增益效果。"', 'effect:"提高魔力回復。"', 2),
-    ('示範：風魔舞者的空孔',
-     'name:"持續",attr:"int",level:1,quality:0,state:"empty",effect:"延長增益持續時間。",req:"需求 智慧 24"',
-     'name:"活力 I",attr:"str",level:1,quality:0,state:"empty",effect:"提高生命回復。",req:"需求 力量 24"'),
-    ('示範：風魔舞者的建議',
-     'title:"還缺：持續",reason:"增益輔助孔還空著，補上可拉長閃避增益。",copyName:"持續"',
-     'title:"還缺：活力 I",reason:"輔助孔還空著，補上可以多回一點生命。",copyName:"活力 I"'),
-    ('示範：風魔舞者的替代', 'alternatives:["活力"]', 'alternatives:["精準 I"]'),
-    ('示範：瘟疫之捷的說明', 'effect:"保留精魂，提高混沌傷害並讓中毒更容易擴散。"', 'effect:"擊殺中毒的敵人時，把中毒擴散給附近敵人。"', 2),
-    ('示範：逃脫射擊 → 逃脫之矢', 'name:"逃脫射擊"', 'name:"逃脫之矢"', 3),
-    ('示範：逃脫之矢的說明', 'effect:"向後躍開並射出箭矢。"', 'effect:"往後跳開並射出冰箭，冰緩或冰凍附近敵人。"', 2),
-    ('示範：加速催化 → 冷卻時間恢復 I', 'name:"加速催化"', 'name:"冷卻時間恢復 I"', 2),
-    ('示範：近身戰是敏捷寶石', 'name:"近身戰 I",attr:"str"', 'name:"近身戰 I",attr:"dex"', 2),
     ('獎勵：選項文字照遊戲寫法，數字旁邊不空格', '增加 25% 暈眩門檻', '增加25%暈眩門檻'),
     ('獎勵：選項文字照遊戲寫法，數字旁邊不空格', '增加 30% 元素異常狀態門檻', '增加30%元素異常狀態門檻'),
     ('獎勵：選項文字照遊戲寫法，數字旁邊不空格', '增加 25% 魔力回復率', '增加25%魔力回復率'),
@@ -136,13 +119,61 @@ PATCHES = [
     ('星盤：進出全螢幕後重新對準整條路線', 'toggleFullscreen(e){this.fullscreen=e??!this.fullscreen;', 'toggleFullscreen(e){this.treeFocusKey="",this.fullscreen=e??!this.fullscreen;'),
     ('星盤：有分武器組時說明顏色', '<div class="tree-layout${this.treeMode==="asc"?" poe-asc-layout":""}">',
      '${this.treeMode!=="asc"&&["1","2"].some(r=>this.view?.passiveTree?.weaponSetNodes[r]?.length)?\'<p class="star-key"><span class="g">公用</span><span class="a">武器組一</span><span class="b">武器組二</span></p>\':""}<div class="tree-layout ${this.treeMode==="asc"?"poe-asc-layout":""}">'),
-    ('示範：近身戰的需求', 'effect:"靠近敵人時提高傷害。",req:"需求 力量 26"', 'effect:"靠近敵人時提高傷害。",req:"需求 敏捷 26"', 2),
+    ('輔助寶石沒有等級，不要寫「等級 1」（同步進來的角色）', 'level:typeof y.level=="number"?y.level:0,quality', 'level:C?null:typeof y.level=="number"?y.level:0,quality'),
+    ('同步角色展開後，品質不要寫兩次', 'effect:y.effect,req:"",cost:y.quality>0?`品質 ${y.quality}%`:""', 'effect:y.effect,req:"",cost:""'),
+    ('輔助寶石沒有等級，展開的說明也不要寫', '<strong>${m(V(p.name))}</strong>　等級 ${g(p.level)}${p.quality>0?', '<strong>${m(V(p.name))}</strong>${p.level==null?"":`　等級 ${g(p.level)}`}${p.quality>0?'),
+    ('星盤：點數只算真的花掉的（起點不算、昇華分開、兩個武器組共用的點只算一次）',
+     'function rewardKind(s){', 'function treePoints(s,e){const t=Z(s,e).allocated,i=[1,2].map(l=>new Set(e.weaponSetNodes?.[l]??[])),a=s.nodes.filter(l=>t.has(l.i)&&!l.a&&l.t>0&&l.t<5),r=a.filter(l=>!i[0].has(l.i)&&!i[1].has(l.i)).length,o=i.map(l=>a.filter(n=>l.has(n.i)).length);return{core:r+Math.max(...o),asc:s.nodes.filter(l=>l.a&&t.has(l.i)&&(l.t===6||l.t===7)).length}}function rewardKind(s){'),
+    ('星盤：點數的寫法', '${this.treeMode==="asc"?"天賦已點":"已點"} <b>${g(e.allocatedCount)}</b> 點${e.unknownNodes?',
+     '${this.tree&&e.passiveTree?(r=>`天賦 <b>${g(r.core)}</b> 點・昇華 <b>${g(r.asc)}</b> 點`)(treePoints(this.tree,e.passiveTree)):`已點 <b>${g(e.allocatedCount)}</b> 點`}${e.unknownNodes?'),
+
+    # 示範角色的市集建議：底材和詞綴要是 38 級真的能用的（官方底材需求、詞綴等級，2026-12-26 核對）
+    ('示範：手套原本要 54 級才能裝', 'baseZh:"刺繡手套"', 'baseZh:"盤繞裹手"', 2),
+    ('示範：手套的名稱', 'name:"稀有刺繡手套（候選 1）"', 'name:"稀有盤繞裹手（候選 1）"'),
+    ('示範：38 級的手套抗性最高到 25%', '[{label:"火抗",value:"+28%",positive:!0},{label:"冰抗",value:"+31%",positive:!0}', '[{label:"火抗",value:"+24%",positive:!0},{label:"冰抗",value:"+25%",positive:!0}'),
+    ('示範：手套的抗性目標', '{text:"火焰抗性",target:"≥ 28%",met:!1},{text:"冰冷抗性",target:"≥ 28%",met:!1}', '{text:"火焰抗性",target:"≥ 21%",met:!1},{text:"冰冷抗性",target:"≥ 21%",met:!1}'),
+    ('示範：手套候選的加成', 'gain:"火抗 +28%｜冰抗 +31%"', 'gain:"火抗 +24%｜冰抗 +25%"'),
+    ('示範：弓沒有附加混沌的詞綴，是教徒之弓底材自帶', '{text:"混沌傷害",target:"附加混沌",met:!1}', '{text:"混沌傷害",target:"底材自帶 7–19",met:!0}'),
+    ('示範：胸甲原本要 51 級才能裝', 'baseZh:"走私者外套"', 'baseZh:"蛇鱗外套"', 2),
+    ('示範：胸甲的名稱', 'name:"稀有走私者外套（候選 1）"', 'name:"稀有蛇鱗外套（候選 1）"'),
+    ('示範：38 級最多 60 精魂（第一、第三章各 30）', 'spirit:{total:100,reserved:60}', 'spirit:{total:60,reserved:60}'),
+    ('示範：來過的人手機裡存的是舊的示範角色，開頁時換成新的（自己勾過的獎勵不動）',
+     'async seedIfEmpty(){if((await H()).length)return;',
+     'async refreshDemo(){const e=(await ot(Kt)).find(o=>o.source==="demo"),t=Re();if(!e||e.data?.demoVersion===t.demoVersion)return;await Ce("snapshots",{...e,generatedAt:t.generatedAt,receivedAt:T(),data:{...t,xmlHash:e.xmlHash}});const i=await ve(Kt),a=Object.values(i?.campaign.rewards??{});if(a.length&&a.every(r=>r.checked&&r.updatedAt===i.updatedAt)){i.campaign.rewards={},i.suggestions={};for(const r of ts)i.campaign.rewards[r]={checked:!0,updatedAt:i.updatedAt,source:"user"};await be(i)}}async seedIfEmpty(){if((await H()).length)return void await this.refreshDemo();'),
 ]
+
+# 示範角色整段換掉（說明, 開頭, 結尾, 中間換成什麼），內容在 tools/demo-character.json
+js = lambda x: json.dumps(x, ensure_ascii=False, separators=(',', ':'))
+filled = lambda s: [{k: v for k, v in g.items() if k != 'state'} for g in s['gems'] if g['state'] == 'filled']
+SWAPS = [
+    ('示範：技能', 'function es(){return', '}function Re(s=T()){', js([{**s, 'details': filled(s)} for s in DEMO['skills']])),
+    ('示範：點了哪些天賦', 'Qt=[', '],le="https://', js(DEMO['nodes'])[1:-1]),
+    ('示範：武器組天賦和能力值小點', 'allocatedNodeIds:Qt,', '},generator:{', 'weaponSetNodes:' + js(DEMO['weaponSetNodes']) + ',attrChoice:' + js(DEMO['attrChoice'])),
+    ('示範：已經拿過的獎勵', 'const ts=[', '],je={', js(DEMO['rewards'])[1:-1]),
+    # 版本是內容算出來的，內容一改就跟著變，舊的示範角色才會被換掉
+    ('示範：版本', 'function Re(s=T()){return{', 'v:2,kind:"snapshot"', 'demoVersion:"' + hashlib.sha1((js(DEMO) + js([p[2] for p in PATCHES if p[0].startswith('示範')])).encode()).hexdigest()[:8] + '",'),
+]
+
+
+def swap(text, name, start, end, new):
+    if text.count(start) != 1:
+        raise SystemExit(f'開頭應該只有 1 處，實際 {text.count(start)} 處：{name}')
+    a = text.index(start) + len(start)
+    b = text.find(end, a)
+    if b < 0:
+        raise SystemExit(f'找不到結尾：{name}')
+    return text[:a] + new + text[b:], text[a:b] != new
 
 
 def main():
     text = FILE.read_text(encoding='utf-8')
     check, done, todo = '--check' in sys.argv, 0, []
+    for one in SWAPS:
+        text, changed = swap(text, *one)
+        if changed:
+            todo.append(one[0])
+        else:
+            done += 1
     for name, old, new, *times in PATCHES:
         times = times[0] if times else 1
         if not new or new in old:

@@ -11,6 +11,7 @@ export NODE_PATH="${NODE_PATH:-$(npm root -g)}" POE2_TEST_SITE="$SITE" CHROMIUM_
 [ -n "$1" ] && export CHROMIUM_PATH="$1"
 cd "$ROOT"
 python3 tools/patch-board.py --check
+python3 tools/check-data.py
 if grep -rnE '待確認|需遊戲內核對|譯名待' data ice-shot/assets/*.json builds/*/assets/*.json; then echo '還有沒查完的內容'; exit 1; fi
 node tests/routes.test.cjs
 node tests/evis-math.test.cjs

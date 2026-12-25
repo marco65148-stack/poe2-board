@@ -88,6 +88,20 @@ const {spawn}=require('child_process');
       await page.goto(base+'board.html#rewards');await page.waitForURL(/\?build=poison-bow#rewards$/);
       await page.close();console.log('board re-render, tree, dialog, compare switch and redirect passed');
     }
+    // 來過的人手機裡存著舊的示範角色：開頁要換成新的，自己勾過的獎勵不能動
+    for(const ticked of [true,false]){
+      const ctx=await browser.newContext({viewport:{width:390,height:844}}),page=await ctx.newPage();page.on('pageerror',e=>errors.push(String(e)));
+      const state=()=>page.evaluate(()=>[document.querySelector('.poe-tree-detail__count').textContent,document.querySelector('#total-count').textContent]);
+      await page.goto(base+'board.html?embed=1');await page.locator('.poe-res-panel').waitFor();await page.waitForTimeout(300);
+      const fresh=await state();
+      if(ticked){await page.locator('[data-reward]').first().evaluate(b=>b.click());await page.waitForTimeout(400);}
+      const mine=await state();assert.equal(mine[1]===fresh[1],!ticked);
+      await page.evaluate(()=>new Promise((ok,no)=>{const r=indexedDB.open('poe2-board');r.onerror=no;r.onsuccess=()=>{const t=r.result.transaction('snapshots','readwrite'),o=t.objectStore('snapshots'),q=o.getAll();
+        q.onsuccess=()=>q.result.forEach(x=>{x.data.demoVersion='old';x.data.passiveTree.allocatedNodeIds=x.data.passiveTree.allocatedNodeIds.slice(0,9);o.put(x)});t.oncomplete=()=>{r.result.close();ok()}}}));
+      await page.reload();await page.locator('.poe-res-panel').waitFor();await page.waitForTimeout(300);
+      assert.deepEqual(await state(),mine,'舊的示範角色沒有換新，或勾過的獎勵被動到');await ctx.close();
+    }
+    console.log('old demo character is refreshed, ticks are kept');
     // 章節獎勵：28 筆都要有地點和拿法；打勾、整章完成、用過篩選之後，每一章都還打得開
     {
       const page=await browser.newPage({viewport:{width:390,height:844}});page.on('pageerror',e=>errors.push(String(e)));
