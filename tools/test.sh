@@ -1,0 +1,17 @@
+#!/bin/bash
+# 一次跑完所有測試；全部通過最後會印「全部通過」
+#   tools/test.sh [chrome 或 chromium 的路徑]
+# 需要：node 與 playwright（npm i -g playwright）、python 的 playwright（pip install playwright）
+set -e
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"; SITE="$(mktemp -d)"; PORT="${PORT:-8791}"
+"$ROOT/tools/stage.sh" "$SITE" > /dev/null
+python3 -m http.server "$PORT" --bind 127.0.0.1 --directory "$SITE" > /dev/null 2>&1 & SRV=$!
+trap 'kill $SRV 2>/dev/null; rm -rf "$SITE"' EXIT
+export NODE_PATH="${NODE_PATH:-$(npm root -g)}" POE2_TEST_SITE="$SITE" CHROMIUM_ARGS='["--no-sandbox"]'
+[ -n "$1" ] && export CHROMIUM_PATH="$1"
+cd "$ROOT"
+node tests/evis-math.test.cjs
+node --test tests/ice-math.test.cjs > /dev/null && echo "ice-math passed"
+node tests/site-smoke.cjs
+python3 tests/eviscerate-smoke.py "http://127.0.0.1:$PORT/poe2-board/" $1
+echo "全部通過"

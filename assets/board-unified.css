@@ -1,15 +1,295 @@
-/* 只在外殼內生效：依共用分類「總覽→進度→技能→裝備→天賦」排列毒爆頁的區塊，並隱藏頁內舊導覽。
-   編譯後的程式與區塊 id 都沒有更動；單獨開啟 board.html 仍是原本順序與底部導覽。 */
-.embedded .bottom-nav{display:none!important}
-.embedded .app-shell{display:flex;flex-direction:column;align-items:stretch;padding-bottom:40px}
+/* 毒爆頁專用：把編譯後程式的 poe-* 元件對應到 theme.css 的共用外觀。
+   外觀本身請改 theme.css，這裡只做「對應」和毒爆才有的元件（抗性條、角色數值、天賦盤）。 */
+
+/* ---------- 版面與順序：主視覺 → 防雷 → 快速上手 → 角色 → 進度 → 技能 → 裝備 → 天賦 ---------- */
+html.embedded{overflow-x:hidden;overflow-anchor:none;scroll-padding:12px 0 0;background:var(--bg)}
+.embedded body{font:16px/1.65 var(--sans);min-height:0;background:linear-gradient(rgba(10,9,8,.74),rgba(10,9,8,.74)),url("./obsidian_stone_tile.webp") 0 0/256px var(--bg)}
+.embedded body::before{opacity:1;z-index:-1}
+.embedded body::after,.embedded .bottom-nav,.embedded .poe-depth,.embedded .ember-layer,.embedded .section-rule,.embedded .filigree{display:none!important}
+.embedded .app-shell{display:flex;flex-direction:column;align-items:stretch;max-width:1180px;padding:0 12px 34px}
 .embedded .app-shell>*{min-width:0}
-.embedded .app-shell>.section-rule{display:none}
-.embedded #rewards{order:1}
-.embedded #skills{order:2}
-.embedded #market{order:3}
-.embedded #gear{order:4}
-.embedded #tree{order:5}
-.embedded #rewards>.poe-lintel .poe-lintel__title,.embedded #market>.poe-lintel .poe-lintel__title{letter-spacing:.06em}
-/* 毒爆的進度區原本沒有標題牌，補上和其他流派相同的一塊 */
-.embedded #rewards::before{content:"進度";display:block;width:max-content;margin:0 auto 16px;padding:6px 34px 7px;font:700 20px/1.25 "ShellSerif","BoardSerif","Noto Serif TC",serif;letter-spacing:.2em;text-indent:.2em;color:#f0d79a;background:linear-gradient(#241a10,#120d08);border:solid rgba(200,164,92,.65);border-width:1px 0;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%,0 50%)}
-@font-face{font-family:"ShellSerif";src:url("./shell-serif.woff2") format("woff2");font-display:swap}
+.embedded #overview{order:1;margin:0}
+.embedded #rewards{order:2}.embedded #skills{order:3}.embedded #market{order:4}.embedded #gear{order:5}.embedded #tree{order:6}
+.embedded .board-foot{order:7;margin:34px 0 0;padding-top:16px;border-top:1px solid var(--line2)}
+.embedded .section{margin:46px 0 0;scroll-margin-top:14px}
+.embedded #gear{margin-top:0}
+.embedded .muted{font-size:.92rem;color:var(--ivory2)}
+.embedded .serif,.embedded h1,.embedded h2,.embedded h3{text-shadow:none}
+.embedded .hero{padding:0;border-width:9px;border-radius:0}
+.embedded .hero h1{font-size:1.72rem;line-height:1.25;margin:2px 0 6px;color:#fbe9bb;text-shadow:0 2px 0 rgba(0,0,0,.85),0 0 24px rgba(var(--acc-rgb),.75),0 0 4px #000}
+.embedded .hero .hero-next p{margin:0;color:var(--ivory)}
+.embedded .hero .eyebrow{margin:0}
+.embedded .hero .sub{margin:14px 0 8px}
+.embedded .app-shell li{margin:0}
+.embedded .app-shell .qs li{margin:9px 0}
+.embedded .card-head:empty{display:none}
+.embedded .hero .btn.gold,.embedded .btn{height:auto}
+.embedded .progress{height:auto;overflow:visible;border:0;border-radius:0;background:none}
+.embedded .hero .progress>.bar{display:block}
+.embedded .card{border-width:1px}
+
+/* 小節標題：和冰霜、剔骨的 .sec-h 相同 */
+.embedded .poe-lintel{display:flex;align-items:center;gap:12px;margin:28px 0 12px}
+.embedded .poe-lintel::before{content:"";flex:none;width:9px;height:9px;margin-left:3px;transform:rotate(45deg);background:linear-gradient(135deg,var(--acc-l),var(--acc-d));box-shadow:0 0 0 1px #0b0907,0 0 0 2px rgba(214,178,104,.75),0 0 10px rgba(var(--acc-rgb),.7)}
+.embedded .poe-lintel::after{content:"";flex:1;height:1px;transform:none;background:linear-gradient(90deg,rgba(200,164,92,.8),transparent)}
+.embedded .poe-lintel__title{padding:0;border:0;clip-path:none;box-shadow:none;background:none;font:700 1.25rem/1.35 var(--serif);letter-spacing:.04em;color:var(--gold-l);text-shadow:none;white-space:normal}
+.embedded .poe-lintel__title::before,.embedded .poe-lintel__title::after{display:none}
+.embedded .cat-h+.poe-lintel{margin-top:0}
+.embedded .block-title{display:block;margin:0 0 8px;font:700 1.15rem/1.4 var(--serif);color:var(--gold-l)}
+.embedded .block-title::before,.embedded .block-title::after{display:none}
+.embedded .core-title{margin-top:20px}
+
+/* 面板：拿掉每張卡都有的厚框，改用共用面板 */
+.embedded .reward-card,.embedded .side-card,.embedded #gear>.card,.embedded .poe-res-panel{position:relative;padding:20px 16px!important;border:1px solid #070605;border-image:none;border-radius:var(--r);background:var(--panel);box-shadow:var(--panel-sh)}
+.embedded .reward-card::before,.embedded .side-card::before,.embedded #gear>.card::before,.embedded .poe-res-panel::before{content:"";position:absolute;inset:5px;border:16px solid transparent;border-image:var(--corner) 16;pointer-events:none;opacity:.8}
+
+/* ---------- 你的角色 ---------- */
+.embedded .topbar{position:relative;top:auto;z-index:6;height:auto;margin:14px 0 0;padding:9px 12px;gap:10px;border:1px solid #070605;border-radius:var(--r);background:var(--panel);box-shadow:var(--panel-sh);backdrop-filter:none}
+.embedded .brand{display:none}
+.embedded .char-btn{position:relative;flex:1;width:auto;min-width:0;min-height:52px;padding:0 24px 0 0;justify-content:flex-start;gap:12px;border:0;background:none;box-shadow:none}
+.embedded .char-btn::after{content:"";position:absolute;right:4px;top:50%;width:14px;height:14px;margin-top:-7px;background:var(--chev) center/contain no-repeat}
+.embedded .char-ico{width:46px;height:46px;font:700 1.150rem/1 var(--serif)}
+.embedded .char-meta strong{font:700 1.08rem/1.4 var(--serif);color:var(--ivory)}
+.embedded .char-meta span{font-size:.875rem;line-height:1.45;color:var(--ivory2)}
+.embedded .season{width:auto;min-width:186px;height:44px;padding:0 34px 0 12px;border:1px solid #4b3b26;border-radius:var(--r2);background:var(--chev) right 12px center/13px no-repeat var(--well)}
+.embedded .top-right{flex:none;gap:8px}
+.embedded .btn,.embedded .btn-ghost{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:6px 16px;border:1px solid #5a4630;border-radius:var(--r2);font:700 .95rem/1.2 var(--sans);color:#f3e4c2;background:linear-gradient(180deg,#382c1e,#2b2217 48%,#1e1811)}
+.embedded .btn.sm{min-height:42px;padding:4px 13px;font-size:.875rem}
+.embedded .btn.mk{color:var(--acc-l);border-color:rgba(var(--acc-rgb),.55)}
+.embedded .btn.gold{color:#1c1306;font:700 1.02rem/1.2 var(--serif);letter-spacing:.09em;border-color:#6e5220;background:linear-gradient(180deg,rgba(255,252,236,.42),rgba(255,252,236,0) 48%),linear-gradient(180deg,#f1d892,#d9b86a 46%,#c9a456 72%,#b48e45)}
+.embedded .icon-btn{width:44px;height:44px;border-radius:var(--r2);border-color:#5a4630}
+.embedded .poe-demo-badge{min-height:28px;padding:2px 10px;border-radius:4px;font-size:.8rem;letter-spacing:.04em;color:var(--amber);background:rgba(234,185,82,.10);border:1px solid rgba(234,185,82,.6)}
+.embedded .dropdown{position:absolute!important;top:calc(100% + 6px)!important;left:0!important;right:0;transform:none!important;width:auto;max-width:460px;max-height:56vh;padding:10px;border-radius:var(--r);z-index:30}
+.embedded .drop-row{border-left:0;border-radius:var(--r2);height:60px}
+.embedded .drop-row.active{background:rgba(var(--acc-rgb),.14);box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.5)}
+
+/* 現在最該做：和其他兩頁的步驟卡相同 */
+.embedded .poe-next-steps{margin:0;padding:0;border:0;border-image:none;background:none;box-shadow:none}
+.embedded .poe-steps{gap:9px}
+.embedded .poe-step{grid-template-columns:44px minmax(0,1fr) auto;gap:13px;min-height:72px;padding:12px 13px;border:1px solid #070605;border-radius:var(--r);background:linear-gradient(90deg,rgba(233,206,143,.075),transparent 42%),var(--inner);box-shadow:inset 0 0 0 1px var(--line)}
+.embedded .poe-step::before{display:none}
+.embedded .poe-step+.poe-step::after{content:"";position:absolute;left:33px;top:-11px;width:4px;height:13px;border-radius:2px;background:linear-gradient(90deg,#1c1510,#8c6f3a 45%,#1c1510)}
+.embedded .poe-step__no{width:44px;height:44px;font:700 1.22rem/1 var(--serif);color:var(--gold-l);text-shadow:0 1px 0 #000,0 0 10px rgba(240,215,154,.35);border-radius:0;box-shadow:none;background:url("./medallion_base.webp") center/contain no-repeat}
+.embedded .poe-step__no::after{display:none}
+.embedded .poe-step__title{font:700 1.05rem/1.5 var(--serif);color:var(--ivory)}
+.embedded .poe-step__sub{font-size:.92rem;line-height:1.55;color:var(--ivory2)}
+.embedded .poe-step .poe-btn-gold,.embedded .poe-step .poe-btn-iron{width:auto;min-width:96px;min-height:44px;padding:4px 13px}
+.embedded .poe-step__tag,.embedded .poe-verdict__tag{display:inline-flex;align-items:center;min-height:24px;margin-right:8px;padding:0 9px;border-radius:4px;font:600 .8rem/1.35 var(--sans);letter-spacing:.02em;color:var(--gold-l);background:rgba(0,0,0,.32);border:1px solid rgba(214,178,104,.6);vertical-align:2px}
+.embedded .poe-step__tag--dps,.embedded .poe-verdict--match .poe-verdict__tag{color:var(--ok);background:rgba(127,211,160,.10);border-color:rgba(151,219,164,.6)}
+.embedded .poe-step__tag--resist{color:#ffb9a9;background:rgba(190,60,40,.2);border-color:rgba(238,122,99,.7)}
+.embedded .poe-btn-gold,.embedded .poe-btn-iron{min-height:44px;padding:6px 14px;border-radius:var(--r2);overflow:visible}
+.embedded .poe-btn-iron{font:700 .92rem/1.2 var(--sans);letter-spacing:.05em}
+.embedded .poe-btn-iron::before,.embedded .poe-btn-gold::after{display:none}
+.embedded .poe-btn-gold{font:700 1rem/1.2 var(--serif);letter-spacing:.07em}
+
+/* 標籤、篩選、晶片 */
+.embedded .badge,.embedded .reward-tag,.embedded .poe-stat-chip,.embedded .pill,.embedded .poe-price-tag__mode,.embedded .poe-hplate__rarity{display:inline-flex;align-items:center;min-height:24px;padding:1px 9px;border-radius:4px;font:600 .8rem/1.35 var(--sans);letter-spacing:0;border:1px solid rgba(200,164,92,.34);color:var(--ivory2);background:rgba(0,0,0,.32)}
+.embedded .badge.gold,.embedded .reward-tag.gold{color:var(--gold-l);border-color:rgba(214,178,104,.7)}
+.embedded .badge.teal,.embedded .reward-tag.teal{color:#a6ece2;border-color:rgba(125,207,196,.6)}
+.embedded .poe-stat-chip--fire,.embedded .reward-tag.fire{color:#ffc3ae;border-color:rgba(255,140,105,.6);background:rgba(170,56,26,.24)}
+.embedded .poe-stat-chip--cold,.embedded .reward-tag.cold{color:#c3e3ff;border-color:rgba(130,190,240,.6);background:rgba(36,84,130,.28)}
+.embedded .poe-stat-chip--lightning,.embedded .reward-tag.lightning{color:#fbe99a;border-color:rgba(235,205,90,.6);background:rgba(120,96,16,.28)}
+.embedded .chips,.embedded .missing{gap:8px;margin:12px 0}
+.embedded .chip{min-height:42px;padding:4px 14px;border:1px solid #5a4630;border-radius:var(--r2);font:700 .9rem/1.2 var(--sans);color:#f3e4c2;background:linear-gradient(180deg,#382c1e,#2b2217 48%,#1e1811);box-shadow:inset 0 1px rgba(255,230,180,.16),0 2px #0d0a07}
+.embedded .chip.on{color:var(--acc-l);border-color:var(--acc);background:linear-gradient(180deg,rgba(var(--acc-rgb),.28),rgba(var(--acc-rgb),.08)),#17120d;box-shadow:none}
+.embedded .missing .chip{min-height:40px;padding:3px 11px;font-size:.86rem;color:var(--ivory2)}
+
+/* 角色數值 */
+.embedded .poe-kpi4{gap:10px}
+.embedded .poe-kpi4-card{min-height:0;padding:14px;border:1px solid #070605;border-radius:var(--r);background:var(--panel);box-shadow:var(--panel-sh)}
+.embedded .poe-kpi4-card::before{display:none}
+.embedded .poe-kpi4-card__label{font-size:.88rem;letter-spacing:.04em;color:var(--ivory2)}
+.embedded .poe-kpi4-card__value{font:700 1.75rem/1.2 var(--serif);color:var(--ivory)}
+.embedded .poe-kpi4-card__sub{font-size:.88rem;line-height:1.5;color:var(--ivory2)}
+.embedded .poe-kpi4-card__cap,.embedded .poe-meter-legend{font-size:.86rem;font-weight:500;color:var(--dim)}
+.embedded .poe-wset span{min-height:26px;font-size:.84rem;border-radius:4px}
+.embedded .poe-wset span.is-active{color:var(--acc-l);background:rgba(var(--acc-rgb),.12);border-color:rgba(var(--acc-rgb),.6);box-shadow:none}
+.embedded .attr-strip{border:1px solid #070605;border-radius:var(--r);background:var(--panel);box-shadow:var(--panel-sh)}
+.embedded .poe-res-row__name span{font-size:1rem;font-weight:700}
+
+/* ---------- 進度：章節獎勵 ---------- */
+.embedded .reward-head{align-items:center;gap:10px}
+.embedded .reward-head .progress,.embedded .acc-h .progress{display:block;height:9px;overflow:hidden;border-radius:5px;background:linear-gradient(#060504,#120f0b);box-shadow:inset 0 1px 2px #000,0 0 0 1px #2b2117,0 0 0 2px rgba(200,164,92,.2)}
+.embedded .reward-head .progress>i,.embedded .acc-h .progress>i{border-radius:5px;background:linear-gradient(180deg,rgba(255,255,255,.35),transparent 55%),linear-gradient(90deg,var(--acc-d),var(--acc))}
+.embedded .reward-head>div:last-child{display:none}
+.embedded .acc{border-top:1px solid var(--line)}
+.embedded .acc-h{height:56px;gap:12px}
+.embedded .acc-h strong{font:700 1.05rem/1.3 var(--serif);color:var(--gold-l)}
+.embedded .acc-h .num{color:var(--ivory2);font-weight:500}
+.embedded .acc-h .bar{margin:0 2px}
+.embedded .acc-h>span:last-child{flex:none;width:14px;height:14px;font-size:0;background:var(--chev) center/contain no-repeat;transform:rotate(-90deg)}
+.embedded .acc-h.is-open>span:last-child{transform:none}
+.embedded .poe-reward-card{margin:8px 0;padding:12px 13px;border-radius:var(--r2);background:var(--inner);box-shadow:inset 0 0 0 1px var(--line)}
+.embedded .poe-reward-card::before{display:none}
+.embedded .poe-reward-card.must{box-shadow:inset 0 0 0 1px rgba(214,178,104,.5)}
+.embedded .reward-row{grid-template-columns:24px minmax(0,1fr);gap:12px;min-height:44px;padding:0;border-left:0}
+.embedded .check{width:24px;height:24px;border-radius:4px;border:1px solid #8a6d3c;background:linear-gradient(#0a0806,#1a140d);box-shadow:inset 0 2px 3px rgba(0,0,0,.8);font:900 .95rem/1 var(--sans)}
+.embedded .check.on{color:#1c1306;border-color:#6e5220;background:linear-gradient(180deg,#f6e0a0,#d0ab5c 60%,#a9823a);box-shadow:inset 0 1px rgba(255,250,230,.8),0 0 10px rgba(232,190,100,.35)}
+.embedded .reward-top .name{font-size:1rem;font-weight:700;line-height:1.5}
+.embedded .reward-place{font-size:.88rem;line-height:1.5;color:var(--dim)}
+.embedded .verify-tip{font-size:.88rem;line-height:1.6;color:var(--amber)}
+.embedded .poe-reward-snapshot-note{position:relative;margin:8px 0 0;padding:0 0 0 36px;border:0;background:none;font-size:.88rem;line-height:1.55;color:var(--dim)}
+.embedded .poe-reward-snapshot-note::before{content:"";position:absolute;left:9px;top:.62em;width:6px;height:6px;transform:rotate(45deg);background:var(--ok)}
+.embedded .poe-reward-option{border-radius:var(--r2)}
+
+/* ---------- 技能：外觀由 .sk 決定，這裡只補毒爆才有的列 ---------- */
+.embedded .links{grid-template-columns:repeat(auto-fill,minmax(min(148px,100%),1fr))}
+.embedded .skill-sec{margin:0 0 24px}
+.embedded .sec-head{display:flex;align-items:center;gap:10px;min-height:0;margin:20px 0 10px}
+.embedded .sec-no{display:none}
+.embedded .sec-head strong{font:700 1.02rem/1.35 var(--serif);color:var(--gold-l)}
+.embedded .sec-head strong::after{content:none}
+.embedded .sec-head::after{content:"";order:1;flex:1;height:1px;background:linear-gradient(90deg,var(--line2),transparent)}
+.embedded .sec-head .muted{order:2;margin:0!important;font-size:.88rem;color:var(--dim)}
+.embedded .skill-grid{gap:14px}
+.embedded .sk{padding:14px 14px 13px;border:1px solid #070605;border-image:none;border-radius:var(--r);background:linear-gradient(180deg,rgba(var(--acc-rgb),.055),transparent 90px),var(--panel);box-shadow:var(--panel-sh)}
+.embedded .sk .skill-name{min-height:0;margin:0;padding:0;cursor:default;color:var(--ivory)}
+.embedded .sk .en{color:var(--ivory2);font-size:.88rem}
+.embedded .sk .poe-sk-kw{margin:1px 0 0;font-size:.84rem;font-weight:500;letter-spacing:.02em;color:var(--dim)}
+.embedded .sk-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;padding:8px 8px 8px 13px;border-radius:var(--r2);background:rgba(0,0,0,.3);box-shadow:inset 0 0 0 1px var(--line)}
+.embedded .sk-bar .poe-sk-dps{flex-wrap:wrap;margin:0;gap:0 8px;font-size:.88rem;font-weight:500;color:var(--ivory2);white-space:normal}
+.embedded .sk-bar .poe-sk-dps b{font:700 1.35rem/1.25 var(--serif);color:var(--acc-l)}
+.embedded .sk-bar .poe-btn-iron{flex:none;min-height:42px}
+.embedded .poe-sk-count{margin:8px 0 0;font-size:.88rem;color:var(--dim)}
+.embedded .poe-missing{margin-top:10px;padding:12px 13px;border:0;border-radius:var(--r2);background:rgba(234,185,82,.08);box-shadow:inset 0 0 0 1px rgba(234,185,82,.42)}
+.embedded .poe-missing__desc{font-size:.92rem;color:var(--ivory2)}
+.embedded .poe-missing__gem{min-height:30px;border-radius:4px;font-size:.95rem}
+.embedded .ok-bar{margin-top:10px;padding:10px 13px;border:0;border-radius:var(--r2);background:rgba(127,211,160,.09);box-shadow:inset 0 0 0 1px rgba(151,219,164,.45)}
+.embedded .details{border-top:1px solid var(--line)}
+.embedded .detail-row{font-size:.94rem;line-height:1.6;margin-bottom:10px}
+.embedded .spirit-bar{height:32px;border-radius:var(--r2);border-color:#070605;box-shadow:inset 0 0 0 1px var(--line)}
+.embedded .spirit-bar.stone{background:linear-gradient(#0b0907,#14100c)}
+.embedded .spirit-bar.stone span{background:linear-gradient(180deg,rgba(var(--acc-rgb),.34),rgba(var(--acc-rgb),.14))!important;border-right:1px solid #0b0907;font-size:.84rem;font-weight:600;color:var(--ivory)}
+.embedded .spirit-sum{font-size:.92rem}
+.embedded .spirit-sum b{color:var(--acc-l)}
+
+/* ---------- 裝備：和 .item 同一種物品牌 ---------- */
+.embedded .market-jump{position:static;gap:8px;padding:0;margin:0 0 12px;background:none}
+.embedded .market-jump button{min-height:42px;padding:4px 14px;border:1px solid #5a4630;border-radius:var(--r2);font:700 .9rem/1.2 var(--sans);color:#f3e4c2;background:linear-gradient(180deg,#382c1e,#2b2217 48%,#1e1811);box-shadow:inset 0 1px rgba(255,230,180,.16),0 2px #0d0a07}
+.embedded .market-grid{gap:14px}
+.embedded .market-card,.embedded .poe-gear-slot{--rar:226,204,96;--rn:#f7e79c;overflow:hidden;padding:0 0 14px;gap:0;border:1px solid #070605;border-image:none;border-radius:var(--r);background:var(--panel);box-shadow:inset 0 0 0 1px rgba(var(--rar),.30),0 12px 26px rgba(0,0,0,.4)}
+.embedded [data-rarity="unique"]{--rar:214,120,52;--rn:#ffb979}
+.embedded [data-rarity="magic"]{--rar:120,150,230;--rn:#b9cbff}
+.embedded [data-rarity="normal"]{--rar:190,184,170;--rn:#f6ebd2}
+.embedded .poe-drop::after,.embedded .poe-drop__mark,.embedded .poe-gear-slot::before{display:none}
+.embedded .poe-hplate-wrap,.embedded .poe-drop .poe-hplate-wrap{container-type:normal;display:grid;grid-template-columns:52px minmax(0,1fr);gap:11px;align-items:center;width:auto;margin:0;padding:10px 11px;filter:none;background:linear-gradient(90deg,rgba(var(--rar),.34),rgba(var(--rar),.10) 70%,rgba(var(--rar),.04));border-bottom:1px solid rgba(var(--rar),.42)}
+.embedded .poe-hplate{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;min-height:0;padding:0;border:0;text-align:left}
+.embedded .poe-hplate::before,.embedded .poe-hplate::after{display:none}
+.embedded .poe-hplate__title{grid-column:1;font:700 1.1rem/1.35 var(--serif);letter-spacing:.03em;color:var(--rn);text-shadow:0 1px 2px #000;white-space:normal}
+.embedded .poe-hplate__base{grid-column:1;font:500 .84rem/1.45 var(--sans);letter-spacing:0;color:var(--ivory2);text-shadow:none}
+.embedded .poe-hplate__rarity{position:static;grid-column:2;grid-row:1/3;align-self:start;min-height:0;padding:1px 7px;font-size:.76rem;font-weight:700;color:var(--rn);border:0;background:rgba(0,0,0,.45);box-shadow:inset 0 0 0 1px rgba(var(--rar),.55)}
+.embedded .poe-mcard-prio{position:static;min-height:52px;padding:8px 13px;border:0;border-bottom:1px solid var(--line);background:none;box-shadow:none}
+.embedded .poe-prio-badge{min-height:30px;padding:0 4px 0 0;border:0;background:none;box-shadow:none;font:700 1rem/1.2 var(--serif);color:var(--gold-l)}
+.embedded .poe-prio-badge b{width:32px;height:32px;font:700 1rem/1 var(--serif);color:var(--gold-l);box-shadow:none;background:url("./medallion_base.webp") center/contain no-repeat}
+.embedded .poe-price-tag__num{font:700 1.4rem/1 var(--serif);color:var(--acc-l)}
+.embedded .market-body{padding:12px 13px 0;gap:12px}
+.embedded .poe-verdict{padding:11px 13px;border:0;border-radius:var(--r2);background:rgba(200,164,92,.075);box-shadow:inset 0 0 0 1px rgba(200,164,92,.24)}
+.embedded .poe-verdict--match{background:rgba(127,211,160,.075);box-shadow:inset 0 0 0 1px rgba(151,219,164,.36)}
+.embedded .poe-verdict__title{font-size:1rem}.embedded .poe-verdict__desc{font-size:.92rem;color:var(--ivory2)}
+.embedded .affix{padding:5px 0;font-size:.95rem;color:var(--ivory);border-bottom:1px solid var(--line)}
+.embedded .affix:last-child{border-bottom:0}
+.embedded .affix .num{color:var(--gold-l)}
+.embedded .budget-label,.embedded .market-footer .muted{font-size:.88rem;font-weight:400;letter-spacing:0;color:var(--dim)}
+.embedded .budget{height:8px;border:0;background:linear-gradient(#060504,#120f0b);box-shadow:inset 0 1px 2px #000,0 0 0 1px #2b2117}
+.embedded .budget>i{background:linear-gradient(90deg,var(--acc-d),var(--acc))}
+.embedded .market-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:0}
+.embedded .market-actions .poe-btn-gold{order:2;min-height:44px;font:700 .92rem/1.2 var(--sans);letter-spacing:.04em;color:var(--acc-l);text-shadow:none;border:1px solid rgba(var(--acc-rgb),.55);background:linear-gradient(180deg,#382c1e,#2b2217 48%,#1e1811);box-shadow:inset 0 1px rgba(255,230,180,.18),0 2px #0d0a07}
+.embedded .poe-gear-grid{gap:12px;align-items:stretch}
+.embedded .poe-gear-slot--empty{padding:0;background:var(--inner);box-shadow:inset 0 0 0 1px var(--line);opacity:.72}
+.embedded .poe-gear-slot--empty>*:not(.poe-hplate-wrap),.embedded .poe-gear-slot--empty .poe-hplate__rarity{display:none}
+.embedded .poe-gear-slot--empty .poe-hplate-wrap{border-bottom:0}
+.embedded .poe-gear-slot>*:not(.poe-hplate-wrap){margin-left:13px;margin-right:13px}
+.embedded .poe-gear-slot__base,.embedded .poe-affix{font-size:.92rem;margin-top:8px}
+.embedded .poe-gear-slot__base{margin-bottom:8px}
+.embedded .poe-affixes{margin-top:8px}.embedded .poe-affixes .poe-affix{margin-top:0}
+
+/* 全身裝備的提醒：和其他兩頁的警告框相同 */
+.embedded #gear .gap{position:relative;margin:12px 0;padding:11px 13px 11px 34px;border-radius:var(--r2);font-size:.94rem;line-height:1.65;font-weight:700;color:var(--ivory);background:rgba(200,64,44,.16);box-shadow:inset 0 0 0 1px rgba(238,122,99,.42)}
+.embedded #gear .gap::before{content:"";position:absolute;left:14px;top:1.300em;width:8px;height:8px;margin-top:-2px;transform:rotate(45deg);background:var(--red)}
+.embedded .badge.warn{margin:0;box-shadow:none;color:var(--amber);border-color:rgba(234,185,82,.6)}
+.embedded .badge.warn::before{display:none}
+.embedded .badge.green{color:var(--ok);border-color:rgba(151,219,164,.55)}
+
+/* 資料未完整的提醒：沒有圖示的版本原本會把字擠成直排 */
+.embedded .poe-trim-banner{margin:14px 0 0;padding:12px 14px;border:0;border-radius:var(--r2);background:rgba(234,185,82,.09);box-shadow:inset 0 0 0 1px rgba(234,185,82,.45)}
+.embedded .poe-trim-banner:not(:has(>svg)){grid-template-columns:minmax(0,1fr) auto}
+.embedded .poe-trim-banner__title{font:700 1rem/1.5 var(--serif)}
+.embedded .poe-trim-banner__sub{font-size:.9rem;line-height:1.55;color:var(--ivory2)}
+.embedded .poe-reward-card>.muted:has([data-apply]){display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:10px;padding:0 0 0 36px!important;font-size:.9rem}
+
+/* ---------- 天賦 ---------- */
+.embedded .tree-toolbar{gap:9px;margin:0 0 12px}
+.embedded .tree-toolbar .tree-search{height:44px;min-height:44px;border-radius:var(--r2);border:1px solid #4b3b26;background:var(--well);font-size:1rem;padding:6px 12px}
+.embedded .tree-stage{border:1px solid #070605;border-image:none;border-radius:var(--r);box-shadow:var(--panel-sh)}
+.embedded .tree-stage.full{border-radius:0}
+.embedded .fabs-bar{border-radius:var(--r);border-color:rgba(200,164,92,.3);background:rgba(10,8,7,.86)}
+.embedded .fabs-bar button{border-radius:var(--r2)}
+.embedded .tree-inspect,.embedded .tree-filter-sheet{padding:12px 13px;border:0;border-radius:var(--r2);background:var(--inner);box-shadow:inset 0 0 0 1px var(--line)}
+.embedded .tree-filter-sheet summary{display:flex;align-items:center;gap:10px;min-height:28px;list-style:none;font:700 1rem/1.6 var(--serif);color:var(--gold-l)}
+.embedded .tree-filter-sheet summary::-webkit-details-marker{display:none}
+.embedded .tree-filter-sheet summary::before{content:"";flex:none;width:9px;height:9px;transform:rotate(45deg);background:linear-gradient(135deg,var(--acc-l),var(--acc-d));box-shadow:0 0 0 1px #0b0907,0 0 0 2px rgba(214,178,104,.6)}
+.embedded .tree-filter-sheet summary::after{content:"";flex:none;width:14px;height:14px;margin-left:auto;background:var(--chev) center/contain no-repeat;transition:transform .2s}
+.embedded .tree-filter-sheet[open] summary::after{transform:rotate(180deg)}
+.embedded .tree-filter-sheet .chips{margin:12px 0 2px}
+.embedded .core-item{min-height:46px;padding:8px 12px;border:0;border-radius:var(--r2);font-size:1rem;background:var(--inner);box-shadow:inset 0 0 0 1px var(--line);color:var(--ivory)}
+.embedded .core-item.on{color:var(--acc-l);box-shadow:inset 0 0 0 1px var(--acc)}
+.embedded .core-item small{font-size:.84rem;color:var(--dim)}
+.embedded .search-drop{top:auto;border-radius:var(--r2)}
+
+/* 主程式會替「字型檔缺字」的字串加 is-sys：整串改用系統明體，避免同一個名稱粗細不一 */
+.embedded .is-sys{font-family:"Songti TC","PMingLiU","Noto Serif TC",serif}
+
+/* ---------- 彈窗與提示 ---------- */
+.embedded .modal,.embedded .tooltip{border-radius:var(--r);border-color:#070605;background:var(--panel);box-shadow:var(--panel-sh),0 20px 60px #000}
+/* 主程式後面一條規則把彈窗壓到遮罩底下，按鈕全部按不到；這裡拉回遮罩上面 */
+.embedded .modal{z-index:80}
+.embedded .modal h2{font:700 1.25rem/1.4 var(--serif);color:var(--gold-l)}
+.embedded .modal .stack{display:grid;gap:10px}
+.embedded .modal .btn,.embedded .modal .btn-gold{width:100%;min-height:48px}
+.embedded .modal .btn-gold{border:1px solid #6e5220;border-radius:var(--r2);font:700 1.02rem/1.2 var(--serif);letter-spacing:.09em;color:#1c1306;cursor:pointer;background:linear-gradient(180deg,rgba(255,252,236,.42),rgba(255,252,236,0) 48%),linear-gradient(180deg,#f1d892,#d9b86a 46%,#c9a456 72%,#b48e45)}
+.embedded .toast{opacity:1;pointer-events:auto;width:max-content;max-width:calc(100vw - 32px);bottom:20px;transform:translate(-50%,0);border-radius:var(--r2);border-color:var(--acc);background:#14100c}
+
+@media (max-width:767px){
+  /* 手機先看缺口再看行動（沿用原本的順序） */
+  .embedded #overview:has(>.poe-res-panel){display:flex;flex-direction:column;align-items:stretch}
+  .embedded #overview>.poe-lintel:has(+.poe-res-panel),.embedded #overview>.poe-res-panel{order:-1}
+  .embedded .poe-res-panel{gap:10px;padding:16px 14px 18px!important}
+  .embedded .topbar{flex-wrap:wrap;gap:8px 10px;padding:8px 10px}
+  .embedded .char-btn{flex:1 1 168px}
+  .embedded .topbar:has(.btn-resync) .char-btn{flex-basis:100%}
+  .embedded .topbar:has(.btn-resync) .top-right{width:100%;margin:0;padding-top:8px;border-top:1px solid var(--line)}
+  .embedded .topbar:has(.btn-resync) .sync{display:flex;flex:1;align-items:center;justify-content:space-between;gap:10px}
+  .embedded .poe-gear-slot:not(.poe-gear-slot--weapon) .poe-hplate-wrap{grid-template-columns:36px minmax(0,1fr);gap:9px;align-items:start;padding:9px}
+  .embedded .poe-gear-slot:not(.poe-gear-slot--weapon) .slot-i{width:36px;height:36px}
+  .embedded .poe-gear-slot:not(.poe-gear-slot--weapon) .ico{width:25px;height:25px}
+  .embedded .poe-gear-slot:not(.poe-gear-slot--weapon) .poe-hplate{grid-template-columns:minmax(0,1fr)}
+  .embedded .poe-gear-slot:not(.poe-gear-slot--weapon) .poe-hplate__title{font-size:1rem}
+  .embedded .poe-gear-slot:not(.poe-gear-slot--weapon) .poe-hplate__rarity{grid-column:1;grid-row:auto;justify-self:start;margin-top:4px}
+  .embedded .poe-gear-slot .poe-hplate__base{overflow:visible;white-space:normal}
+  .embedded .poe-gear-slot:not(.poe-gear-slot--weapon)>*:not(.poe-hplate-wrap){margin-left:10px;margin-right:10px}
+  .embedded .btn-backup{display:none}
+  /* 星盤按鈕收到圖下方一條，不再蓋住節點 */
+  .embedded .tree-stage{padding-bottom:58px}
+  .embedded .tree-stage .fabs-bar,.embedded .poe-asc-layout .tree-stage .fabs-bar{inset:auto 0 0;transform:none;max-width:none;justify-content:center;gap:6px;padding:7px 8px;border:0;border-top:1px solid var(--line);border-radius:0;background:#100c09}
+  .embedded .tree-stage .fabs-bar button{flex:1 1 auto;min-height:42px;padding:0 6px;font-size:.84rem}
+  .embedded .poe-kpi4-card{padding:12px 11px;grid-template-columns:44px minmax(0,1fr);column-gap:10px}
+  .embedded .poe-kpi4-card__niche{width:44px;height:44px}
+  .embedded .poe-kpi4-card__icon{width:36px;height:36px}
+  .embedded .poe-kpi4-card__value{font-size:1.5rem}
+}
+@media (min-width:768px){
+  .embedded .links{grid-template-columns:repeat(auto-fill,minmax(178px,1fr))}
+  .embedded .app-shell{padding:0 24px 40px}
+  .embedded .hero{border-width:14px}
+  .embedded .hero h1{font-size:2.45rem;margin:4px 0 8px}
+  .embedded .hero .sub{margin:0 0 14px}
+  .embedded .reward-card,.embedded .side-card,.embedded #gear>.card,.embedded .poe-res-panel{padding:24px 24px 22px!important}
+  .embedded .topbar{padding:10px 16px}
+  .embedded .char-btn{flex:0 1 340px}
+  .embedded .poe-step{padding:14px 16px}
+  .embedded .poe-step .poe-btn-gold,.embedded .poe-step .poe-btn-iron{min-width:124px}
+  .embedded .market-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .embedded .market-card:nth-child(3){grid-column:auto}
+}
+@media (max-width:389px){.embedded .char-btn{gap:9px;padding-right:18px}.embedded .char-btn::after{right:1px}.embedded .char-ico{width:40px;height:40px}.embedded .char-meta strong{font-size:1.02rem;letter-spacing:0}}
+@media (min-width:768px) and (max-width:1023px){.embedded .market-grid{grid-template-columns:minmax(0,1fr)}}

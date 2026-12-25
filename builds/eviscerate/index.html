@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="zh-Hant-TW">
+<html lang="zh-Hant-TW" data-theme="chaos">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>僧侶・夏烏拉侍僧 剔骨雙手劍 養成攻略｜流亡黯道 2</title>
+<title>僧侶・夏烏拉侍僧 剔骨雙劍 養成攻略｜流亡黯道 2</title>
 <meta name="description" content="夏烏拉侍僧剔骨雙手劍混沌流：六階段養成、狂怒球打擊計算器、巨人之血屬性檢查、裝備採購順序與 poe.ninja 使用率。">
 <meta name="theme-color" content="#0e0c0a">
 <meta name="referrer" content="no-referrer">
@@ -11,32 +11,39 @@
 <script>(function(){var d=document.documentElement,f;try{f=window.self!==window.top}catch(e){f=true}
 if(f||/[?&]embed=1(&|$)/.test(location.search)){d.className+=' embedded'}else{d.className+=' redirecting';location.replace('../../?build=eviscerate'+location.hash)}})();</script>
 <style>@font-face{font-family:"BoardSerif";src:url("./assets/evis-serif.woff2") format("woff2");font-display:swap}.redirecting body{visibility:hidden}</style>
-<link rel="stylesheet" href="./assets/styles.css?v=unified1">
-<script src="./assets/evis-math.js?v=unified1" defer></script>
-<script src="./assets/app.js?v=unified1" defer></script>
+<link rel="stylesheet" href="../../assets/theme.css?v=trio1">
+<link rel="stylesheet" href="./assets/styles.css?v=trio1">
+<script src="../../assets/guide.js?v=trio1" defer></script>
+<script src="./assets/evis-math.js?v=trio1" defer></script>
+<script src="./assets/app.js?v=trio1" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">跳到主要內容</a>
 <main id="main" class="wrap">
   <div id="overview">
-  <section id="top" class="hero panel" aria-labelledby="hero-title">
-    <picture><source media="(min-width:768px)" srcset="./assets/hero.webp" width="1600" height="720"><img class="hero-art" src="./assets/hero-m.webp" width="760" height="576" alt="披斗篷的僧侶手持雙巨劍，站在紫色裂痕前"></picture>
+  <section id="top" class="hero" aria-labelledby="hero-title">
+    <picture class="hero-pic"><source media="(min-width:768px)" srcset="../../assets/hero/chaos-d.webp" width="1760" height="792"><img class="hero-art" src="../../assets/hero/chaos-m.webp" width="1100" height="676" alt="披斗篷的僧侶手持雙巨劍，站在紫色裂痕前" fetchpriority="high"></picture>
     <div class="hero-in">
-      <p class="eyebrow">僧侶・夏烏拉侍僧</p>
-      <h1 id="hero-title">剔骨雙手劍 混沌流</h1>
+      <div class="hero-t">
+        <p class="eyebrow" id="hero-class">僧侶・夏烏拉侍僧</p>
+        <h1 id="hero-title">剔骨雙劍<small>混沌流</small></h1>
+      </div>
       <p class="sub" id="hero-sub"></p>
       <div class="hero-kpi" id="hero-kpi"></div>
+      <div class="progress" aria-live="polite">
+        <div class="progress-label"><span>六階段進度</span><strong id="total-count">0／0</strong></div>
+        <div class="bar" role="progressbar" aria-label="六階段清單完成度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="total-bar"><i></i></div>
+      </div>
+      <div id="hero-next" class="hero-next"><b>目前階段下一步</b><p id="hero-next-text"></p><button id="hero-next-go" class="btn gold" type="button">前往階段</button></div>
       <div class="meta-row" id="hero-meta"></div>
-      <div class="progress" aria-live="polite"><div class="progress-label"><span>六階段進度</span><strong id="total-count">0／0</strong></div>
-        <div class="bar" role="progressbar" aria-label="六階段清單完成度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="total-bar"><i></i></div></div>
-      <div id="hero-next" class="hero-next"><b>目前階段下一步</b><p id="hero-next-text"></p><button id="hero-next-go" class="btn sm ice" type="button">前往階段</button></div>
+      <p id="hero-source" class="tiny">攻略來源：<a href="#sources">查看資料出處</a>。資料不是你的即時角色面板。</p>
     </div>
   </section>
   <section class="warns" aria-labelledby="warn-h"><h2 id="warn-h" class="warn-h">置頂 3 大防雷</h2><ol class="warn-list" id="warn-list"></ol></section>
   <div id="load-error" class="panel error" role="alert" hidden></div>
   <section id="tools" class="block" aria-labelledby="tools-h"><h2 id="tools-h" class="sec-h">快速上手與懶人工具</h2>
     <div class="folds">
-      <details class="fold" id="how"><summary>30 秒看懂傷害怎麼來</summary><div class="fold-body" id="how-view"></div></details>
+      <details class="fold" id="how"><summary>30 秒看懂玩法</summary><div class="fold-body" id="how-view"></div></details>
       <details class="fold" id="compare"><summary>三流派比較：該選哪一套</summary><div class="fold-body" id="compare-view"></div></details>
     </div>
     <div class="grid g2 tools"><div id="finder" class="panel tool"></div><div id="attr" class="panel tool"></div></div></section>

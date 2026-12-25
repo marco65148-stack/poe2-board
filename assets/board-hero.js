@@ -1,0 +1,142 @@
+/* 毒爆頁的轉接層：編譯後的主程式（index-*.js）完全沒改，
+   它每次重畫後，這裡把畫面換成三流派共用的元件：主視覺、防雷、快速上手、分類牌、寶石座技能卡、裝備牌。
+   文字內容取自本站原有的流派比較資料，要改字改 TEXT 就好。 */
+(function () {
+  'use strict';
+  if (!document.documentElement.classList.contains('embedded')) return;
+  var G = window.Guide, esc = G.esc;
+  var TEXT = {
+    sub: '一箭引爆整群毒，怪堆自己連鎖炸開，不用瞄太準。從開荒就能用，劇情和初入異界都很省錢。',
+    warnings: [
+      ['打王技能別太早重放', '這套靠疊毒再引爆。太早重放，會把自己疊好的毒蓋掉。'],
+      ['沒有冰凍可以救場', '被圍住只能靠走位和暗影斗篷，不像冰霜射擊能先把怪凍住。'],
+      ['別點「凋零衰解」', '點了就無法造成持續傷害，中毒會直接歸零。那是剔骨流派才要的天賦。']
+    ],
+    quick: [
+      '清圖：一箭引發中毒連鎖爆炸，怪群會自己滾起來。爆炸會慢一拍，這是正常的。',
+      '打王：疊毒再引爆，大約 4 鍵，不用抓完美時機，但要顧好毒的層數和充能。',
+      '練級：從頭就能用毒爆箭矢清怪，14 級後就有打王手段；前期打單體會慢一點。',
+      '花費：劇情和初入異界很便宜，中段不逼人買特定傳奇；後期走暴擊路線一樣會貴。',
+      '生存：靠閃避、能量護盾、偏斜撐，混沌抗性好堆。'
+    ],
+    source: '社群實測整理（2026-12-24）。'
+  };
+  var CATS = [['rewards', '進度'], ['skills', '技能'], ['market', '裝備'], ['tree', '天賦']];
+  var app = document.getElementById('app'), lastY = 0;
+  var one = function (r, s) { return r.querySelector(s); }, all = function (r, s) { return Array.prototype.slice.call(r.querySelectorAll(s)); };
+  var text = function (r, s) { var e = r && r.querySelector(s); return e ? e.textContent.trim() : ''; };
+  var make = function (html) { var t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; };
+
+  /* 只建立一次，重畫時搬回原位，圖片不會重新載入 */
+  var hero = make('<section id="top" class="hero" aria-labelledby="hero-title">' +
+    '<picture class="hero-pic"><source media="(min-width:768px)" srcset="./assets/hero/poison-d.webp" width="1760" height="792"><img src="./assets/hero/poison-m.webp" width="1100" height="676" alt="披斗篷的僧侶拉滿長弓，站在爆開的毒雲前" fetchpriority="high"></picture>' +
+    '<div class="hero-in"><div class="hero-t"><p class="eyebrow">' + G.icon('poison') + '僧侶・夏烏拉侍僧</p><h1 id="hero-title">毒爆箭矢<small>中毒流</small></h1></div>' +
+    '<p class="sub">' + esc(TEXT.sub) + '</p><div class="hero-kpi" id="hero-kpi"></div>' +
+    '<div class="progress"><div class="progress-label"><span>章節獎勵進度</span><strong id="total-count"></strong></div><div class="bar" role="progressbar" aria-label="章節獎勵完成度" aria-valuemin="0" aria-valuemax="100" id="total-bar"><i></i></div></div>' +
+    '<div class="hero-next" id="hero-next"><b></b><p id="hero-next-text"></p><button id="hero-next-go" class="btn gold" type="button"></button><div class="hero-gaps" id="hero-gaps"></div></div>' +
+    '<div class="meta-row" id="hero-meta"></div></div></section>');
+  var intro = make('<div class="intro"><section class="warns" aria-labelledby="warn-h"><h2 id="warn-h" class="warn-h">置頂 3 大防雷</h2><ol class="warn-list">' +
+    TEXT.warnings.map(function (w, i) { return '<li class="wcard"><span class="wnum" aria-hidden="true">' + (i + 1) + '</span><div><b>' + esc(w[0]) + '</b><p>' + esc(w[1]) + '</p></div></li>'; }).join('') + '</ol></section>' +
+    '<h2 class="sec-h">快速上手與角色狀態</h2><div class="folds"><details class="fold" id="quick"><summary>30 秒看懂玩法</summary><div class="fold-body"><ol class="qs">' + TEXT.quick.map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ol><p class="tiny">' + esc(TEXT.source) + '</p></div></details>' +
+    '<details class="fold" id="compare"><summary>三流派比較：該選哪一套</summary><div class="fold-body"><div id="compare-cards"></div></div></details></div></div>');
+  var foot = make('<p class="tiny board-foot">主視覺與圖示為本站自製。非官方玩家整理，角色資料和勾選進度只存在你的瀏覽器。</p>');
+  G.kpis(one(hero, '#hero-kpi'), 'poison-bow');
+  G.compare(one(intro, '#compare-cards'), 'poison-bow');
+  one(hero, '#hero-next-go').addEventListener('click', function () { var b = one(app, '.poe-step button[data-jump]'); if (b) b.click(); });
+
+  function fillHero(main) {
+    var demo = !!one(app, '.poe-demo-badge'), step = one(main, '.poe-step'), n = /(\d+)\D+(\d+)/.exec(text(main, '.reward-head .muted'));
+    if (n) {
+      var pct = Math.round(n[1] / n[2] * 100), bar = one(hero, '#total-bar');
+      one(hero, '#total-count').textContent = n[1] + '／' + n[2] + '　' + pct + '%';
+      bar.setAttribute('aria-valuenow', pct); bar.firstChild.style.width = pct + '%';
+    }
+    if (step) {
+      var t = one(step, '.poe-step__title').cloneNode(true), tg = one(t, '.poe-step__tag'); if (tg) tg.remove();
+      one(hero, '#hero-next b').textContent = demo ? '現在先做（示範角色）' : '現在先做';
+      one(hero, '#hero-next-text').textContent = t.textContent.trim();
+      one(hero, '#hero-next-go').textContent = text(step, 'button') || '去看看';
+    }
+    var gaps = all(main, '.poe-res-row').map(function (r) { return [r.dataset.el, text(r, '.poe-res-row__name'), /缺\s*(\d+)/.exec(text(r, '.poe-gap-badge__gap'))]; }).filter(function (g) { return g[2]; });
+    one(hero, '#hero-gaps').innerHTML = gaps.length ? gaps.map(function (g) { return '<span class="poe-stat-chip poe-stat-chip--' + esc(g[0]) + '">' + esc(g[1]) + '抗性缺 ' + g[2][1] + '</span>'; }).join('') : '<span class="tag ok">三元素抗性已滿 75%</span>';
+    one(hero, '#hero-meta').innerHTML = G.tag('流亡黯道 2 1.0', 'gold') + (demo ? G.tag('示範資料・同步後換成你的角色', 'amber') : G.tag('角色同步', 'acc'));
+  }
+
+  function skill(card) {
+    var name = text(card, '.poe-sk-title'), main = one(card, '.poe-sk-gem--main'), dps = one(card, '.poe-sk-dps'), btn = one(card, '[data-expand]'), kw = one(card, '.poe-sk-kw');
+    if (!name || !main) return;
+    var info = [text(main, '.poe-sk-socket__lv')].concat(all(main, '.poe-sk-sub').map(function (x) { return x.textContent; })).filter(Boolean).join('・');
+    var head = make('<header class="sk-h">' + G.sock(name) + '<div><h3 class="skill-name' + (one(card, '.poe-sk-title.is-sys') ? ' is-sys' : '') + '">' + esc(name) + '</h3>' + (info ? '<span class="en">' + esc(info) + '</span>' : '') + '<div class="sk-tags">' + G.tag(text(card, '.poe-sk-tag'), 'acc') + (one(card, '.zh-badge') ? G.tag('暫無官方中文', 'amber') : '') + '</div></div></header>');
+    var bar = make('<div class="sk-bar"></div>');
+    if (dps) {
+      var n = one(dps, 'b');
+      if (n && /^\d{4,}$/.test(n.textContent)) n.textContent = Number(n.textContent).toLocaleString('en-US');
+      bar.appendChild(dps);
+    }
+    if (btn) bar.appendChild(btn);
+    var links = make('<ul class="links"></ul>');
+    all(card, '.poe-sk-gem').forEach(function (g) {
+      if (g === main) return;
+      var c = one(g, '.poe-sk-socket'), low = one(g, '.poe-sk-sub.is-low');
+      var sub = [text(g, '.poe-sk-socket__lv').replace('等級 —', '')].concat(all(g, '.poe-sk-sub:not(.is-low)').map(function (x) { return x.textContent; })).filter(Boolean).join('・');
+      links.appendChild(make('<li><span class="lk">' + G.gem({ color: c && c.dataset.color !== 'unknown' ? c.dataset.color : '', empty: g.classList.contains('poe-sk-gem--empty') }) + '<span>' + esc(text(g, '.poe-sk-name')) + (sub || low ? '<small>' + esc(sub) + (low ? (sub ? '・' : '') + '<span class="low">偏低</span>' : '') + '</small>' : '') + '</span></span></li>'));
+    });
+    var oldHead = one(card, '.poe-sk-head'), flow = one(card, '.poe-sk-flow');
+    card.classList.add('sk');
+    oldHead.replaceWith(head); head.after(bar);
+    if (kw) head.lastChild.insertBefore(kw, one(head, '.sk-tags'));
+    flow.replaceWith(links);
+  }
+
+  /* 裝備名牌左邊放部位圖示，和其他兩頁的裝備牌同一種 */
+  function plate(w) {
+    if (one(w, '.slot-i')) return;
+    var base = text(w, '.poe-hplate__base'), title = text(w, '.poe-hplate__title'), ic = G.gearIcon(base, title);
+    if (ic === 'sword') ic = G.gearIcon(title + text(w.parentNode, '.poe-gear-slot__base') + '武器', ''); // 「武器組一」看實際底材決定是弓還是劍
+    w.insertBefore(make('<span class="slot-i">' + G.icon(ic) + '</span>'), w.firstChild);
+  }
+
+  /* 主程式只盯著「第一次畫出來」的天賦區。還沒捲到天賦就先勾獎勵或展開技能，畫面重畫後星盤會一直空白。
+     這裡在每次重畫後補盯一次；看到天賦區時若星盤還沒畫，就請主程式畫（借用它自己的分頁按鈕，不重畫也不捲動）。 */
+  var treeEye;
+  function watchTree() {
+    var t = document.getElementById('tree');
+    if (treeEye) treeEye.disconnect();
+    if (!t || !('IntersectionObserver' in window)) return;
+    treeEye = new IntersectionObserver(function (seen) {
+      if (!seen.some(function (x) { return x.isIntersecting; })) return;
+      treeEye.disconnect();
+      setTimeout(function () {
+        var c = document.getElementById('tree-canvas'), b = one(app, '.bottom-nav [data-jump="tree"]'), s = document.getElementById('tree');
+        if (!c || !b || c.hasAttribute('width')) return;
+        s.scrollIntoView = function () {};
+        b.click();
+        delete s.scrollIntoView;
+      }, 60);
+    }, { rootMargin: '40px' });
+    treeEye.observe(t);
+  }
+
+  function dress() {
+    var main = one(app, 'main.app-shell'), over = main && one(main, '#overview');
+    if (!main || !over || main.dataset.dressed) return;
+    main.dataset.dressed = '1';
+    var bar = app.querySelector(':scope > header.topbar'), drop = app.querySelector(':scope > .dropdown');
+    main.insertBefore(hero, main.firstChild);
+    main.insertBefore(intro, over);
+    if (bar) { main.insertBefore(bar, over); if (drop) bar.appendChild(drop); }
+    CATS.forEach(function (c) { var s = document.getElementById(c[0]); if (s) s.insertBefore(make('<h2 class="cat-h"><span>' + c[1] + '</span></h2>'), s.firstChild); });
+    all(main, '.poe-sk-card').forEach(skill);
+    all(main, '.poe-hplate-wrap').forEach(plate);
+    all(main, '.acc-h').forEach(function (h) { h.classList.toggle('is-open', h.lastElementChild.textContent.trim() === '▾'); });
+    /* 主程式的區塊順序和分類列不同；直接排成同一個順序，鍵盤和報讀軟體才會跟畫面一致 */
+    ['rewards', 'skills', 'market', 'gear', 'tree'].forEach(function (id) { var x = document.getElementById(id); if (x) main.appendChild(x); });
+    main.appendChild(foot);
+    fillHero(main);
+    watchTree();
+    if (Math.abs(window.scrollY - lastY) > 1) window.scrollTo({ top: lastY, behavior: 'instant' });
+  }
+  window.addEventListener('scroll', function () { lastY = window.scrollY; }, { passive: true });
+  new MutationObserver(dress).observe(app, { childList: true });
+  dress();
+})();

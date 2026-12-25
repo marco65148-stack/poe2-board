@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var STORE_KEY = 'poe2-board.shell.build';
-  var FALLBACK = [{ id: 'poison-bow', label: '毒爆箭矢', src: './board.html', default: true, acceptSyncHash: true, theme: 'gold', sections: { progress: 'rewards', gear: 'market', passives: 'tree' } }];
+  var FALLBACK = [{ id: 'poison-bow', label: '毒爆箭矢', src: './board.html', default: true, acceptSyncHash: true, theme: 'poison', icon: 'poison', sections: { progress: 'rewards', gear: 'market', passives: 'tree' } }];
   var tabsEl = document.getElementById('shell-tabs');
   var stageEl = document.getElementById('shell-stage');
   var noteEl = document.getElementById('shell-note');
@@ -16,6 +16,13 @@
     skills: '<path d="M13 2 5 14h6l-1 8 9-13h-7z"/>',
     gear: '<path d="M8 3 3 7l2 5 2-1v10h10V11l2 1 2-5-5-4c-1 3-7 3-8 0z"/>',
     passives: '<circle cx="12" cy="12" r="3"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="m6.5 6.5 3.3 3.3M17.5 6.5l-3.3 3.3M6.5 17.5l3.3-3.3M17.5 17.5l-3.3-3.3"/>'
+  };
+
+  /* 流派徽記：data/builds.json 的 icon 對應這裡；沒填就用菱形 */
+  var EMBLEM = {
+    poison: '<path d="M12 2.500c3.600 4.700 6.500 7.500 6.500 11.300a6.500 6.500 0 0 1-13 0C5.500 10 8.400 7.200 12 2.500z"/><path d="M9 14.500a3.200 3.200 0 0 0 3 3"/>',
+    ice: '<path d="M12 2.500v19M3.800 7.200l16.400 9.600M20.200 7.200 3.800 16.800M9.300 4.300 12 7l2.700-2.700M9.300 19.700 12 17l2.700 2.700M3.900 11l3.700-1-1-3.700M20.100 13l-3.700 1 1 3.700M20.100 11l-3.700-1 1-3.700M3.900 13l3.700 1-1 3.700"/>',
+    chaos: '<path d="M4 3l2 .5L16.500 16l-2 1.800zM20 3l-2 .5L7.500 16l2 1.800zM13 20l5.500-4M11 20l-5.500-4M16.800 18.500 20 21.500M7.200 18.500 4 21.500"/>'
   };
 
   function isSync(h) { return typeof h === 'string' && h.indexOf('#r=') === 0; }
@@ -127,11 +134,14 @@
     var again = current !== b.id && f.dataset.seen === '1';
     current = b.id;
     f.dataset.seen = '1';
-    if (b.theme) catsEl.setAttribute('data-theme', b.theme); else catsEl.removeAttribute('data-theme');
+    if (b.theme) document.documentElement.setAttribute('data-theme', b.theme); else document.documentElement.removeAttribute('data-theme');
     if (again && !opts.hash) { var keep = cat; spy(); if (cat !== keep) go(keep, false); }
     remember(b.id);
     if (opts.updateUrl) setUrl(b.id);
   }
+
+  // 內嵌頁面的「看這套」按鈕會呼叫這裡，不用整頁重載
+  window.PoeShell = { select: function (id) { if (find(id)) { mark(cats[0].id); select(id, { updateUrl: true }); } } };
 
   function render() {
     builds.forEach(function (b) {
@@ -143,6 +153,7 @@
       t.setAttribute('aria-selected', 'false');
       t.tabIndex = -1;
       if (b.theme) t.setAttribute('data-theme', b.theme);
+      t.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + (EMBLEM[b.icon] || '<path d="m12 4 7 8-7 8-7-8z"/>') + '</svg>';
       t.appendChild(document.createTextNode(b.label));
       if (b.subtitle) {
         var s = document.createElement('small');

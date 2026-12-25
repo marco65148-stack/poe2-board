@@ -8,9 +8,15 @@
     { "id": "passives", "label": "天賦" }
   ],
   "builds": [
-    { "id": "poison-bow", "label": "毒爆箭矢", "subtitle": "夏烏拉侍僧・支援角色同步", "src": "./board.html", "default": true, "acceptSyncHash": true, "theme": "gold",
+    { "id": "poison-bow", "label": "毒爆箭矢", "school": "中毒流", "subtitle": "夏烏拉侍僧・支援角色同步", "src": "./board.html", "default": true, "acceptSyncHash": true,
+      "theme": "poison", "icon": "poison", "thumb": "./assets/hero/poison-t.webp",
+      "facts": { "range": "遠程", "cost": "很低", "ops": "低", "fit": "開荒、練級、不想花錢" },
       "sections": { "progress": "rewards", "gear": "market", "passives": "tree" } },
-    { "id": "ice-shot", "label": "冰霜射擊", "subtitle": "夏烏拉侍僧・固定攻略", "src": "./ice-shot/index.html", "embedParam": true, "theme": "ice" },
-    { "id": "eviscerate", "label": "剔骨雙劍", "subtitle": "夏烏拉侍僧・混沌雙手劍", "src": "./builds/eviscerate/index.html", "embedParam": true, "theme": "chaos" }
+    { "id": "ice-shot", "label": "冰霜射擊", "school": "冰凍流", "subtitle": "夏烏拉侍僧・固定攻略", "src": "./ice-shot/index.html", "embedParam": true,
+      "theme": "ice", "icon": "ice", "thumb": "./assets/hero/ice-t.webp",
+      "facts": { "range": "遠程", "cost": "中", "ops": "中", "fit": "喜歡安全距離、清圖爽快" } },
+    { "id": "eviscerate", "label": "剔骨雙劍", "school": "混沌流", "subtitle": "夏烏拉侍僧・混沌雙手劍", "src": "./builds/eviscerate/index.html", "embedParam": true,
+      "theme": "chaos", "icon": "chaos", "thumb": "./assets/hero/chaos-t.webp",
+      "facts": { "range": "貼身", "cost": "中到高", "ops": "低（兩鍵）", "fit": "想衝傷害、已進異界、有幾顆神聖石" } }
   ]
 }

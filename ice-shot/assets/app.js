@@ -21,8 +21,7 @@
 
   /* ---------- 小工具 ---------- */
   const list = (a, tag = 'ul', cls = '') => a && a.length ? `<${tag}${cls ? ` class="${cls}"` : ''}>${a.map(x => `<li>${esc(x)}</li>`).join('')}</${tag}>` : '';
-  const chip = (t, cls = '') => `<button type="button" class="chip ${cls}" data-copy="${esc(t)}" aria-label="複製「${esc(t)}」">${esc(t)}</button>`;
-  const link = (url, label, cls = 'btn sm') => `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
+  const link = (url, label, cls = 'btn sm mk') => `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
   const tag = (t, c = '') => `<span class="tag ${c}">${esc(t)}</span>`;
   const card = (title, body, cls = '') => `<div class="card ${cls}">${title ? `<h3>${esc(title)}</h3>` : ''}${body}</div>`;
   const ck = (id, text) => `<li><button type="button" class="ck" role="checkbox" aria-checked="${!!checks[id]}" data-ck="${esc(id)}"><span>${esc(text)}</span></button></li>`;
@@ -39,7 +38,9 @@
       return `<td data-label="${esc(c[0])}"${cls ? ` class="${cls}"` : ''}>${esc(v)}</td>`;
     }).join('')}</tr>`).join('');
     const tcls = [opt.plain ? '' : 'rsp', opt.cls || ''].join(' ').trim();
-    return `<div class="tbl-wrap"><table${tcls ? ` class="${tcls}"` : ''}><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+    // 手機版變卡片時，左欄寬度跟著最長的欄名走
+    const lw = Math.max(...cols.slice(1).map(c => c[0].length)) * 0.92 + 0.3;
+    return `<div class="tbl-wrap"><table${tcls ? ` class="${tcls}" style="--lw:${lw.toFixed(2)}em"` : ''}><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
   }
 
   /* ---------- 進度 ---------- */
@@ -57,6 +58,7 @@
       if (!b) return;
       const n = stageDone(s), t = s.checklist.length;
       b.querySelector('small').textContent = n === t ? `完成 ${n}／${t}` : `${n}／${t}`;
+      b.style.setProperty('--p', n / t * 100 + '%');
       b.classList.toggle('done', n === t);
     });
     const sc = $('#stage-count');
@@ -67,10 +69,11 @@
   function renderHero() {
     const m = D.meta;
     document.title = `${m.title}｜流亡黯道 2`;
-    $('#hero-class').textContent = m.classAscendancy;
-    $('#hero-title').textContent = m.title;
+    $('#hero-class').innerHTML = Guide.icon('iceshot') + esc(m.classAscendancy);
+    Guide.kpis($('#hero-kpi'), 'ice-shot');
+    Guide.compare($('#compare-cards'), 'ice-shot');
     $('#hero-sub').textContent = m.subtitle;
-    $('#hero-meta').innerHTML = tag(m.version, 'gold') + tag('資料更新 ' + m.dataDate, 'ice') + tag(`${D.stages.length} 個階段`, 'vio') + tag('固定攻略・非角色同步', 'amber');
+    $('#hero-meta').innerHTML = tag(m.version, 'gold') + tag('資料更新 ' + m.dataDate, 'ice') + tag(`${D.stages.length} 個階段`) + tag('固定攻略・非角色同步', 'amber');
     $('#hero-source').innerHTML = '攻略來源：<a href="#sources">查看來源與版本日期</a>。資料不是你的即時角色面板。';
     updateHeroNext();
     $('#warn-list').innerHTML = (D.topWarnings || []).map((w, i) => `<li class="wcard"><span class="wnum" aria-hidden="true">${i + 1}</span><div><b>${esc(w.title)}</b><p>${esc(w.text)}</p></div></li>`).join('');
@@ -103,7 +106,7 @@
     const f = D.stageFinder, saved = store.get(KF, {}) || {};
     $('#stage-finder').innerHTML = `<h3>${esc(f.title)}</h3><p class="tiny">${esc(f.intro)}</p>
       <div class="fq">${f.questions.map(q => `<label class="field"><span>${esc(q.label)}</span><select id="finder-${q.id}">${q.options.map((o, i) => `<option value="${i}"${+saved[q.id] === i ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`).join('')}</div>
-      <button type="button" class="btn ice" id="finder-go">看我現在該看哪一階段</button>
+      <button type="button" class="btn gold" id="finder-go">看我現在該看哪一階段</button>
       <div id="finder-result" class="finder-result" aria-live="polite"></div>`;
   }
   function runFinder() {
@@ -153,31 +156,22 @@
     out.innerHTML = alert + (short.length
       ? `<p class="sc-sum bad">有 ${short.length} 項不夠，從最上面先處理：</p>`
       : '<p class="sc-sum good">你填的數字目前都達標。</p>') +
-      `<ul class="sc-list">${short.map(r => `<li class="bad"><b>${esc(r.stat)}差 ${r.gap} 點</b>　${esc(r.label)}（要 ${r.need}）${r.ref ? tag('參考', 'vio') : ''}<br><span class="tiny">${esc(r.fix)}</span></li>`).join('')}${fine.map(r => `<li class="good">✔ ${esc(r.stat)} ${r.need}：${esc(r.label)}，夠了</li>`).join('')}</ul>`;
+      `<ul class="sc-list">${short.map(r => `<li class="bad"><b>${esc(r.stat)}差 ${r.gap} 點</b>　${esc(r.label)}（要 ${r.need}）${r.ref ? tag('參考', 'acc') : ''}<br><span class="tiny">${esc(r.fix)}</span></li>`).join('')}${fine.map(r => `<li class="good">✔ ${esc(r.stat)} ${r.need}：${esc(r.label)}，夠了</li>`).join('')}</ul>`;
   }
 
   /* ---------- 階段 ---------- */
   const getStage = () => D.stages.find(s => s.id === cur) || D.stages[0];
   function renderTabs() {
+    $('#stage-tabs').style.setProperty('--n', D.stages.length);
     $('#stage-tabs').innerHTML = D.stages.map(s => `<button type="button" role="tab" class="stab" id="tab-${s.id}" data-stage="${s.id}" aria-controls="stage-view" aria-selected="${s.id === cur}" tabindex="${s.id === cur ? 0 : -1}"><b>${stageLabel(s)}</b>${esc(s.shortTitle)}<small></small></button>`).join('');
   }
 
   const ROLES = [['清圖', '清圖'], ['打王', '打王'], ['武器組二', '武器組二'], ['光環', '光環（精魂技能）'], ['輔助', '位移與功能技能']];
-  function skillCard(k) {
-    return `<div class="skill">
-      <div class="skill-top"><button type="button" class="skill-name" data-copy="${esc(k.name)}" aria-label="複製技能「${esc(k.name)}」">${esc(k.name)}</button>${tag(k.weaponSet, k.weaponSet === '通用' ? '' : 'ice')}${tag(`輔助 ${k.supports.length} 顆`, 'vio')}</div>
-      <div class="sup">${k.supports.length ? k.supports.map(x => chip(x, 'vio')).join('') : '<span class="tiny">先不掛輔助</span>'}</div>
-      <p class="tiny">${esc(k.socketNote)}</p></div>`;
-  }
-  function gearCard(g) {
-    const name = g.tradeSearchKeyword;
-    return `<div class="card gear${g.isUnique ? ' uniq' : ''}">
-      <span class="slot">${esc(g.slot)} ${g.isUnique ? tag('傳奇', 'amber') : tag('稀有或一般', '')}</span>
-      <span class="tgt">${esc(g.target)}</span>
-      ${list(g.priorityMods)}
-      <div class="acts"><button type="button" class="btn sm ghost" data-copy="${esc(name)}">複製名稱</button>${link(g.tradeUrl || D.meta.tradeBaseUrl, '開市集搜尋', 'btn sm ice')}</div>
-      <span class="tiny">點開後為國際服市集介面</span></div>`;
-  }
+  const skillCard = k => Guide.skillCard({ name: k.name, tags: [[k.weaponSet, k.weaponSet === '通用' ? '' : 'acc']], sup: k.supports, note: k.socketNote });
+  const gearCard = g => Guide.itemCard({
+    slot: g.slot, name: g.target, rarity: g.isUnique ? 'unique' : /稀有/.test(g.target) ? 'rare' : 'base', mods: g.priorityMods,
+    actions: `<button type="button" class="btn sm" data-copy="${esc(g.tradeSearchKeyword)}">複製名稱</button>${link(g.tradeUrl || D.meta.tradeBaseUrl, '開市集', 'btn sm mk')}`
+  });
 
   // 技能、裝備、天賦三區共用的階段選單，和「進度」的階段按鈕同步
   const picker = title => `<div class="stage-pick"><h3>${esc(title)}</h3><label>看哪個階段<select data-pick aria-label="${esc(title)}：選擇階段">${D.stages.map(x => `<option value="${x.id}"${x.id === cur ? ' selected' : ''}>${esc(stageLabel(x) + "・" + x.shortTitle)}</option>`).join('')}</select></label></div>`;
@@ -198,13 +192,13 @@
     $('#stage-view').innerHTML = `
     <div class="panel stage-panel">
       <div class="stage-head">${tag(stageLabel(s), 'gold')}<h3>${esc(s.title)}</h3><span class="muted">${esc(s.levelRange)}</span></div>
-      <p class="muted" style="margin-top:10px">這階段先做這 3 件事</p>
+      <p class="muted">這階段先做這 3 件事</p>
       <ol class="top3">${s.top3Actions.map(t => `<li>${esc(t)}</li>`).join('')}</ol>
     </div>
     <div class="grid g2">
       ${card('能力值、精魂與門檻', `<dl class="kv">${s.thresholds.map(t => `<div><dt>${esc(t.type)}</dt><dd>${hlNum(t.text)}</dd></div>`).join('')}</dl>`)}
       ${card('過關清單', `<p class="muted" id="stage-count"></p><ul class="checks">${s.checklist.map(c => ck(c.id, c.text)).join('')}</ul>
-        <button type="button" class="btn sm ghost" data-reset="${s.id}" style="margin-top:8px">重設本階段</button>`)}
+        <button type="button" class="btn sm" data-reset="${s.id}" style="margin-top:8px">重設本階段</button>`)}
     </div>`;
     $('#stage-skills').innerHTML = `<div class="panel">
       ${picker('技能與輔助')}<p class="tiny">點技能名稱或輔助寶石即可複製繁中名稱。</p>
@@ -216,7 +210,7 @@
       <div class="grid g3">${s.gearFocus.map(gearCard).join('')}</div>
     </div>`;
     $('#stage-passive').innerHTML = `<div class="panel">${picker('天賦怎麼點')}
-      <div class="grid g2"><div><h4>昇華</h4><p>${tag(s.ascendancy, 'vio')}</p>${s.ascendancyPoints.map(a => `<p><b>${esc(a.name)}</b>：${esc(a.note)}</p>`).join('')}
+      <div class="grid g2"><div><h4>昇華</h4><p>${tag(s.ascendancy, 'acc')}</p>${s.ascendancyPoints.map(a => `<p><b>${esc(a.name)}</b>：${esc(a.note)}</p>`).join('')}
         <h4>核心大點</h4><dl class="kv">${p.keyNodes.map(n => `<div><dt>${esc(n.name)}</dt><dd>${esc(n.effect)}</dd></div>`).join('')}</dl></div>
       <div><h4>換到這檔怎麼改</h4><p>${p.needRespec ? tag('需要洗點', 'red') : tag('不用洗點', 'ok')}${tag(`洗點數 ${p.respecPoints}`, 'gold')}</p>
         <p class="muted">${esc(p.totalPoints)}</p>${list(p.steps, 'ol')}</div></div></div>`;
@@ -351,9 +345,9 @@
     $('#gear-view').innerHTML = `
     <div class="panel">
       <h3>採購順序：從補抗性到畢業壓血</h3><p class="muted">${esc(g.note)}</p>
-      <ol class="top3" style="grid-template-columns:none">${g.steps.map(u => {
+      <ol class="top3 col">${g.steps.map(u => {
         const st = D.stages.find(x => x.id === u.stageId);
-        return `<li>${tag(u.budget, u.order === 1 ? 'red' : 'gold')}<b>${esc(u.item)}</b><br><span class="tiny">${esc(u.reason)}</span>${st ? `<br><button type="button" class="btn sm ghost" data-goto="${st.id}" style="margin-top:6px">看${stageLabel(st)}：${esc(st.shortTitle)}</button>` : ''}</li>`;
+        return `<li><div>${tag(u.budget, u.order === 1 ? 'red' : 'gold')}<b>${esc(u.item)}</b><br><span class="tiny">${esc(u.reason)}</span>${st ? `<br><button type="button" class="btn sm" data-goto="${st.id}" style="margin-top:6px">看${stageLabel(st)}：${esc(st.shortTitle)}</button>` : ''}</div></li>`;
       }).join('')}</ol>
       ${g.swapWarnings ? `<div class="swap"><h4>換裝防雷</h4>${list(g.swapWarnings)}</div>` : ''}
       <p class="note" style="margin-top:12px">${esc(g.bowPhysRule)}</p>
@@ -377,13 +371,13 @@
   }
   function renderPrices() {
     const p = D.priceSnapshot;
-    const vc = v => /大坑/.test(v) ? 'red' : /壓血/.test(v) ? 'vio' : 'ok';
+    const vc = v => /大坑/.test(v) ? 'red' : /壓血/.test(v) ? 'acc' : 'ok';
     $('#prices').innerHTML = `
       <h3>${esc(p.title)} ${tag('歷史快照・非即時', 'amber')} ${tag(p.dateRange, 'ice')}</h3><p class="tiny">攻略整理時保留的價格區間，未附逐筆原始市集紀錄；不能視為即時行情或成交保證。<a href="#sources">查看來源與整理日期</a>。</p>
       <div class="grid g2">${p.items.map(i => `<div class="price">
         <div class="price-top"><b>${esc(i.name)}</b>${tag(i.verdict, vc(i.verdict))}</div>
         <span class="price-v">${esc(i.price)}</span><p class="tiny">${esc(i.note)}</p>
-        <div><button type="button" class="btn sm ghost" data-copy="${esc(i.name.replace(/（.*?）/g, ''))}">複製名稱</button></div></div>`).join('')}</div>
+        <div><button type="button" class="btn sm" data-copy="${esc(i.name.replace(/（.*?）/g, ''))}">複製名稱</button></div></div>`).join('')}</div>
       <h4>省事購買順序</h4><ol class="buy">${p.buyOrder.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
       <p class="note">${esc(p.notice)}</p>`;
   }
@@ -393,7 +387,7 @@
     const m = D.mapModsAvoid;
     const items = [...m.danger.map(x => ({ ...x, lv: 'red' })), ...m.caution.map(x => ({ ...x, lv: 'amber' }))]
       .filter(x => mapFilter === 'all' || x.lv === mapFilter);
-    const btn = (k, t) => `<button type="button" class="btn sm ghost" data-filter="${k}" aria-pressed="${mapFilter === k}">${t}</button>`;
+    const btn = (k, t) => `<button type="button" class="btn sm" data-filter="${k}" aria-pressed="${mapFilter === k}">${t}</button>`;
     $('#maps-view').innerHTML = `<div class="panel">
       <div class="filters" role="group" aria-label="篩選燈號">${btn('all', '全部')}${btn('red', '紅燈：絕對避開')}${btn('amber', '黃燈：盡量少打')}</div>
       <ul class="req">${items.map(x => `<li class="mod"><span class="light ${x.lv}" aria-hidden="true"></span><span>${tag(x.lv === 'red' ? '紅燈' : '黃燈', x.lv)}<b>${esc(x.mod)}</b><br><span class="tiny">${esc(x.reason)}</span></span></li>`).join('') || '<li>這個燈號目前沒有項目。</li>'}</ul>
