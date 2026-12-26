@@ -18,8 +18,8 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -y webkit2gtk-driver xvfb fonts-noto-cjk
           python3 -m venv "$RUNNER_TEMP/poe2-venv"
-          "$RUNNER_TEMP/poe2-venv/bin/python" -m pip install playwright==1.62.1 selenium fonttools brotli
-          npm install --prefix "$RUNNER_TEMP/poe2-node" --no-audit --no-fund playwright@1.62.1
+          "$RUNNER_TEMP/poe2-venv/bin/python" -m pip install playwright==1.62.0 selenium fonttools brotli
+          npm install --prefix "$RUNNER_TEMP/poe2-node" --no-audit --no-fund playwright@1.62.0
       - name: Run exact repository verification entry point
         run: |
           set -euo pipefail
