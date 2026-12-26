@@ -13,6 +13,10 @@
 剔骨：大點來自 Nerotox 公開的 96 級配置（poebuilds.cc，2026-12-21）：25 個大點、2 個基石、3 顆珠寶。
 中間的小點原作沒有列，用最短路線連（116 點，加上路線旁的 2 個珠寶孔共 118 點），六個階段的
 先後是本站依等級可用點數排的。頁面上要標「推論」。
+
+冰炎龍捲：第六階段是範例角色 Suiren_Conquerors（97 級，2026-12-26 匯出）真正的點法，121 點。那隻用「人格分裂」從
+女術者起點走，用「受控的蛻變」直接點三個沒連路的大點，所以僧侶起點完全沒走。前五個階段是本站排的：同一批大點改從
+僧侶起點接，最短 118 點（和成品有 104 點相同），不需要那兩顆珠寶。頁面上標「推論」。
 """
 import collections
 import json
@@ -291,7 +295,39 @@ EVIS_NODES = [
 
 
 def evis():
-    chosen = set(EVIS_NODES)
+    return grown('剔骨', EVIS, EVIS_NODES)
+
+
+# ---------- 冰炎龍捲 ----------
+FROST = [  # 同上：階段、這階段結束時可用的點數、要到的節點
+    ('階段一', 39, '純淨能量 抑制護盾 融合 明察秋毫'),
+    ('階段二', 87, '活力 殘留恐懼 內在信仰 全然混沌 痕跡吸引'),
+    ('階段三', 97, '祈願之語 幽能碎片 時光前推 堅忍屏障 保存實力 滅世之語 無盡暴雪 時間專精 靈魂經脈 強化屏障 區域控制'),
+    ('階段四', 112, '異靈之體 #47055 強化痕跡 黑暗侵襲 異能之志 不可逃脫之凍寒 #32763'),
+    ('階段五', 119, '虛空 #36130 #22613')]
+# 從僧侶起點連起範例角色的 24 個大點、2 個基石、4 個珠寶孔的最短路線（隨機重啟搜尋，換不同種子都收斂到 118 點）
+FROST_NODES = [
+    116, 1506, 2254, 2335, 3215, 3251, 3492, 3688, 3894, 4059, 4203, 4925, 5186, 5314, 6715, 6800, 8540, 8569, 8908, 9642, 10131, 10364, 10382, 11672,
+    12367, 12412, 12419, 13307, 13537, 13711, 13909, 14231, 14446, 14543, 14666, 15885, 17248, 17796, 18744, 18913, 19112, 19355, 19779, 19955, 21227,
+    22185, 22219, 22613, 23046, 24165, 25557, 25827, 26135, 28229, 29009, 30555, 30562, 32438, 32763, 32951, 36130, 36290, 36358, 38614, 39280, 39987,
+    40985, 41029, 41372, 41669, 42736, 42999, 43281, 44299, 44455, 44669, 45230, 45319, 45885, 46034, 46554, 46819, 47055, 47177, 47270, 47359, 47614,
+    47759, 47976, 48030, 48736, 49046, 49455, 49512, 50485, 50755, 51934, 52799, 52971, 53960, 54521, 55149, 55241, 55342, 56063, 56349, 58022, 58789,
+    59362, 60324, 60685, 61403, 62230, 62436, 62677, 62679, 63074, 63891]
+# 範例角色真正點的 121 點（劇情獎勵和昇華不算）
+FROST_REAL = [
+    116, 517, 1506, 2254, 2335, 3215, 3251, 3492, 3688, 3894, 4059, 4925, 5186, 6006, 6715, 6800, 8540, 8569, 8616, 8908, 9642, 10131, 10382, 11672,
+    12367, 12412, 12419, 13307, 13711, 13909, 14231, 14446, 14543, 14666, 15408, 15885, 17796, 18744, 18913, 19112, 19355, 19722, 19779, 19955, 21227,
+    22219, 22613, 23046, 24165, 25557, 25827, 26135, 27662, 28229, 30346, 30562, 32438, 32763, 32951, 34006, 34473, 36130, 36290, 36358, 38105, 38614,
+    39037, 39280, 39987, 40985, 41029, 41372, 41669, 42999, 43281, 44201, 44299, 44455, 44669, 44871, 45230, 45319, 45885, 46034, 46554, 46819, 47055,
+    47168, 47177, 47270, 47359, 47614, 47759, 47976, 48030, 48736, 49512, 50485, 50755, 51934, 52191, 52799, 52971, 54521, 55149, 55241, 55412, 56063,
+    56349, 57710, 58022, 58789, 59362, 60324, 61403, 62230, 62436, 62677, 62679, 63074, 63891]
+SECOND_START = 54447  # 女巫／女術者：人格分裂
+LOOSE = [19722, 34473, 52191]  # 如履薄冰、麵條化、事件視界：靠受控的蛻變，不用連路
+
+
+def grown(title, stages, nodes):
+    """把一條接好的路線，照階段的順序和點數上限切開"""
+    chosen = set(nodes)
     parent, q = {START: None}, collections.deque([START])
     while q:
         u = q.popleft()
@@ -300,21 +336,36 @@ def evis():
                 parent[v] = u
                 q.append(v)
     if len(parent) != len(chosen) + 1:
-        sys.exit('剔骨路線有斷')
+        sys.exit(title + '路線有斷')
     have, out = set(), []
-    for name, budget, targets in EVIS:
+    for name, budget, targets in stages:
         for t in targets.split():
             i = int(t[1:]) if t[0] == '#' else next(k for k in chosen if NODE[k]['n'] == t and NODE[k]['t'] in (2, 3))
             while i != START:
                 have.add(i)
                 i = parent[i]
-        print('剔骨', name, len(have), '／', budget)
+        print(title, name, len(have), '／', budget)
         if len(have) > budget:
             sys.exit('超過這個等級能用的點數')
         out.append((name, frozenset(have), frozenset(), frozenset()))
     if have != chosen:
         sys.exit('還有節點沒排進去')
     return out
+
+
+def frost():
+    out = grown('冰炎', FROST, FROST_NODES)
+    real, seen = set(FROST_REAL) - set(LOOSE), set()
+    q = [SECOND_START]
+    while q:
+        for v in ADJ[q.pop()]:
+            if v in real and v not in seen:
+                seen.add(v)
+                q.append(v)
+    if seen != real:
+        sys.exit('範例角色的天賦有斷')
+    print('冰炎 階段六', len(FROST_REAL), '；和階段五相同', len(set(FROST_REAL) & set(FROST_NODES)))
+    return out + [('階段六', frozenset(FROST_REAL), frozenset(), frozenset())]
 
 
 def ascend(key, names):
@@ -340,7 +391,7 @@ def ascend(key, names):
 def main():
     row = lambda attr, name, g, a, b, key, asc: {'name': name, 'attr': attr, 'g': sorted(g), 'a': sorted(a), 'b': sorted(b),
                                                  'asc': key, 'ascNodes': ascend(key, asc) if asc else []}
-    # 能力值小點選什麼：冰霜照原攻略，剔骨原作沒寫，只照頁面上的武器需求講
+    # 能力值小點選什麼：冰霜照原攻略，剔骨和冰炎原作沒寫，只照頁面上的裝備需求講
     attr = ['敏捷 3、智慧 1、力量 1', '敏捷 7、智慧 1、力量 1', '敏捷 7、智慧 1、力量 1', '敏捷 9、智慧 1、力量 1'] + ['大部分選敏捷'] * 6
     martial = next(k for k, v in TREE['ascendancies'].items() if v['zh'] == '武聖')
     chayula = next(k for k, v in TREE['ascendancies'].items() if v['zh'] == '夏烏拉侍僧')
@@ -351,9 +402,19 @@ def main():
     full = (chayula, '夢醒 清晰夢境 夏烏拉之禮 看守者教團')
     V = evis()
     asc = ['夢醒 清晰夢境', '夢醒 清晰夢境', '夢醒 清晰夢境 混沌絲線'] + ['夢醒 清晰夢境 混沌絲線 夏烏拉之禮'] * 3
+    F = frost()
+    asc_f = asc[:3] + ['夢醒 清晰夢境 混沌絲線'] * 3
+    attr_f = ['先給智慧', '力量、智慧先到 24，其他給智慧', '力量 4 個（到 27），其他給智慧', '力量 4 個（到 27）、敏捷 2 個（到 21），其他給智慧', '力量 7 個（到 42）、敏捷 3 個（到 26），其他給智慧', '力量 4 個、敏捷 4 個、智慧 20 個']
     out = {'classId': 10, 'start': START, 'builds': {
         'ice-shot': [row(attr[n], *r, *up.get(r[0], full)) for n, r in enumerate(I)],
-        'eviscerate': [row('先補到武器要的力量', *r, chayula, asc[n]) for n, r in enumerate(V)]}}
+        'eviscerate': [row('先補到武器要的力量', *r, chayula, asc[n]) for n, r in enumerate(V)],
+        'frostflame': [row(attr_f[n], *r, chayula, asc_f[n]) for n, r in enumerate(F)]}}
+    last = out['builds']['frostflame']
+    small = [i for i, n in NODE.items() if n.get('a') == chayula and n['n'] in ('混沌傷害', '額外混沌傷害') and i in (32771, 25885)]
+    for r in last[3:]:  # 第四次昇華是兩個小點，不是大點
+        r['ascNodes'] = sorted(r['ascNodes'] + small)
+    # from：除了職業起點，還從哪裡開始連；loose：不用連路的點；note：寫在星盤上方的提醒
+    last[-1].update({'from': [SECOND_START], 'loose': LOOSE, 'note': '起點換成女巫／女術者（人格分裂）；如履薄冰、麵條化、事件視界靠受控的蛻變直接點，不用連過去。'})
     (ROOT / 'data' / 'routes.json').write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
     print('已寫入 data/routes.json')
 

@@ -4,7 +4,7 @@ import cairocffi as cairo
 TH=int(sys.argv[1]);W,H=int(sys.argv[2]),int(sys.argv[3]);raw=sys.argv[4];pts=[tuple(map(float,p.split(','))) for p in open(sys.argv[5]).read().split()];out=sys.argv[6];mode=sys.argv[7] # d or m
 a=np.fromfile(raw,np.float32).reshape(H,W,5);c=a[...,:3].copy();mask=np.clip(a[...,3],0,1)
 S=H/864.0  # art was tuned at 864 px high
-KEY=[(.62,1,.16),(.35,.76,1),(.76,.30,1)][TH];HOT=[(.96,1,.55),(.86,.97,1),(1,.80,1)][TH]
+KEY=[(.62,1,.16),(.35,.76,1),(.76,.30,1),(1,.44,.13)][TH];HOT=[(.96,1,.55),(.86,.97,1),(1,.80,1),(1,.82,.48)][TH]
 tip,nock,lp,head,foot,s0,s1=pts
 rnd=random.Random(5+TH*7)
 def layer():
@@ -69,6 +69,39 @@ if TH==2:
         def fl(L,s,col):
             L.move_to(px,py-2.3*s);L.curve_to(px+.3*s,py-1.2*s,px+1.05*s,py-.7*s,px+.92*s,py+.35*s);L.curve_to(px+.8*s,py+1.15*s,px-.8*s,py+1.15*s,px-.92*s,py+.35*s);L.curve_to(px-1.05*s,py-.5*s,px-.4*s,py-.7*s,px,py-2.3*s);L.set_source_rgba(*col);L.fill()
         fl(bx,s,(.40,.09,.74,.95));py+=s*.25;fl(bx,s*.66,(.66,.26,.92,.95));py+=s*.2;fl(bx,s*.34,(.95,.66,.95,1))
+if TH==3:
+    glow(fx,tip[0],tip[1],150*S,KEY,.30);glow(fx,tip[0],tip[1],44*S,HOT,.70)
+    def shard(L,px,py,an,l,al=1): # a sliver of frost, two facets
+        w=l*.21;L.save();L.translate(px,py);L.rotate(an)
+        L.move_to(l,0);L.line_to(0,w);L.line_to(-l*.6,0);L.close_path();L.set_source_rgba(.42,.78,1,.92*al);L.fill();L.move_to(l,0);L.line_to(0,-w);L.line_to(-l*.6,0);L.close_path();L.set_source_rgba(.93,.99,1,.98*al);L.fill();L.restore()
+    cx,cy=(lp[0]+tip[0])/2,H*.30
+    for i in range(46): # frost torn loose and carried round the funnel
+        t=rnd.uniform(0,6.283);rx=rnd.uniform(200,430)*S;ry=rx*.30;yy=rnd.uniform(.04,.60)*H;px=cx+rx*math.cos(t);py=yy+ry*math.sin(t)*.6;an=math.atan2(ry*math.cos(t)*.6,-rx*math.sin(t))+rnd.uniform(-.25,.25)
+        L=fx if math.sin(t)>.35 and abs(px-foot[0])>105*S else bx;shard(L,px,py,an,(6+rnd.random()**2.2*30)*S,rnd.uniform(.7,1))
+    for i in range(5): # streaks of wind wrapped round the big funnel
+        yy=rnd.uniform(.05,.55)*H;rr=(110+250*(1-yy/H)**1.6)*S;a0=rnd.uniform(-.7,.7)+(0 if i%2 else math.pi);cres(bx,cx+rnd.uniform(-20,20)*S,yy,rr,rr*rnd.uniform(.16,.24),rnd.uniform(-.16,.16),a0,a0+rnd.uniform(.7,1.6),rnd.uniform(2,6)*S,(.80,.94,1) if i%2==0 else (1,.74,.36),rnd.uniform(.30,.55))
+    def gale(L,px,py,h,al): # the small twisters the big one keeps throwing out
+        lean=rnd.uniform(.10,.24)*rnd.choice([-1,1]);ph=rnd.uniform(0,6)
+        cen=lambda t:(px+h*(lean*t**1.4+.035*math.sin(t*7+ph)),py-t*h);rad=lambda t:h*(.030+.235*t**1.5)*(1+.10*math.sin(t*17+ph))
+        g=cairo.LinearGradient(0,py,0,py-h);g.add_color_stop_rgba(0,1,.62,.28,.55*al);g.add_color_stop_rgba(.30,.50,.74,.92,.34*al);g.add_color_stop_rgba(.8,.62,.86,1,.20*al);g.add_color_stop_rgba(1,.62,.86,1,0)
+        P=[cen(j/30) for j in range(31)];R=[rad(j/30) for j in range(31)]
+        L.move_to(P[0][0]-R[0],P[0][1]);[L.line_to(q[0]-w,q[1]) for q,w in zip(P,R)];[L.line_to(q[0]+w,q[1]) for q,w in list(zip(P,R))[::-1]];L.close_path();L.set_source(g);L.fill()
+        for j in range(110):
+            t=rnd.random()**.85;w=rad(t)*rnd.uniform(.72,1.16);q=cen(t);a0=rnd.uniform(0,6.283);col=rnd.choice([(.90,.98,1),(.62,.88,1),(.62,.88,1),(1,.74,.40)]);L.set_source_rgba(*col,al*rnd.uniform(.16,.62)*min(1,1.25*(1-t)+.35))
+            L.save();L.translate(*q);L.rotate(rnd.uniform(-.13,.13)+lean*.5);L.scale(1,.26);L.new_sub_path();L.arc(0,0,w,a0,a0+rnd.uniform(.5,2.4));L.restore();L.set_line_width(max(.6,rnd.uniform(.5,1.9)*h/(170*S)*S));L.stroke()
+        for j in range(26): # grit kicked up at the foot
+            an=rnd.uniform(-2.9,-.25);d=rnd.uniform(.05,.26)*h;L.set_source_rgba(1,.72,.38,al*rnd.uniform(.3,.9));L.arc(px+d*math.cos(an),py+d*.42*math.sin(an),rnd.uniform(.6,2.0)*S,0,7);L.fill()
+        glow(L,px,py,h*.34,KEY,.42*al)
+    spots=[(.60,.72,150),(.93,.76,190),(.985,.66,90),(.45,.67,80)] if mode=='d' else [(.10,.80,175),(.90,.80,200),(.235,.69,95),(.80,.68,84)]
+    for u0,v0,h0 in spots: gale(bx,u0*W,v0*H,h0*S,.95)
+    for i in range(3): # the purple flames he walks over
+        px=([.52,.79,.87] if mode=='d' else [.20,.70,.90])[i]*W;py=[.90,.93,.88][i]*H;s=(11+3*(i%2))*S;glow(fx,px,py,s*4.0,(.62,.20,1),.30)
+        def fl(L,s,col):
+            L.move_to(px,py-2.3*s);L.curve_to(px+.3*s,py-1.2*s,px+1.05*s,py-.7*s,px+.92*s,py+.35*s);L.curve_to(px+.8*s,py+1.15*s,px-.8*s,py+1.15*s,px-.92*s,py+.35*s);L.curve_to(px-1.05*s,py-.5*s,px-.4*s,py-.7*s,px,py-2.3*s);L.set_source_rgba(*col);L.fill()
+        fl(fx,s,(.40,.09,.74,.95));py+=s*.25;fl(fx,s*.66,(.66,.26,.92,.95));py+=s*.2;fl(fx,s*.34,(.95,.66,.95,1))
+    for i in range(120): # sparks blown sideways
+        px=rnd.uniform(.30 if mode=='d' else 0,1)*W;py=rnd.uniform(.05,.92)*H;l=(5+rnd.random()**2*26)*S;an=-.35+rnd.gauss(0,.30)
+        fx.set_source_rgba(*(HOT if rnd.random()<.6 else KEY),rnd.uniform(.35,.95));fx.set_line_width(rnd.uniform(.8,2.2)*S);fx.move_to(px,py);fx.line_to(px+l*math.cos(an),py+l*math.sin(an));fx.stroke()
 # drifting motes, three depths
 for i in range(300):
     z=rnd.random();px=rnd.uniform(0,1)*W;py=rnd.uniform(0,1)*H;r=(.7+2.6*z**4)*S;L=fx if z>.72 else bx;col=HOT if rnd.random()<.6 else KEY
@@ -84,10 +117,10 @@ c=c+bb*(1-m3)*.95+ff*.95+blur(N,7*S)*.5
 # bloom
 lum=c.max(2,keepdims=True);hi=c*np.clip((lum-.62)/.9,0,1);c=c+blur(hi,9*S)*.20+blur(hi,34*S)*.26+blur(hi,95*S)*.26
 # filmic tone + grade
-ex=[.78,.95,.95][TH];c=np.maximum(c*ex,0);c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);c=np.clip(c,0,1)**(1/2.2)
+ex=[.78,.95,.95,.92][TH];c=np.maximum(c*ex,0);c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);c=np.clip(c,0,1)**(1/2.2)
 L=(c*[.30,.59,.11]).sum(2,keepdims=True).astype(np.float32)
-sat=[.86,1.02,1.0][TH];c=L+(c-L)*sat
-sh=np.array([[.020,.034,.030],[.010,.020,.040],[.026,.012,.040]][TH],np.float32);c=c+sh*(1-L)**3
+sat=[.86,1.02,1.0,.98][TH];c=L+(c-L)*sat
+sh=np.array([[.020,.034,.030],[.010,.020,.040],[.026,.012,.040],[.030,.014,.022]][TH],np.float32);c=c+sh*(1-L)**3
 c=np.clip(c,0,1);c=c+(c*c*(3-2*c)-c)*.62  # contrast
 yy,xx=np.mgrid[0:H,0:W].astype(np.float32);u=xx/W;v=yy/H
 if mode=='d': dk=.36+.64*np.clip((u-.20)/.36,0,1)**1.1;vg=1-.42*np.clip(np.hypot((u-.70)*1.15,(v-.46)*1.05)-.34,0,1)

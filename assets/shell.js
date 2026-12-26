@@ -22,7 +22,8 @@
   var EMBLEM = {
     poison: '<path d="M12 2.500c3.600 4.700 6.500 7.500 6.500 11.300a6.500 6.500 0 0 1-13 0C5.500 10 8.400 7.200 12 2.500z"/><path d="M9 14.500a3.200 3.200 0 0 0 3 3"/>',
     ice: '<path d="M12 2.500v19M3.800 7.200l16.400 9.600M20.200 7.200 3.800 16.800M9.300 4.300 12 7l2.700-2.700M9.300 19.700 12 17l2.700 2.700M3.900 11l3.700-1-1-3.700M20.100 13l-3.700 1 1 3.700M20.100 11l-3.700-1 1-3.700M3.900 13l3.700 1-1 3.700"/>',
-    chaos: '<path d="M4 3l2 .5L16.500 16l-2 1.800zM20 3l-2 .5L7.500 16l2 1.800zM13 20l5.500-4M11 20l-5.500-4M16.800 18.500 20 21.500M7.200 18.500 4 21.500"/>'
+    chaos: '<path d="M4 3l2 .5L16.500 16l-2 1.800zM20 3l-2 .5L7.500 16l2 1.800zM13 20l5.500-4M11 20l-5.500-4M16.800 18.500 20 21.500M7.200 18.500 4 21.500"/>',
+tornado: '<path d="M3.500 4.500h17M6 8.500h12.500M8.500 12.500h9M10 16.500h5.500M12 20.500h2.500"/><path d="M20.500 4.500c1.800 1.500.3 3.200-2 4M6 8.500c-1.800 1-.8 3.200 2.500 4M17.500 12.500c1.300 1.500-.3 3.200-2 4"/>'
   };
 
   function isSync(h) { return typeof h === 'string' && h.indexOf('#r=') === 0; }
@@ -160,6 +161,7 @@
   window.PoeShell = { select: function (id) { if (find(id)) { mark(cats[0].id); select(id, { updateUrl: true }); } } };
 
   function render() {
+    tabsEl.classList.toggle('many', builds.length > 3);
     builds.forEach(function (b) {
       var t = document.createElement('button');
       t.type = 'button';

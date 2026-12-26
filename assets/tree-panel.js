@@ -1,4 +1,4 @@
-/* 天賦星盤的控制面板，冰霜和剔骨共用。畫圖在 star-map.js，路線在 data/routes.json（由 tools/solve-routes.py 產生，不要手改）。
+/* 天賦星盤的控制面板，冰霜、剔骨、冰炎共用。畫圖在 star-map.js，路線在 data/routes.json（由 tools/solve-routes.py 產生，不要手改）。
    用法：var star = TreePanel(容器, { build: 'ice-shot', routes: [[0, 1], [2], …每個階段對應第幾條路線], pick: 階段選單的 HTML, note: 說明 });
         star.stage(第幾階段, 階段選單的 HTML); */
 (function () {
@@ -30,12 +30,14 @@
     function name(n) { return n.f & 1 ? '能力值' : (n.sw && n.sw['10'] && n.sw['10'].n) || n.n; }
     function which(r) { var m = new Map(); ['g', 'a', 'b'].forEach(function (k) { r[k].forEach(function (i) { m.set(i, k); }); }); return m; }
     function go(i, m, cls) { return '<button type="button" class="star-go ' + (m.get(i) || '') + (cls || '') + '" data-go="' + i + '">' + esc(name(byId[i])) + '</button>'; }
+    /* 有戴「人格分裂」的路線會從另一個職業的起點接，寫在 routes.json 的 from */
+    function roots(r) { return r && r.from ? r.from : [start0]; }
     /* 從起點往外的先後：同一檔要點的東西由近排到遠 */
-    function order(m) { var d = new Map([[start0, 0]]), line = [start0]; for (var k = 0; k < line.length; k++) near[line[k]].forEach(function (j) { if (m.has(j) && !d.has(j)) { d.set(j, d.get(line[k]) + 1); line.push(j); } }); return d; }
+    function order(m, from) { var line = roots(from), d = new Map(line.map(function (i) { return [i, 0]; })); for (var k = 0; k < line.length; k++) near[line[k]].forEach(function (j) { if (m.has(j) && !d.has(j)) { d.set(j, d.get(line[k]) + 1); line.push(j); } }); return d; }
 
     /* 這一檔和上一檔比：新點、換武器組、退掉。大點可以按，小點只算數量 */
     function diff(r, before) {
-      var now = which(r), old = before ? which(before) : new Map(), far = order(now), split = r.a.length > 0, rows = [];
+      var now = which(r), old = before ? which(before) : new Map(), far = order(now, r), split = r.a.length > 0, rows = [];
       function line(title, list, tone, m) {
         if (!list.length) return;
         var small = {}, big = list.filter(function (i) { return byId[i].t > 1; }).sort(function (x, y) { return (far.get(x) || 0) - (far.get(y) || 0); });
@@ -55,13 +57,13 @@
       if (!view) return;
       var list = routes[opt.build], at = index(), r = list[at], prev = list[at - 1], asc = S.mode === 'asc', m = which(r), p = prev ? which(prev) : null, zh = tree.ascendancies[r.asc].zh;
       var ids = Array.from(m.keys()), fresh = p ? ids.filter(function (i) { return !p.has(i); }) : [], sum = r.g.length + r.a.length;
-      view.setCharacter({ allocated: new Set([start0].concat(ids, r.ascNodes)), weapon1: r.a, weapon2: r.b, fresh: fresh, classId: 10, ascendancy: r.asc, ascendancyZh: zh });
+      view.setCharacter({ allocated: new Set(roots(r).concat(ids, r.ascNodes)), weapon1: r.a, weapon2: r.b, fresh: fresh, classId: 10, ascendancy: r.asc, ascendancyZh: zh });
       view.freshColor = getComputedStyle(host).getPropertyValue('--acc-l').trim() || '#fff';
       view.setFilter(asc ? 'asc' : S.filter); view.setPathOnly(!asc && !S.whole); view.setViewMode(S.mode);
       if (!asc) view.focusAllocated();
       var picks = r.ascNodes.filter(function (i) { return byId[i].t === 7; }), count = function (k) { return r[k].filter(function (i) { return byId[i].f & 1; }).length; };
       q('.star-sum').innerHTML = asc ? '<b>' + esc(zh) + '</b>：' + (picks.length ? '已點 ' + (r.ascNodes.length - 1) + ' 點' : '這時候還沒昇華') :
-        '共 <b>' + sum + '</b> 點' + (r.a.length ? '（公用 ' + r.g.length + '＋武器組一、二各 ' + r.a.length + '）' : '') + (sum > 60 ? '，約 ' + (sum - 23) + ' 級點得完' : '') + '。能力值小點 ' + count('g') + ' 個' + (r.attr ? '：' + esc(r.attr) : '') + (count('a') + count('b') ? '（' + [['a', count('a')], ['b', count('b')]].filter(function (x) { return x[1]; }).map(function (x) { return SET[x[0]] + '另有 ' + x[1] + ' 個'; }).join('、') + '）' : '') + '。';
+        '共 <b>' + sum + '</b> 點' + (r.a.length ? '（公用 ' + r.g.length + '＋武器組一、二各 ' + r.a.length + '）' : '') + (sum > 60 ? '，約 ' + (sum - 23) + ' 級點得完' : '') + '。能力值小點 ' + count('g') + ' 個' + (r.attr ? '：' + esc(r.attr) : '') + (count('a') + count('b') ? '（' + [['a', count('a')], ['b', count('b')]].filter(function (x) { return x[1]; }).map(function (x) { return SET[x[0]] + '另有 ' + x[1] + ' 個'; }).join('、') + '）' : '') + '。' + (r.note ? '<br>' + esc(r.note) : '');
       q('.star-key').innerHTML = asc ? '' : '<span class="g">' + (r.a.length ? '公用' : '已點') + '</span>' + (r.a.length ? '<span class="a">武器組一</span><span class="b">武器組二</span>' : '') + (fresh.length ? '<span class="n">這一檔新點的</span>' : '');
       q('.star-diff').innerHTML = asc ? '' : diff(r, prev);
       var big = (asc ? picks : ids.filter(function (i) { return byId[i].t === 2 || byId[i].t === 3; })).map(function (i) { return byId[i]; }).sort(function (x, y) { return y.t - x.t || name(x).localeCompare(name(y), 'zh-Hant'); });

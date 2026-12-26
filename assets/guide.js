@@ -1,5 +1,5 @@
-/* 三個流派共用的畫面元件：圖示、技能卡、裝備牌、流派比較卡、飄浮微粒。
-   冰霜、剔骨的 app.js 和毒爆的 board-hero.js 都呼叫這裡，樣式在 theme.css。
+/* 所有流派共用的畫面元件：圖示、技能卡、裝備牌、流派比較卡、飄浮微粒。
+   冰霜、剔骨、冰炎的 app.js 和毒爆的 board-hero.js 都呼叫這裡，樣式在 theme.css。
    圖示全部是本站自己畫的線條（32×32），class="p" 會吃流派主色。 */
 (function (root) {
   'use strict';
@@ -40,6 +40,12 @@
     escape: '<path d="M7 25C6 14.500 12 8.500 21 8.500M7 25l-4-3.500M7 25l3.500-4"/><path class="p" d="m19 3.500 9 5-9 5z"/><path d="M14 28c0-6 3-9 8-10.500"/>',
     effigy: '<path d="M7 3c0 5 2 7.500 5 8.500M25 3c0 5-2 7.500-5 8.500"/><path d="M8 16c0-4 4-6 8-6s8 2 8 6c0 5-3 6-3 9l-5 5-5-5c0-3-3-4-3-9z"/><path class="p" d="m11.500 16.500 3.200 1.500M20.500 16.500 17.300 18M13.500 24.500h5"/>',
     curse: '<path class="p" d="M3 16c4-6 8-8.500 13-8.500S25 10 29 16c-4 6-8 8.500-13 8.500S7 22 3 16z"/><circle cx="16" cy="16" r="4.300"/><circle class="f" cx="16" cy="16" r="1.700"/><path d="M16 1.500v3M7.500 3.500 9.200 6M24.500 3.500 22.800 6M16 27.500v3"/>',
+    twister: '<path class="p" d="M3.500 5h20M6.500 10h14.500M9 15h10M11 20h6.500M13 25h3.500"/><path d="M23.500 5c2.500 2 .5 4-2.500 5M6.500 10c-2.500 1.200-1.200 4 2.500 5M19 15c1.800 2-.2 4-1.500 5M11 20c-1.200 1.800.3 3.800 2 5"/><path d="M26.500 16v9M22.600 18.200l7.800 4.600M30.400 18.200l-7.800 4.600"/>',
+    frostflame: '<path class="p" d="M16 2.500c1 6 9 8.500 9 17a9 9 0 0 1-18 0c0-4.500 3.500-6 4.500-10 2 1 3.500-3 4.500-7z"/><path d="M16 14v11.500M11 16.900l10 5.700M21 16.900l-10 5.700"/>',
+    loop: '<path d="M26 13.500A10.500 10.500 0 0 0 7.800 9.500M6 18.500a10.500 10.500 0 0 0 18.200 4"/><path class="p" d="M7.500 3.500v6h6M24.500 28.500v-6h-6"/><circle class="f" cx="16" cy="16" r="2"/>',
+    heal: '<path d="M16 3l11 4v8c0 8-5 12-11 14.500C10 27 5 23 5 15V7z"/><path class="p" d="M16 21.500V10.500M11.500 14.500 16 10l4.500 4.500"/>',
+    aura: '<circle cx="16" cy="16" r="12.500"/><path class="p" d="M11 8.500h10M11 23.500h10M12.200 8.500c0 5 7.600 5 7.600 7.500s-7.600 2.500-7.600 7.500M19.800 8.500c0 5-7.600 5-7.600 7.500s7.600 2.500 7.600 7.500"/>',
+    burst: '<path class="p" d="M16 2.500l2.700 8.300 7.700-4-4 7.700 8.300 2.700-8.300 2.700 4 7.700-7.700-4L16 31.500l-2.700-7.900-7.700 4 4-7.700-8.300-2.700 8.300-2.700-4-7.700 7.700 4z"/><circle cx="16" cy="17" r="4"/><circle class="f" cx="16" cy="17" r="1.500"/>',
     sword: '<path d="M25 4 12 17l3 3L28 7l1-4z"/><path class="p" d="M24 8 14 18"/><path d="m9 15 8 8M12 20l-6 6M4 25l3 3"/>',
     sword1: '<path d="M26 4c-3 9-7 13-12 16l-2-2C15 13 19 8 26 4z"/><path class="p" d="M23 8c-2 5-5 7-9 10"/><path d="m9 16 7 7M11 21l-6 6"/>',
     dual: '<path d="M4 3l3 1 14 16-3 2zM28 3l-3 1L11 20l3 2z"/><path class="p" d="M7 6l12 14M25 6 13 20"/><path d="M15 25l8-5M17 25l-8-5M22 23l4 5M10 23l-4 5"/>',
@@ -71,6 +77,8 @@
     gem: '<path d="M16 3l10 8-4 13-6 5-6-5-4-13z"/><path class="p" d="M6 11h20M16 3v8M11 11l5 18 5-18"/>',
     coin: '<circle cx="16" cy="16" r="12"/><path class="p" d="m16 7.500 2.500 6 6 2.500-6 2.500-2.500 6-2.500-6-6-2.500 6-2.500z"/>',
     shield: '<path d="M16 3l11 4v8c0 8-5 12-11 14.500C10 27 5 23 5 15V7z"/><path class="p" d="M16 8v15M10 14h12"/>',
+    wand: '<path d="M4.500 29 19 12M8.500 21.500l4 3.300"/><path class="p" d="M18.500 12.500c-2.500-3-1-8 3.500-10 0 2.500 1.200 4 3.200 4.300 2 .4 3.300 1.800 3.300 4-3 3.500-7.500 4.200-10 1.700z"/><circle class="f" cx="22.800" cy="9.300" r="1.500"/>',
+    focus: '<path d="M16 2.500 26 13l-10 16.500L6 13z"/><path class="p" d="M16 8.500 21 13.500l-5 8.500-5-8.500z"/><path d="M6 13h5M21 13h5M16 2.500v6M16 22v7.500"/>',
     staff: '<path d="M7 30 21 9M10 21l4 3"/><path class="p" d="m24 2.500 4.500 5.500-6.500 4.500-3.500-5.500z"/>'
   };
   var icon = function (n, cls) { return '<svg class="ico' + (cls ? ' ' + cls : '') + '" viewBox="0 0 32 32" aria-hidden="true">' + (I[n] || I.gem) + '</svg>'; };
@@ -79,10 +87,11 @@
   var SK = {
     '毒爆箭矢': 'poison', '閃電箭矢': 'larrow', '雷霆之杖': 'rod', '凍結齊射': 'salvo', '彈幕': 'barrage', '冰凍印記': 'mark', '寒霜爆': 'frostbomb', '暗影斗篷': 'cloak',
     '閃電之捷': 'hbolt', '冰霜射擊': 'iceshot', '狙擊': 'snipe', '冰霜之捷': 'hice', '龍捲射擊': 'tornado', '遁入裂痕': 'flame', '戰鬥狂怒': 'frenzy', '冰鏃箭矢': 'icetip',
-    '戰爭之旗': 'banner', '燃焰漩渦': 'vortex', '逃脫之矢': 'escape', '逃脫射擊': 'escape', '黯焰看守者': 'effigy', '鬼魂之舞': 'ghost', '風魔舞者': 'wind', '灰燼之捷': 'hash', '瘟疫之捷': 'hplague', '絕望': 'curse', '毒素植栽': 'pods'
+    '戰爭之旗': 'banner', '燃焰漩渦': 'vortex', '逃脫之矢': 'escape', '逃脫射擊': 'escape', '黯焰看守者': 'effigy', '鬼魂之舞': 'ghost', '風魔舞者': 'wind', '灰燼之捷': 'hash', '瘟疫之捷': 'hplague', '絕望': 'curse', '毒素植栽': 'pods',
+    '風暴施法': 'twister', '冰炎': 'frostflame', '元素解放': 'burst', '恢復期': 'heal', '時空鎖鏈': 'aura', '瀆神': 'aura'
   };
   var SKR = [[/印記/, 'mark'], [/之捷/, 'hash'], [/旗/, 'banner'], [/斗篷/, 'cloak'], [/詛|咒|絕望|脆弱/, 'curse'], [/毒/, 'poison'], [/箭|射|矢/, 'arrow'], [/劍|斬/, 'slash'], [/焰|火|燃/, 'flame'], [/光環|能量|充能/, 'orb']];
-  var GR = [[/箭袋/, 'quiver'], [/匕首|利片/, 'dagger'], [/弓/, 'bow'], [/法杖|長杖|細杖/, 'staff'], [/手套/, 'glove'], [/頭盔|頭部/, 'helm'], [/胸甲|防具|護甲/, 'armour'], [/鞋|靴/, 'boot'], [/腰帶/, 'belt'], [/戒指/, 'ring'], [/項鍊|護身符/, 'amulet'], [/護符/, 'charm'], [/藥劑/, 'flask'], [/珠寶/, 'jewel'], [/寶石/, 'gem'], [/通貨|工匠石/, 'coin'], [/主手|副手|武器|劍/, 'sword'], [/全身/, 'shield']];
+  var GR = [[/箭袋/, 'quiver'], [/匕首|利片/, 'dagger'], [/弓/, 'bow'], [/法杖/, 'wand'], [/長杖|細杖/, 'staff'], [/法器/, 'focus'], [/手套/, 'glove'], [/頭盔|頭部/, 'helm'], [/胸甲|防具|護甲/, 'armour'], [/鞋|靴/, 'boot'], [/腰帶/, 'belt'], [/戒指/, 'ring'], [/項鍊|護身符/, 'amulet'], [/護符/, 'charm'], [/藥劑/, 'flask'], [/珠寶/, 'jewel'], [/寶石/, 'gem'], [/通貨|工匠石/, 'coin'], [/主手|副手|武器|劍/, 'sword'], [/全身/, 'shield']];
   var pick = function (rules, s, d) { for (var i = 0; i < rules.length; i++) if (rules[i][0].test(s)) return rules[i][1]; return d; };
   var skillIcon = function (name) { return SK[name] || pick(SKR, String(name), 'gem'); };
   var gearIcon = function (slot, name) { return pick([[/希望之火/, 'bow']], String(name), '') || pick(GR, String(slot), '') || pick(GR, String(name), 'jewel'); };
@@ -149,7 +158,7 @@
     return builds().then(function (list) {
       el.innerHTML = '<div class="builds">' + list.filter(function (b) { return b.facts; }).map(function (b) {
         return '<article class="bcard" data-theme="' + esc(b.theme || '') + '">' + (b.thumb ? '<img class="pic" src="' + esc(BASE + b.thumb.replace(/^\.\//, '')) + '" width="640" height="280" loading="lazy" alt="">' : '') + '<div class="in"><h4>' + esc(b.label) + (b.school ? '<small>' + esc(b.school) + '</small>' : '') + '</h4><dl>' +
-          FACTS.map(function (f) { return '<div><dt>' + f[1] + '</dt><dd>' + esc(b.facts[f[0]]) + '</dd></div>'; }).join('') + '</dl><p>適合：' + esc(b.facts.fit) + '</p>' +
+          FACTS.map(function (f) { return '<div><dt>' + f[1] + '</dt><dd>' + soft(b.facts[f[0]]) + '</dd></div>'; }).join('') + '</dl><p>適合：' + esc(b.facts.fit) + '</p>' +
           (b.id === id ? '<span class="now">你正在看這套</span>' : '<a class="btn sm mk" target="_top" data-build="' + esc(b.id) + '" href="' + esc(BASE + '?build=' + b.id) + '">看這套</a>') + '</div></article>';
       }).join('') + '</div>';
     }).catch(function () { el.innerHTML = '<p class="tiny">比較資料暫時讀不到，請重新整理。</p>'; });

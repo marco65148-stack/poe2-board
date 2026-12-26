@@ -7,6 +7,7 @@
 [data-theme="poison"]{--acc:#a8e04e;--acc-l:#e0f8ac;--acc-rgb:152,214,62}
 [data-theme="ice"]{--acc:#66cdf6;--acc-l:#cdf0fe;--acc-rgb:92,200,242}
 [data-theme="chaos"]{--acc:#d990ff;--acc-l:#f4dbff;--acc-rgb:208,124,255}
+[data-theme="flame"]{--acc:#ff9469;--acc-l:#ffe1d0;--acc-rgb:255,112,62}
 *,*::before,*::after{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);color:var(--ivory2);font-family:var(--serif)}
@@ -47,9 +48,14 @@ body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidd
   .shell-tabs{gap:6px}
   .shell-tab{flex:1 0 auto;justify-content:center;height:40px;padding:0 9px 0 7px;gap:5px;font-size:.95rem;letter-spacing:.02em}
   .shell-tab svg{width:18px;height:18px}
+  /* 流派超過三個：縮小間距和字，四個還是一排看得完，不用左右滑 */
+  .shell-tabs.many{gap:4px}
+  .shell-tabs.many .shell-tab{padding:0 4px 0 3px;gap:3px;font-size:.875rem;letter-spacing:0}
+  .shell-tabs.many .shell-tab svg{width:16px;height:16px}
   .shell-cats{order:2;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:0;height:calc(60px + env(safe-area-inset-bottom));padding:0 0 env(safe-area-inset-bottom);border:0;border-top:1px solid rgba(200,164,92,.42);background:linear-gradient(#1a140e,#0b0908);box-shadow:0 -6px 16px rgba(0,0,0,.45)}
   .shell-cat{min-width:0;padding:0;flex-direction:column;gap:5px;font-size:.84rem;letter-spacing:.04em}
   .shell-cat svg{width:23px;height:23px}
   .shell-cat::after{top:0;bottom:auto;border-radius:0 0 3px 3px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+@media (max-width:379px){.shell-tabs.many .shell-tab svg{display:none}}

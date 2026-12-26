@@ -1,14 +1,5 @@
 /* 剔骨頁專用的小工具樣式。共用外觀都在 assets/theme.css，這裡只放別頁沒有的東西。 */
 
-/* 傷害轉換圖 */
-.flow{display:grid;margin:8px 0 4px}
-.flow-n{display:grid;grid-template-columns:44px minmax(0,1fr);gap:13px;align-items:center;padding:11px 13px;border-radius:var(--r);background:var(--inner);box-shadow:inset 0 0 0 1px var(--line)}
-.flow-n .ico{width:44px;height:44px;padding:7px;border-radius:50%;background:radial-gradient(circle at 42% 32%,rgba(var(--acc-rgb),.42),#0d0a08 74%);box-shadow:inset 0 0 0 1.500px rgba(214,178,104,.7)}
-.flow-n b{display:block;font-family:var(--serif);font-size:1.05rem;color:var(--gold-l)}
-.flow-n span{display:block;font-size:.92rem;line-height:1.55;color:var(--ivory2)}
-.flow-a{position:relative;width:2px;height:18px;margin:0 auto;background:linear-gradient(var(--gold),var(--acc))}
-.flow-a::after{content:"";position:absolute;left:-4px;bottom:0;border:5px solid transparent;border-top-color:var(--acc);border-bottom:0}
-
 /* 打擊計算器 */
 .strike{display:grid;gap:16px;margin-top:10px}
 .orbs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:6px 0 10px}
@@ -18,23 +9,7 @@
 .slashes{display:block;width:100%;height:auto;border-radius:var(--r2);background:radial-gradient(ellipse at 50% 60%,rgba(141,69,184,.30),#0b0907 75%);box-shadow:inset 0 0 0 1px var(--line)}
 .slashes path{fill:url(#sg);transform-box:fill-box;transform-origin:center;animation:cut .35s ease-out both}
 @keyframes cut{from{opacity:0;transform:scale(.4) rotate(-18deg)}}
-.nums.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
-.nums.n3 span{font-size:.84rem}
-.nums.n3 strong{font-size:1.35rem}
-
-/* 使用率長條與範例角色 */
-.usage{display:grid;gap:11px;margin:8px 0 14px}
-.u-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:.96rem}
-.u-row strong{color:var(--acc-l);font-variant-numeric:tabular-nums}
-.u-bar{grid-column:1/-1;height:8px}
-.sample dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 14px;margin:10px 0;font-size:.94rem}
-.sample dl div{display:flex;justify-content:space-between;gap:8px;padding-bottom:3px;border-bottom:1px solid var(--line)}
-.sample dd{margin:0;color:var(--acc-l);font-weight:700}
 
 @media (min-width:768px){
-  .flow{grid-template-columns:1fr 30px 1fr 30px 1fr 30px 1fr;align-items:stretch}
-  .flow-n{grid-template-columns:minmax(0,1fr);justify-items:center;align-content:start;text-align:center;padding:16px 12px}
-  .flow-a{width:100%;height:2px;align-self:center;background:linear-gradient(90deg,var(--gold),var(--acc))}
-  .flow-a::after{left:auto;right:-1px;bottom:-4px;border:5px solid transparent;border-left-color:var(--acc);border-right:0}
   .strike{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
 }

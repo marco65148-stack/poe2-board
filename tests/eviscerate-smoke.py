@@ -33,7 +33,7 @@ with sync_playwright() as p:
     g.get_by_role('tab', name='冰霜射擊').click(); g.frame_locator('#shell-frame-ice-shot').locator('#hero-next-text').wait_for()
     g.get_by_role('tab', name='毒爆箭矢').click(); g.frame_locator('#shell-frame-poison-bow').locator('.poe-res-panel').wait_for()
     g.reload(); g.get_by_role('tab', name='剔骨雙劍').click(); expect(t('#total-count')).to_contain_text('1／27')
-    # 共用分類：三流派同名稱、同順序，切換流派時停在同一類
+    # 共用分類：每個流派同名稱、同順序，切換流派時停在同一類
     for w, h in [(390, 844), (1280, 900)]:
         g = b.new_page(viewport={'width': w, 'height': h}); g.on('pageerror', lambda e: errs.append(str(e)))
         g.goto(base); g.frame_locator('#shell-frame-poison-bow').locator('.poe-res-panel').wait_for()
@@ -43,11 +43,11 @@ with sync_playwright() as p:
         pm = dict(zip(ids, ['overview', 'rewards', 'skills', 'market', 'tree']))
         pos = [top('poison-bow', pm[i]) for i in ids]; assert pos == sorted(pos), pos
         g.locator('#shell-cat-gear').click(); g.wait_for_timeout(1300)
-        for name, fid in [('冰霜射擊', 'ice-shot'), ('剔骨雙劍', 'eviscerate'), ('毒爆箭矢', 'poison-bow'), ('冰霜射擊', 'ice-shot')]:
+        for name, fid in [('冰霜射擊', 'ice-shot'), ('剔骨雙劍', 'eviscerate'), ('冰炎龍捲', 'frostflame'), ('毒爆箭矢', 'poison-bow'), ('冰霜射擊', 'ice-shot')]:
             g.get_by_role('tab', name=name).click(); g.wait_for_timeout(1500)
             expect(g.locator('.shell-cat[aria-current]')).to_have_text('裝備')
             y = top(fid, 'market' if fid == 'poison-bow' else 'gear'); assert -5 <= y <= h * .35, (w, name, y)
-        for fid in ['ice-shot', 'eviscerate']:
+        for fid in ['ice-shot', 'eviscerate', 'frostflame']:
             f = g.frame_locator('#shell-frame-' + fid); pos = [f.locator('#' + i).evaluate('e=>e.getBoundingClientRect().top') for i in ids]; assert pos == sorted(pos)
         # 階段選單：三區與進度同步，且畫面不亂跳
         g.get_by_role('tab', name='剔骨雙劍').click(); f = g.frame_locator('#shell-frame-eviscerate'); sel = f.locator('#gear [data-pick]')

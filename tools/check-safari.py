@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""用 Safari 的引擎（WebKit）檢查三頁版面。iPhone 上所有瀏覽器都是這個引擎，有些排版問題 Chrome 看不出來。
+"""用 Safari 的引擎（WebKit）檢查每一頁版面。iPhone 上所有瀏覽器都是這個引擎，有些排版問題 Chrome 看不出來。
 
     apt-get install -y webkit2gtk-driver xvfb && pip install selenium
     python3 tools/check-safari.py [寬度…，預設 360 390 430] [--shots 資料夾]
@@ -21,7 +21,7 @@ from selenium.webdriver.webkitgtk.options import Options
 from selenium.webdriver.webkitgtk.service import Service
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-PAGES = {'毒爆': 'board.html', '冰霜': 'ice-shot/index.html', '剔骨': 'builds/eviscerate/index.html'}
+PAGES = {'毒爆': 'board.html', '冰霜': 'ice-shot/index.html', '剔骨': 'builds/eviscerate/index.html', '冰炎': 'builds/frostflame/index.html'}
 OPEN = """document.querySelectorAll('details').forEach(e=>e.open=true);
 document.querySelectorAll('[data-act]').forEach(e=>0);for(let i=1;i<7;i++){const h=document.querySelector(`[data-act="${i}"]`);if(h&&h.getAttribute('aria-expanded')!='true')h.click()}
 const m=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='展開');if(m)m.click();window.guideLoadRest&&guideLoadRest()"""

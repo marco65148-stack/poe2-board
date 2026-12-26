@@ -23,7 +23,8 @@ JS = """()=>{document.querySelectorAll('details').forEach(d=>d.open=true);const 
 while(w.nextNode()){const e=w.currentNode.parentElement;if(e&&getComputedStyle(e).fontFamily.startsWith('BoardSerif'))for(const c of w.currentNode.data)o.add(c)}
 for(const e of document.querySelectorAll('*'))for(const p of ['::before','::after']){const s=getComputedStyle(e,p);if(s.fontFamily.startsWith('BoardSerif')&&/^"/.test(s.content))for(const c of s.content)o.add(c)}return [...o].join('')}"""
 BASE = set('0123456789.,%／+－-×→・：（）「」、。，？！階段一二三四五六七八九十完成資料載入失敗攻略重新整理前往看我該去獎勵市集更多匯入預覽備份')
-PAGES = [('ice-shot/index.html', 'ice-shot/assets/ice-serif.woff2'), ('builds/eviscerate/index.html', 'builds/eviscerate/assets/evis-serif.woff2'), ('board.html', 'assets/board-serif.woff2')]
+PAGES = [('ice-shot/index.html', 'ice-shot/assets/ice-serif.woff2'), ('builds/eviscerate/index.html', 'builds/eviscerate/assets/evis-serif.woff2'), ('builds/frostflame/index.html', 'builds/frostflame/assets/loop-serif.woff2'),
+         ('board.html', 'assets/board-serif.woff2')]
 
 def write(chars, out):
     out = ROOT / out

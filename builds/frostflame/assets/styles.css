@@ -1,0 +1,39 @@
+/* 冰炎龍捲頁專用的小工具樣式。共用外觀都在 assets/theme.css，這裡只放別頁沒有的東西。 */
+
+/* 冷卻恢復計算器 */
+.cdr{display:grid;gap:16px;margin-top:12px}
+.cdr>*{min-width:0}
+.cds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;min-height:56px;padding:7px 10px;border:1px solid #070605;border-radius:var(--r2);cursor:pointer;text-align:left;color:var(--dim);font:600 .92rem/1.35 var(--sans);background:var(--inner);box-shadow:inset 0 0 0 1px var(--line);transition:background .16s,box-shadow .16s,color .16s}
+.cd small{display:block;font-size:.8rem;font-weight:400;color:var(--dim)}
+.cd b{font:700 1rem/1 var(--serif);font-variant-numeric:tabular-nums}
+.cd:hover{box-shadow:inset 0 0 0 1px var(--line2)}
+.cd[aria-pressed=true]{color:var(--ivory);background:linear-gradient(90deg,rgba(var(--acc-rgb),.20),rgba(var(--acc-rgb),.07));box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.6)}
+.cd[aria-pressed=true] small{color:var(--ivory2)}
+.cd[aria-pressed=true] b{color:var(--acc-l)}
+.cd-more{margin-top:12px}
+.cd-sum{display:block;margin:0 0 8px;font:700 1.3rem/1.35 var(--serif);color:var(--acc-l)}
+
+/* 十秒時間軸：每一格是一次 */
+.beats{padding:12px 12px 8px;border-radius:var(--r2);background:radial-gradient(ellipse at 50% 20%,rgba(var(--acc-rgb),.16),#0b0907 78%);box-shadow:inset 0 0 0 1px var(--line)}
+.beat{display:grid;grid-template-columns:34px minmax(0,1fr) 44px;gap:10px;align-items:center;height:38px;font-size:.875rem;color:var(--ivory2)}
+.beat em{font-style:normal;text-align:right;color:var(--acc-l);font-variant-numeric:tabular-nums}
+.beat>div{position:relative;height:100%;margin-right:12px;background:linear-gradient(rgba(200,164,92,.3),rgba(200,164,92,.3)) 0 50%/100% 1px no-repeat}
+.beat i{position:absolute;top:50%;display:block;animation:beat .4s ease-out both}
+.beat.tornado i{width:26px;height:26px;margin:-13px 0 0 -5px}
+.beat.tornado .ico{width:26px;height:26px;stroke:#e9f7ff}
+.beat.gale i{width:3px;height:18px;margin:-9px 0 0;border-radius:2px;background:linear-gradient(#e6f6ff,#7cc7f2);transform:skewX(-18deg)}
+.beat.burst i{width:7px;height:7px;margin:-3.500px 0 0 -2px;border-radius:50%;background:radial-gradient(circle,#fff 12%,var(--acc) 60%);box-shadow:0 0 8px rgba(var(--acc-rgb),.9)}
+.beat.axis{height:22px}
+.beat.axis>div{background:none}
+.beat.axis i{top:0;font-style:normal;font-size:.8rem;color:var(--dim);white-space:nowrap;animation:none}
+.beat.axis i+i{transform:translateX(-50%)}
+.beat.axis i:last-child{transform:translateX(-85%)}
+@keyframes beat{from{opacity:0;scale:.3}}
+
+/* 一筆有好幾個英文名可以複製 */
+.copies{display:flex;flex-wrap:wrap;gap:8px}
+
+@media (min-width:768px){
+  .cdr{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+}

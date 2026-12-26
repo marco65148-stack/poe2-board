@@ -1,5 +1,5 @@
 /* 毒爆頁的轉接層：編譯後的主程式（index-*.js）只用 tools/patch-board.py 修補，
-   它每次重畫後，這裡把畫面換成三流派共用的元件：主視覺、防雷、快速上手、分類牌、寶石座技能卡、裝備牌。
+   它每次重畫後，這裡把畫面換成所有流派共用的元件：主視覺、防雷、快速上手、分類牌、寶石座技能卡、裝備牌。
    文字內容取自本站原有的流派比較資料，要改字改 TEXT 就好。 */
 (function () {
   'use strict';
@@ -38,7 +38,7 @@
   var intro = make('<div class="intro"><section class="warns" aria-labelledby="warn-h"><h2 id="warn-h" class="warn-h">置頂 3 大防雷</h2><ol class="warn-list">' +
     TEXT.warnings.map(function (w, i) { return '<li class="wcard"><span class="wnum" aria-hidden="true">' + (i + 1) + '</span><div><b>' + G.phrase(w[0]) + '</b><p>' + esc(w[1]) + '</p></div></li>'; }).join('') + '</ol></section>' +
     '<h2 class="sec-h">快速上手與角色狀態</h2><div class="folds"><details class="fold" id="quick"><summary>30 秒看懂玩法</summary><div class="fold-body"><ol class="qs">' + TEXT.quick.map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ol><p class="tiny">' + esc(TEXT.source) + '</p></div></details>' +
-    '<details class="fold" id="compare"><summary>三流派比較：該選哪一套</summary><div class="fold-body"><div id="compare-cards"></div></div></details></div></div>');
+    '<details class="fold" id="compare"><summary><span><span class="ph">流派比較：</span><span class="ph">該選哪一套</span></span></summary><div class="fold-body"><div id="compare-cards"></div></div></details></div></div>');
   var foot = make('<p class="tiny board-foot">主視覺與圖示為本站自製。非官方玩家整理，角色資料和勾選進度只存在你的瀏覽器。</p>');
   G.kpis(one(hero, '#hero-kpi'), 'poison-bow');
   G.compare(one(intro, '#compare-cards'), 'poison-bow');
@@ -88,7 +88,7 @@
     flow.replaceWith(links);
   }
 
-  /* 裝備名牌左邊放部位圖示，和其他兩頁的裝備牌同一種 */
+  /* 裝備名牌左邊放部位圖示，和其他頁的裝備牌同一種 */
   function plate(w) {
     if (one(w, '.slot-i')) return;
     var base = text(w, '.poe-hplate__base'), title = text(w, '.poe-hplate__title'), ic = G.gearIcon(base, title);

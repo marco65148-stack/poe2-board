@@ -17,6 +17,9 @@
       "facts": { "range": "遠程", "cost": "中", "ops": "中", "fit": "喜歡安全距離、清圖爽快" } },
     { "id": "eviscerate", "label": "剔骨雙劍", "school": "混沌流", "subtitle": "夏烏拉侍僧・混沌雙手劍", "src": "./builds/eviscerate/index.html", "embedParam": true,
       "theme": "chaos", "icon": "chaos", "thumb": "./assets/hero/chaos-t.webp",
-      "facts": { "range": "貼身", "cost": "中到高", "ops": "低（兩鍵）", "fit": "想衝傷害、已進異界、有幾顆神聖石" } }
+      "facts": { "range": "貼身", "cost": "中到高", "ops": "低（兩鍵）", "fit": "想衝傷害、已進異界、有幾顆神聖石" } },
+    { "id": "frostflame", "label": "冰炎龍捲", "school": "自動流", "subtitle": "夏烏拉侍僧・零按鍵清圖", "src": "./builds/frostflame/index.html", "embedParam": true,
+      "theme": "flame", "icon": "tornado", "thumb": "./assets/hero/flame-t.webp",
+      "facts": { "range": "中距離", "cost": "高", "ops": "走路就好", "fit": "想放空刷圖、預算夠的人" } }
   ]
 }

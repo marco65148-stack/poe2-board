@@ -1,6 +1,6 @@
 /* ==========================================================================
-   三個流派共用的一份設計。毒爆、冰霜、剔骨都載入這個檔，改這裡三頁會一起變。
-   流派只差「主色」：<html data-theme="poison｜ice｜chaos">。
+   所有流派共用的一份設計。毒爆、冰霜、剔骨、冰炎都載入這個檔，改這裡每一頁都會一起變。
+   流派只差「主色」：<html data-theme="poison｜ice｜chaos｜flame">。
    新流派：在下方「流派主色」加一組變數即可，不要另外複製一份樣式。
    ========================================================================== */
 
@@ -9,6 +9,7 @@
 [data-theme="poison"]{--acc:#a8e04e;--acc-l:#e0f8ac;--acc-d:#5f8a22;--acc-rgb:152,214,62;--haze:rgba(120,190,40,.13)}
 [data-theme="ice"]{--acc:#66cdf6;--acc-l:#cdf0fe;--acc-d:#2b86b4;--acc-rgb:92,200,242;--haze:rgba(60,150,205,.17)}
 [data-theme="chaos"]{--acc:#d990ff;--acc-l:#f4dbff;--acc-d:#8c48b6;--acc-rgb:208,124,255;--haze:rgba(140,56,190,.18)}
+[data-theme="flame"]{--acc:#ff9469;--acc-l:#ffe1d0;--acc-d:#b04a24;--acc-rgb:255,112,62;--haze:rgba(196,58,26,.17)}
 
 /* ---------- 共用色票與字型 ---------- */
 :root{
@@ -32,10 +33,10 @@
 html{scroll-behavior:smooth;scroll-padding-top:12px;-webkit-text-size-adjust:100%;background:var(--bg)}
 body{margin:0;color:var(--ivory);font:16px/1.65 var(--sans);overflow-x:hidden;
   background:linear-gradient(rgba(10,9,8,.74),rgba(10,9,8,.74)),url("./obsidian_stone_tile.webp") 0 0/256px var(--bg)}
-/* 主色霧光：固定在畫面上方，三頁同一位置 */
+/* 主色霧光：固定在畫面上方，每頁同一位置 */
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:1;
   background:radial-gradient(110% 62% at 50% -8%,var(--haze),transparent 70%),radial-gradient(120% 90% at 50% 50%,transparent 55%,rgba(0,0,0,.55))}
-/* 飄浮微粒：毒孢、雪、紫燼，只換顏色和方向 */
+/* 飄浮微粒：毒孢、雪、紫燼、火星，只換顏色和方向 */
 .motes{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 .motes i{position:absolute;left:0;top:0;width:3px;height:3px;border-radius:50%;opacity:.5;will-change:transform;
   box-shadow:6vw 96vh rgba(var(--acc-rgb),.5),15vw 71vh 0 .5px rgba(var(--acc-rgb),.35),24vw 103vh rgba(var(--acc-rgb),.45),33vw 84vh rgba(var(--acc-rgb),.4),42vw 110vh 0 1px rgba(var(--acc-rgb),.35),51vw 77vh rgba(var(--acc-rgb),.45),60vw 99vh rgba(var(--acc-rgb),.5),69vw 88vh 0 .5px rgba(var(--acc-rgb),.35),78vw 106vh rgba(var(--acc-rgb),.45),87vw 80vh rgba(var(--acc-rgb),.4),95vw 94vh 0 1px rgba(var(--acc-rgb),.4);
@@ -190,11 +191,11 @@ li::marker{color:var(--gold)}
 .qs li{counter-increment:q;position:relative;margin:9px 0;padding-left:38px}
 .qs li::before{content:counter(q);position:absolute;left:0;top:1px;width:26px;height:26px;display:grid;place-items:center;font:700 .82rem/1 var(--serif);color:var(--gold-l);background:url("./medallion_base.webp") center/contain no-repeat}
 
-/* ---------- 流派比較卡（三頁共用）---------- */
+/* ---------- 流派比較卡（每頁共用）---------- */
 .builds{display:grid;gap:12px;margin:6px 0 4px}
-.bcard{position:relative;overflow:hidden;border:1px solid #070605;border-radius:var(--r);background:#0f0c0a;box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.45)}
-.bcard .pic{display:block;width:100%;aspect-ratio:16/7;object-fit:cover;object-position:50% 34%;-webkit-mask:linear-gradient(#000 62%,transparent);mask:linear-gradient(#000 62%,transparent)}
-.bcard .in{position:relative;margin-top:-34px;padding:0 13px 14px}
+.bcard{position:relative;display:flex;flex-direction:column;overflow:hidden;border:1px solid #070605;border-radius:var(--r);background:#0f0c0a;box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.45)}
+.bcard .pic{display:block;flex:none;width:100%;height:auto;aspect-ratio:16/7;object-fit:cover;object-position:50% 34%;-webkit-mask:linear-gradient(#000 62%,transparent);mask:linear-gradient(#000 62%,transparent)}
+.bcard .in{position:relative;display:flex;flex:1;flex-direction:column;margin-top:-34px;padding:0 13px 14px}
 .bcard h4{margin:0 0 6px;font-size:1.14rem;color:#fbe9bb;text-shadow:0 1px 3px #000,0 0 14px rgba(var(--acc-rgb),.7)}
 .bcard h4 small{font-size:.76em;color:var(--acc-l);margin-left:.25em}
 .bcard dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 9px}
@@ -202,8 +203,27 @@ li::marker{color:var(--gold)}
 .bcard dt{font-size:.78rem;color:var(--dim)}
 .bcard dd{margin:0;font-weight:700;font-size:.95rem;color:var(--acc-l)}
 .bcard p{margin:0 0 10px;font-size:.92rem;line-height:1.55;color:var(--ivory2)}
-.bcard .btn{width:100%}
+.bcard dd small{display:inline-block;font-size:.84em;font-weight:600;white-space:nowrap}
+.bcard :is(.btn,.now){width:100%;margin-top:auto}
 .bcard .now{display:grid;place-items:center;min-height:42px;border-radius:var(--r2);font-size:.9rem;font-weight:700;color:var(--acc-l);background:rgba(var(--acc-rgb),.12)}
+
+/* ---------- 四格流程圖（30 秒看懂玩法）---------- */
+.flow{display:grid;margin:8px 0 4px}
+.flow-n{display:grid;grid-template-columns:44px minmax(0,1fr);gap:13px;align-items:center;padding:11px 13px;border-radius:var(--r);background:var(--inner);box-shadow:inset 0 0 0 1px var(--line)}
+.flow-n .ico{width:44px;height:44px;padding:7px;border-radius:50%;background:radial-gradient(circle at 42% 32%,rgba(var(--acc-rgb),.42),#0d0a08 74%);box-shadow:inset 0 0 0 1.500px rgba(214,178,104,.7)}
+.flow-n b{display:block;font-family:var(--serif);font-size:1.05rem;color:var(--gold-l)}
+.flow-n span{display:block;font-size:.92rem;line-height:1.55;color:var(--ivory2)}
+.flow-a{position:relative;width:2px;height:18px;margin:0 auto;background:linear-gradient(var(--gold),var(--acc))}
+.flow-a::after{content:"";position:absolute;left:-4px;bottom:0;border:5px solid transparent;border-top-color:var(--acc);border-bottom:0}
+
+/* ---------- 長條圖與範例角色 ---------- */
+.usage{display:grid;gap:11px;margin:8px 0 14px}
+.u-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:.96rem}
+.u-row strong{color:var(--acc-l);font-variant-numeric:tabular-nums}
+.u-bar{grid-column:1/-1;height:8px}
+.sample dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 14px;margin:10px 0;font-size:.94rem}
+.sample dl div{display:flex;justify-content:space-between;gap:8px;padding-bottom:3px;border-bottom:1px solid var(--line)}
+.sample dd{margin:0;color:var(--acc-l);font-weight:700}
 
 /* ---------- 表單 ---------- */
 .tools{margin-top:12px}
@@ -392,6 +412,9 @@ td.good{color:var(--ok);font-weight:700}td.bad{color:var(--red)}
 .nums>div{padding:9px 6px 10px;text-align:center;border-radius:var(--r2);background:linear-gradient(#0b0907,#14100c);box-shadow:inset 0 2px 5px rgba(0,0,0,.7),0 0 0 1px var(--line)}
 .nums span{display:block;font-size:.85rem;color:var(--ivory2)}
 .nums strong{font:700 1.62rem/1.3 var(--serif);color:var(--acc-l);font-variant-numeric:tabular-nums}
+.nums.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.nums.n3 span{font-size:.84rem}
+.nums.n3 strong{font-size:1.35rem}
 .lamp-box{display:flex;flex-wrap:wrap;align-items:center;gap:6px 11px;margin-top:10px;padding:11px 13px;border-radius:var(--r2);background:rgba(127,211,160,.10);box-shadow:inset 0 0 0 1px var(--ok)}
 .lamp-box[data-ok=false]{background:rgba(224,100,79,.13);box-shadow:inset 0 0 0 1px var(--red)}
 .lamp-box[data-ok=invalid]{background:rgba(227,176,75,.10);box-shadow:inset 0 0 0 1px var(--amber)}
@@ -485,7 +508,11 @@ td.good{color:var(--ok);font-weight:700}td.bad{color:var(--red)}
   .stage-tabs{grid-template-columns:repeat(var(--n,6),minmax(0,1fr))}
   .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
   .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .builds{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  .builds{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .flow{grid-template-columns:1fr 30px 1fr 30px 1fr 30px 1fr;align-items:stretch}
+  .flow-n{grid-template-columns:minmax(0,1fr);justify-items:center;align-content:start;text-align:center;padding:16px 12px}
+  .flow-a{width:100%;height:2px;align-self:center;background:linear-gradient(90deg,var(--gold),var(--acc))}
+  .flow-a::after{left:auto;right:-1px;bottom:-4px;border:5px solid transparent;border-left-color:var(--acc);border-right:0}
   .skills{grid-template-columns:repeat(2,minmax(0,1fr))}
   .top3:not(.col){grid-template-columns:repeat(3,minmax(0,1fr))}
   .steps4{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -499,9 +526,12 @@ td.good{color:var(--ok);font-weight:700}td.bad{color:var(--red)}
   .fold>summary{min-height:54px;font-size:1.05rem;padding:9px 18px}
   .fold-body{padding:2px 18px 18px}
 }
+/* 平板一排三張裝備牌：圖示縮小一點，讓長的英文名放得下 */
+@media (min-width:768px) and (max-width:1023px){.g3 .item-h{grid-template-columns:42px minmax(0,1fr) auto;gap:8px;padding:9px}.g3 .slot-i{width:42px;height:42px}.g3 .slot-i .ico{width:28px;height:28px}}
 @media (min-width:1100px){
   .star-main{grid-template-columns:minmax(0,1fr) 380px;align-items:start}
   .star-map{height:620px}
+  .builds{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
   .hero-pic::after{background:linear-gradient(90deg,rgba(9,8,7,.82) 0,rgba(9,8,7,.68) 38%,rgba(9,8,7,.3) 54%,transparent 66%)}.skills{grid-template-columns:repeat(3,minmax(0,1fr))}.skills.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:767px){.stage-head h3{flex-basis:100%}.stage-pick label{width:100%}.stage-pick select{flex:1;min-width:0}}
 /* 窄螢幕：數字欄靠近一點，讓左邊的名稱至少放得下五個字 */
