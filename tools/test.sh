@@ -16,10 +16,17 @@ if grep -rnE '待確認|需遊戲內核對|譯名待' data ice-shot/assets/*.jso
 node tests/routes.test.cjs
 node tests/evis-math.test.cjs
 node tests/loop-math.test.cjs
-node --test tests/ice-math.test.cjs > /dev/null && echo "ice-math passed"
+node --test tests/ice-math.test.cjs
+echo "ice-math passed"
 node tests/site-smoke.cjs
 python3 tests/eviscerate-smoke.py "http://127.0.0.1:$PORT/poe2-board/" $1
 python3 tests/frostflame-smoke.py "http://127.0.0.1:$PORT/poe2-board/" $1
-if python3 -c 'import fontTools' 2> /dev/null; then python3 tools/update-fonts.py --check ${1:+--chrome "$1"}; else echo '沒有 fonttools，略過標題缺字檢查'; fi
-if command -v WebKitWebDriver > /dev/null && command -v Xvfb > /dev/null; then python3 tools/check-safari.py 390; else echo '沒有 WebKit，略過 Safari 版面檢查（iPhone 用的引擎，裝法寫在 tools/check-safari.py）'; fi
+skipped=()
+if python3 -c 'import fontTools' 2> /dev/null; then python3 tools/update-fonts.py --check ${1:+--chrome "$1"}; else skipped+=('標題缺字檢查（缺 fontTools）'); fi
+if command -v WebKitWebDriver > /dev/null && command -v Xvfb > /dev/null; then python3 tools/check-safari.py 390; else skipped+=('Safari 版面檢查（缺 WebKitWebDriver 或 Xvfb）'); fi
+if ((${#skipped[@]})); then
+  printf '尚未驗收：%s\n' "${skipped[@]}"
+  echo "已執行測試通過，但完整驗收未完成"
+  exit 2
+fi
 echo "全部通過"
