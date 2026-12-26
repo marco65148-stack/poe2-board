@@ -23,13 +23,13 @@
       '<details class="fold star-more"><summary>篩選</summary><div class="fold-body"><div class="chips">' + FILTERS.map(function (f) { return button('data-filter="' + f[0] + '"', f[1], f[0] === 'all' ? ' on' : ''); }).join('') + button('data-whole', '顯示全樹') + '</div></div></details></div></div>' +
       (opt.note ? '<p class="tiny star-note">' + opt.note + '</p>' : '');
     var q = function (s) { return host.querySelector(s); }, all = function (s) { return [].slice.call(host.querySelectorAll(s)); };
-    var canvas = q('canvas'), box = q('.star-box'), S = { stage: 0, sub: 9, mode: 'tree', filter: 'all', whole: false, node: null };
+    var canvas = q('canvas'), box = q('.star-box'), S = { stage: 0, sub: 9, mode: 'tree', filter: 'all', whole: false, node: null, mine: null };
     var view = null, tree = null, routes = null, start0 = 0, byId = {}, near = {}, started = false;
 
     function index() { var r = opt.routes[S.stage]; return r[Math.min(S.sub, r.length - 1)]; }
     function name(n) { return n.f & 1 ? '能力值' : (n.sw && n.sw['10'] && n.sw['10'].n) || n.n; }
     function which(r) { var m = new Map(); ['g', 'a', 'b'].forEach(function (k) { r[k].forEach(function (i) { m.set(i, k); }); }); return m; }
-    function go(i, m, cls) { return '<button type="button" class="star-go ' + (m.get(i) || '') + (cls || '') + '" data-go="' + i + '">' + esc(name(byId[i])) + '</button>'; }
+    function go(i, m, cls) { return '<button type="button" class="star-go ' + (m.get(i) || '') + (S.mine && S.mine.has(i) ? ' mine' : '') + (cls || '') + '" data-go="' + i + '">' + esc(name(byId[i])) + '</button>'; }
     /* 有戴「人格分裂」的路線會從另一個職業的起點接，寫在 routes.json 的 from */
     function roots(r) { return r && r.from ? r.from : [start0]; }
     /* 從起點往外的先後：同一檔要點的東西由近排到遠 */
@@ -58,13 +58,14 @@
       var list = routes[opt.build], at = index(), r = list[at], prev = list[at - 1], asc = S.mode === 'asc', m = which(r), p = prev ? which(prev) : null, zh = tree.ascendancies[r.asc].zh;
       var ids = Array.from(m.keys()), fresh = p ? ids.filter(function (i) { return !p.has(i); }) : [], sum = r.g.length + r.a.length;
       view.setCharacter({ allocated: new Set(roots(r).concat(ids, r.ascNodes)), weapon1: r.a, weapon2: r.b, fresh: fresh, classId: 10, ascendancy: r.asc, ascendancyZh: zh });
+      view.mine = S.mine; // 貼了角色代碼：點過的打勾、沒點的圈起來
       view.freshColor = getComputedStyle(host).getPropertyValue('--acc-l').trim() || '#fff';
       view.setFilter(asc ? 'asc' : S.filter); view.setPathOnly(!asc && !S.whole); view.setViewMode(S.mode);
       if (!asc) view.focusAllocated();
       var picks = r.ascNodes.filter(function (i) { return byId[i].t === 7; }), count = function (k) { return r[k].filter(function (i) { return byId[i].f & 1; }).length; };
       q('.star-sum').innerHTML = asc ? '<b>' + esc(zh) + '</b>：' + (picks.length ? '已點 ' + (r.ascNodes.length - 1) + ' 點' : '這時候還沒昇華') :
-        '共 <b>' + sum + '</b> 點' + (r.a.length ? '（公用 ' + r.g.length + '＋武器組一、二各 ' + r.a.length + '）' : '') + (sum > 60 ? '，約 ' + (sum - 23) + ' 級點得完' : '') + '。能力值小點 ' + count('g') + ' 個' + (r.attr ? '：' + esc(r.attr) : '') + (count('a') + count('b') ? '（' + [['a', count('a')], ['b', count('b')]].filter(function (x) { return x[1]; }).map(function (x) { return SET[x[0]] + '另有 ' + x[1] + ' 個'; }).join('、') + '）' : '') + '。' + (r.note ? '<br>' + esc(r.note) : '');
-      q('.star-key').innerHTML = asc ? '' : '<span class="g">' + (r.a.length ? '公用' : '已點') + '</span>' + (r.a.length ? '<span class="a">武器組一</span><span class="b">武器組二</span>' : '') + (fresh.length ? '<span class="n">這一檔新點的</span>' : '');
+        '共 <b>' + sum + '</b> 點' + (r.a.length ? '（公用 ' + r.g.length + '＋武器組一、二各 ' + r.a.length + '）' : '') + (sum > 60 ? '，約 ' + (sum - 23) + ' 級點得完' : '') + '。能力值小點 ' + count('g') + ' 個' + (r.attr ? '：' + esc(r.attr) : '') + (count('a') + count('b') ? '（' + [['a', count('a')], ['b', count('b')]].filter(function (x) { return x[1]; }).map(function (x) { return SET[x[0]] + '另有 ' + x[1] + ' 個'; }).join('、') + '）' : '') + '。' + (r.note ? '<br>' + esc(r.note) : '') + (S.mine && !asc ? '<br>你點了 <b>' + ids.filter(function (i) { return S.mine.has(i); }).length + '</b>／' + ids.length + ' 個。' : '');
+      q('.star-key').innerHTML = asc ? '' : '<span class="g">' + (r.a.length ? '公用' : '已點') + '</span>' + (r.a.length ? '<span class="a">武器組一</span><span class="b">武器組二</span>' : '') + (S.mine ? '<span class="y">你點了</span><span class="x">你還沒點</span>' : fresh.length ? '<span class="n">這一檔新點的</span>' : '');
       q('.star-diff').innerHTML = asc ? '' : diff(r, prev);
       var big = (asc ? picks : ids.filter(function (i) { return byId[i].t === 2 || byId[i].t === 3; })).map(function (i) { return byId[i]; }).sort(function (x, y) { return y.t - x.t || name(x).localeCompare(name(y), 'zh-Hant'); });
       q('.star-list summary').textContent = (asc ? '已點昇華' : '已點大點與基石') + '（' + big.length + ' 顆）';
@@ -77,7 +78,7 @@
       S.node = n; if (view) view.setSelected(n ? n.i : null);
       if (!n) { q('.star-node').textContent = '點一下節點看效果。'; return; }
       var r = routes[opt.build][index()], w = which(r).get(n.i), on = w || r.ascNodes.indexOf(n.i) >= 0;
-      q('.star-node').innerHTML = '<b>' + esc(name(n)) + '</b> ' + G.tag(KIND[n.t], 'gold') + G.tag(on ? '已點' + (w && r.a.length ? '・' + SET[w] : '') : '這一檔沒點', on ? 'ok' : '') + '<p>' + StarMap.stats(n, 10, true).map(esc).join('<br>') + '</p>';
+      q('.star-node').innerHTML = '<b>' + esc(name(n)) + '</b> ' + G.tag(KIND[n.t], 'gold') + G.tag(on ? '已點' + (w && r.a.length ? '・' + SET[w] : '') : '這一檔沒點', on ? 'ok' : '') + (S.mine ? G.tag(S.mine.has(n.i) ? '你點了' : '你還沒點', S.mine.has(n.i) ? 'ok' : 'amber') : '') + '<p>' + StarMap.stats(n, 10, true).map(esc).join('<br>') + '</p>';
     }
     function subs() {
       var r = opt.routes[S.stage], at = q('.star-subs');
@@ -130,6 +131,6 @@
 
     pick(opt.pick || '');
     if ('IntersectionObserver' in window) { var io = new IntersectionObserver(function (es) { if (es.some(function (x) { return x.isIntersecting; })) { io.disconnect(); start(); } }, { rootMargin: '700px 0px' }); io.observe(box); } else start();
-    return { stage: function (n, html) { S.stage = n; S.sub = 9; pick(html); show(); }, load: start };
+    return { stage: function (n, html) { S.stage = n; S.sub = 9; pick(html); show(); }, load: start, mine: function (set) { if (set === S.mine) return; S.mine = set; show(); } };
   };
 })();

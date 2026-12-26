@@ -10,7 +10,7 @@
     get(k, d) { try { const v = localStorage.getItem(K + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(K + k, JSON.stringify(v)); } catch (e) { /* 無痕模式無法保存 */ } }
   };
-  let D, cur, star, step = 0;
+  let D, cur, star, me, step = 0;
   const checks = Object.assign(Object.create(null), store.get('checks', {}));
 
   const ico = Guide.icon, ph = Guide.phrase; // ph：標題換行時不把詞切開
@@ -45,7 +45,7 @@
     $('#hero-sub').textContent = m.subtitle;
     $('#hero-class').innerHTML = ico('twister') + '僧侶・夏烏拉侍僧';
     Guide.kpis($('#hero-kpi'), 'frostflame');
-    $('#hero-meta').innerHTML = tag(m.version, 'gold') + tag('資料更新 ' + m.date, 'ice') + tag(D.stages.length + ' 個階段') + tag('固定攻略・非角色同步', 'amber');
+    $('#hero-meta').innerHTML = tag(m.version, 'gold') + tag('資料更新 ' + m.date, 'ice') + tag(D.stages.length + ' 個階段') + '<span class="tag amber" data-me-tag>固定攻略・可以貼角色來比</span>';
     $('#warn-list').innerHTML = D.warnings.map((w, i) => `<li class="wcard"><span class="wnum" aria-hidden="true">${i + 1}</span><div><b>${ph(w.title)}</b><p>${esc(w.text)}</p></div></li>`).join('');
     $('#how-view').innerHTML = `<div class="flow">${D.flow.map(f => `<div class="flow-n">${ico(f.icon)}<div><b>${esc(f.title)}</b><span>${esc(f.text)}</span></div></div>`).join('<div class="flow-a" aria-hidden="true"></div>')}</div><p class="note">${esc(D.flowNote)}</p>`;
     $('#legend').innerHTML = `<span>${srcTag('data')}範例角色或遊戲資料</span><span>${srcTag('guide')}公開攻略或玩家回報</span><span>${srcTag('infer')}本站整理者判斷</span>`;
@@ -167,6 +167,7 @@
     $('#hero-next-text').textContent = s.next;
     $('#hero-next-go').textContent = '前往' + label(s); $('#hero-next-go').dataset.goto = s.id;
     progress();
+    if (me) me.update();
   }
   function setStage(id, focus) {
     if (!D.stages.some(s => s.id === id)) return;
@@ -207,6 +208,25 @@
     $('#foot-view').innerHTML = `<h2 class="sec-h">資料出處</h2><div class="grid g2 src">${D.sources.map(x => `<div class="card"><b>${esc(x.label)}</b><p class="tiny">${esc(x.text)}</p>${link(x.url, '開啟來源')}</div>`).join('')}</div><p class="tiny" style="margin-top:14px">${esc(D.sourceNote)}</p><p class="tiny">主視覺與圖示為本站自製。標題字型依<a href="../../assets/OFL.txt" target="_blank" rel="noopener">開放字型授權</a>使用。非官方玩家整理，勾選進度只存在你的瀏覽器。</p>`;
   }
 
+  /* ---------- 跟你的角色比（共用元件 char-panel.js）---------- */
+  function character() {
+    me = CharPanel($('#me'), {
+      build: 'frostflame', label: i => label(D.stages[i]), stage: () => D.stages.indexOf(stage()), go: i => setStage(D.stages[i].id), star: () => star,
+      stages: D.stages.map((s, i) => ({ short: s.short, skills: s.skills, gear: s.gear, wear: s.wear, more: s.more, checks: s.checks.map((text, k) => ({ text, auto: s.auto[k] })), route: i })),
+      facts: ch => [['冷卻恢復', ch.cdr + '%']],
+      tick: list => { list.forEach(i => { checks[cid(stage(), i)] = true; }); store.set('checks', checks); renderStage(); },
+      fill: ch => {
+        const ok = (...rule) => CharCode.judge(ch, rule).ok, set = (id, v) => { $(id).value = v; };
+        const two = ok('uniq', '布萊納巴斯', '藍焰護腕'), loop = two && ok('sup', '風暴施法', '倫達之風') && ok('line', 'Trigger Elemental Discharge when you Consume Ignite', '');
+        set('#f-lv', [33, 65, 75, 90].filter(n => ch.level >= n).length);
+        set('#f-have', loop ? ok('uniq', '蒼白君主的號令') ? 3 : 2 : two ? 1 : 0);
+        if (ch.stats) { ATTRS.forEach(([k]) => set('#a-' + k, ch.stats[k] ?? '')); attrOut(); }
+        have.clear(); set('#k-more', Math.min(300, Math.max(0, ch.cdr)) || ''); cdrOut(); // 計算器直接用角色身上的總和
+        runFinder();
+      }
+    });
+  }
+
   /* ---------- 互動 ---------- */
   let timer;
   function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('show'); clearTimeout(timer); timer = setTimeout(() => e.classList.remove('show'), 1600); }
@@ -245,6 +265,7 @@
   fetch('./assets/build_data.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
     D = d; const sv = store.get('stage', null); cur = D.stages.some(s => s.id === sv) ? sv : D.stages[0].id;
     hero(); finder(); attr(); cdr(); tabs(); renderStage(); rest();
+    try { character(); } catch (e) { console.error(e); $('#me').hidden = true; } // 舊瀏覽器不支援時只收起這一塊
     if (location.hash.length > 1) { const t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) { if (t.tagName === 'DETAILS') t.open = true; t.scrollIntoView(); } }
   }).catch(() => {
     const el = $('#load-error'); el.hidden = false;

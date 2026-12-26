@@ -12,7 +12,7 @@
     get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 無痕模式等情況無法保存，忽略 */ } }
   };
-  let D, cur, star, step = 0, mapFilter = 'all', extrasP = null, extrasDone = false;
+  let D, cur, star, me, step = 0, mapFilter = 'all', extrasP = null, extrasDone = false;
   const savedChecks = store.get(KC, {});
   const checks = Object.create(null);
   if (savedChecks && typeof savedChecks === 'object' && !Array.isArray(savedChecks)) {
@@ -74,8 +74,8 @@
     Guide.kpis($('#hero-kpi'), 'ice-shot');
     Guide.compare($('#compare-cards'), 'ice-shot');
     $('#hero-sub').textContent = m.subtitle;
-    $('#hero-meta').innerHTML = tag(m.version, 'gold') + tag('資料更新 ' + m.dataDate, 'ice') + tag(`${D.stages.length} 個階段`) + tag('固定攻略・非角色同步', 'amber');
-    $('#hero-source').innerHTML = '攻略來源：<a href="#sources">查看來源與版本日期</a>。資料不是你的即時角色面板。';
+    $('#hero-meta').innerHTML = tag(m.version, 'gold') + tag('資料更新 ' + m.dataDate, 'ice') + tag(`${D.stages.length} 個階段`) + '<span class="tag amber" data-me-tag>固定攻略・可以貼角色來比</span>';
+    $('#hero-source').innerHTML = '攻略來源：<a href="#sources">查看資料出處</a>';
     updateHeroNext();
     $('#warn-list').innerHTML = (D.topWarnings || []).map((w, i) => `<li class="wcard"><span class="wnum" aria-hidden="true">${i + 1}</span><div><b>${ph(w.title)}</b><p>${esc(w.text)}</p></div></li>`).join('');
     $('#quick-body').innerHTML = `<ol class="qs">${D.quickSummary.map(q => `<li>${esc(q.text)}</li>`).join('')}</ol>`;
@@ -110,7 +110,7 @@
       <button type="button" class="btn gold" id="finder-go">看我現在該看哪一階段</button>
       <div id="finder-result" class="finder-result" aria-live="polite"></div>`;
   }
-  function runFinder() {
+  function runFinder(quiet) { // quiet：貼角色代碼時自動算，畫面不要跳走
     const f = D.stageFinder, ans = {};
     f.questions.forEach(q => { ans[q.id] = +$('#finder-' + q.id).value; });
     store.set(KF, ans);
@@ -120,6 +120,7 @@
       ${r.tip ? `<p class="note">${esc(r.tip)}</p>` : ''}<p>${esc((f.next || {})[s.id] || '')}</p>
       <p class="tiny">已幫你切到下方「九階段養成」的${stageLabel(s)}。</p>`;
     setStage(s.id);
+    if (quiet) return;
     $('#stages').scrollIntoView();
     $('#stage-view').focus({ preventScroll: true });
   }
@@ -220,6 +221,25 @@
       <div><h4>換到這檔怎麼改</h4><p>${p.needRespec ? tag('需要洗點', 'red') : tag('不用洗點', 'ok')}${tag(`洗點數 ${p.respecPoints}`, 'gold')}</p>
         <p class="muted">${esc(p.totalPoints)}</p>${list(p.steps, 'ol')}</div></div></div>`;
     updateProgress();
+    if (me) me.update();
+  }
+
+  /* ---------- 跟你的角色比（共用元件 char-panel.js）---------- */
+  function character() {
+    me = CharPanel($('#me'), {
+      build: 'ice-shot', label: i => stageLabel(D.stages[i]), stage: () => D.stages.indexOf(getStage()), go: i => setStage(D.stages[i].id), star: () => star,
+      stages: D.stages.map((s, i) => ({ short: s.shortTitle, skills: s.skills.map(k => ({ name: k.name, sup: k.supports })), gear: s.gearFocus.map(g => ({ slot: g.slot, name: g.target, uniq: g.isUnique })), wear: s.wear, checks: s.checklist, route: i + 1 })),
+      tick: list => { list.forEach(i => { checks[getStage().checklist[i].id] = true; }); store.set(KC, checks); renderStage(); },
+      fill: ch => {
+        const ok = (...rule) => CharCode.judge(ch, rule).ok, set = (id, v) => { $(id).value = v; };
+        // 判斷器的等級選項：26、31、38、43 級各一檔，60 級算初入異界，80 級以上算後期
+        set('#finder-lv', [26, 31, 38, 43, 60, 80].filter(n => ch.level >= n).length);
+        set('#finder-asc', ch.asc && ch.asc.key === 'Monk3' ? 1 : 0);
+        set('#finder-belt', ok('anysup', '阿茲里的共融') ? 3 : ok('uniq', '獵首') ? 2 : ok('uniq', '懦夫的遺產') ? 1 : 0);
+        if (ch.stats) { SC.forEach(([, k]) => set('#sc-' + k, ch.stats[k] ?? '')); updateStatCheck(); }
+        runFinder(true);
+      }
+    });
   }
 
   function setStage(id, focus) {
@@ -550,6 +570,7 @@
       const saved = store.get(KS, null);
       cur = D.stages.some(s => s.id === saved) ? saved : D.stages[0].id;
       renderHero(); renderFinder(); renderStatCheck(); renderTabs(); renderBoss(); renderStage(); renderMaps(); renderFoot();
+    try { character(); } catch (e) { console.error(e); $('#me').hidden = true; } // 舊瀏覽器不支援時只收起這一塊
       watchExtras();
       if (location.hash.length > 1) jumpTo(decodeURIComponent(location.hash.slice(1)));
     })

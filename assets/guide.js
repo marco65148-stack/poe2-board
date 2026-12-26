@@ -79,6 +79,8 @@
     shield: '<path d="M16 3l11 4v8c0 8-5 12-11 14.500C10 27 5 23 5 15V7z"/><path class="p" d="M16 8v15M10 14h12"/>',
     wand: '<path d="M4.500 29 19 12M8.500 21.500l4 3.300"/><path class="p" d="M18.500 12.500c-2.500-3-1-8 3.500-10 0 2.500 1.200 4 3.200 4.300 2 .4 3.300 1.800 3.300 4-3 3.500-7.500 4.200-10 1.700z"/><circle class="f" cx="22.800" cy="9.300" r="1.500"/>',
     focus: '<path d="M16 2.500 26 13l-10 16.500L6 13z"/><path class="p" d="M16 8.500 21 13.500l-5 8.500-5-8.500z"/><path d="M6 13h5M21 13h5M16 2.500v6M16 22v7.500"/>',
+    monk: '<path d="M16 2.500c-6.500 1-9.500 6-9.500 12 0 3.500-1.500 5.500-3 8 3 4.500 7.500 7 12.500 7s9.500-2.500 12.500-7c-1.500-2.500-3-4.500-3-8 0-6-3-11-9.500-12z"/><path class="p" d="M11 15c0-4 2-6 5-6s5 2 5 6-2 7.500-5 7.500-5-3.500-5-7.500z"/><path d="M13.500 15.500h.1M18.500 15.500h.1"/>',
+    nodes: '<path d="M16 12.500V8M18.700 14l4.300-2.500M18.700 18l4.300 2.500M16 19.500V24M13.300 18 9 20.500M13.300 14 9 11.500"/><circle class="p" cx="16" cy="16" r="3.500"/><circle cx="16" cy="5.500" r="2.500"/><circle cx="25" cy="10.500" r="2.500"/><circle cx="25" cy="21.500" r="2.500"/><circle cx="16" cy="26.500" r="2.500"/><circle cx="7" cy="21.500" r="2.500"/><circle cx="7" cy="10.500" r="2.500"/>',
     staff: '<path d="M7 30 21 9M10 21l4 3"/><path class="p" d="m24 2.500 4.500 5.500-6.500 4.500-3.500-5.500z"/>'
   };
   var icon = function (n, cls) { return '<svg class="ico' + (cls ? ' ' + cls : '') + '" viewBox="0 0 32 32" aria-hidden="true">' + (I[n] || I.gem) + '</svg>'; };
@@ -88,10 +90,11 @@
     '毒爆箭矢': 'poison', '閃電箭矢': 'larrow', '雷霆之杖': 'rod', '凍結齊射': 'salvo', '彈幕': 'barrage', '冰凍印記': 'mark', '寒霜爆': 'frostbomb', '暗影斗篷': 'cloak',
     '閃電之捷': 'hbolt', '冰霜射擊': 'iceshot', '狙擊': 'snipe', '冰霜之捷': 'hice', '龍捲射擊': 'tornado', '遁入裂痕': 'flame', '戰鬥狂怒': 'frenzy', '冰鏃箭矢': 'icetip',
     '戰爭之旗': 'banner', '燃焰漩渦': 'vortex', '逃脫之矢': 'escape', '逃脫射擊': 'escape', '黯焰看守者': 'effigy', '鬼魂之舞': 'ghost', '風魔舞者': 'wind', '灰燼之捷': 'hash', '瘟疫之捷': 'hplague', '絕望': 'curse', '毒素植栽': 'pods',
-    '風暴施法': 'twister', '冰炎': 'frostflame', '元素解放': 'burst', '恢復期': 'heal', '時空鎖鏈': 'aura', '瀆神': 'aura'
+    '風暴施法': 'twister', '冰炎': 'frostflame', '元素解放': 'burst', '恢復期': 'heal', '時空鎖鏈': 'aura', '瀆神': 'aura',
+    '剔骨': 'slash', '無畏突刺': 'thrust', '裂地斬': 'quake', '詛亡低語': 'wither', '無盡怒火': 'rage'
   };
   var SKR = [[/印記/, 'mark'], [/之捷/, 'hash'], [/旗/, 'banner'], [/斗篷/, 'cloak'], [/詛|咒|絕望|脆弱/, 'curse'], [/毒/, 'poison'], [/箭|射|矢/, 'arrow'], [/劍|斬/, 'slash'], [/焰|火|燃/, 'flame'], [/光環|能量|充能/, 'orb']];
-  var GR = [[/箭袋/, 'quiver'], [/匕首|利片/, 'dagger'], [/弓/, 'bow'], [/法杖/, 'wand'], [/長杖|細杖/, 'staff'], [/法器/, 'focus'], [/手套/, 'glove'], [/頭盔|頭部/, 'helm'], [/胸甲|防具|護甲/, 'armour'], [/鞋|靴/, 'boot'], [/腰帶/, 'belt'], [/戒指/, 'ring'], [/項鍊|護身符/, 'amulet'], [/護符/, 'charm'], [/藥劑/, 'flask'], [/珠寶/, 'jewel'], [/寶石/, 'gem'], [/通貨|工匠石/, 'coin'], [/主手|副手|武器|劍/, 'sword'], [/全身/, 'shield']];
+  var GR = [[/箭袋/, 'quiver'], [/^盾|[^護]盾/, 'shield'], [/匕首|利片/, 'dagger'], [/弓/, 'bow'], [/法杖/, 'wand'], [/長杖|細杖/, 'staff'], [/法器/, 'focus'], [/手套/, 'glove'], [/頭盔|頭部/, 'helm'], [/胸甲|防具|護甲/, 'armour'], [/鞋|靴/, 'boot'], [/腰帶/, 'belt'], [/戒指/, 'ring'], [/項鍊|護身符/, 'amulet'], [/護符/, 'charm'], [/藥劑/, 'flask'], [/珠寶/, 'jewel'], [/寶石/, 'gem'], [/通貨|工匠石/, 'coin'], [/主手|副手|武器|劍/, 'sword'], [/全身/, 'shield']];
   var pick = function (rules, s, d) { for (var i = 0; i < rules.length; i++) if (rules[i][0].test(s)) return rules[i][1]; return d; };
   var skillIcon = function (name) { return SK[name] || pick(SKR, String(name), 'gem'); };
   var gearIcon = function (slot, name) { return pick([[/希望之火/, 'bow']], String(name), '') || pick(GR, String(slot), '') || pick(GR, String(name), 'jewel'); };

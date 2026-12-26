@@ -36,6 +36,10 @@
 | 剔骨：畫面和計算 | `builds/eviscerate/assets/app.js`、`evis-math.js`、`styles.css`（只放這頁才有的東西） |
 | 冰炎：攻略內容、價格、計算器每一格的數字 | `builds/frostflame/assets/build_data.json` |
 | 冰炎：畫面和計算 | `builds/frostflame/assets/app.js`、`loop-math.js`、`styles.css`（只放這頁才有的東西） |
+| 「跟你的角色比」：讀代碼、比對 | `assets/char-code.js`（只算不畫，node 也能跑） |
+| 「跟你的角色比」：角色卡、貼代碼的說明、技能卡和裝備牌上的小標記 | `assets/char-panel.js`，樣式在 `theme.css` 的 `.me` |
+| 每個階段怎麼判斷做到了沒 | 各頁 `build_data.json` 的 `auto`、`wear`、`more`，寫法看 `builds/README.md` 的「跟你的角色比」 |
+| 英文對官方繁中的名稱表 `data/names-1_0.json` | `tools/update-names.py`（遊戲改版後重跑，不要手改） |
 | 核對寶石、輔助、需求、精魂的數字（每個流派） | `tools/check-data.py`（`test.sh` 會自動跑，遊戲改版後加 `--update`） |
 | 主視覺圖 | `assets/hero/`，產圖工具在 `tools/hero-art/` |
 | 新增流派 | 看 `builds/README.md` |
@@ -50,13 +54,16 @@
 - 只改外觀，用上面兩個 `board-*` 檔就夠。
 - 天賦星盤已經換成每頁共用的 `assets/star-map.js`（`board.html` 裡要排在編譯檔前面），編譯檔裡原本那份沒在用。
 - 大改功能（角色同步、市集建議），還是先向站主要原始碼比較穩。
+- 貼上角色代碼後，`board-hero.js` 的 `feed()` 會把角色存成 `pasted-code` 這隻，整頁換成它；移除時清掉、回到示範角色。獎勵勾選跟著這隻走：第一次貼會把示範角色上自己勾過的帶過來，代碼看得出來已經領的幫忙勾，不會取消任何勾選。主程式透過 `window.PoeBoard`（`patch-board.py` 開的）交出存檔功能。
+- 真的角色（同步或貼代碼）的技能卡不畫「展開」、孔數和算不出來的傷害，名稱改用一般字型；示範角色維持原樣。判斷寫在 `skill()` 和 `fillHero()`。
+- 「跟開荒示範比」用的是 `data/poison-demo.json`，由 `tools/patch-board.py` 從示範角色產生，不要手改。
 - 同步連結是網址後面的 `#r=…`，會由外殼轉給毒爆頁。改網址或轉址時，`#` 後面的內容要保留。
 
 ## 規則
 
 - **每頁要一致。** 外觀只改 `theme.css`，不要在某一頁另外寫一套；流派之間只差主色（`<html data-theme="poison｜ice｜chaos｜flame">`）。`tests/site-smoke.cjs` 會檢查每頁開頭的結構和尺寸相同。
 - **改了 CSS 或 JS 要換版號。** 網址後面的 `?v=` 不換，手機可能還拿到舊檔。一次換完：
-  `grep -rl '?v=1226d' --include=*.html . | xargs sed -i 's/?v=1226d/?v=新版號/g'`（換完記得把這行的舊版號也改掉）。JSON 不用換。
+  `grep -rl '?v=1226e' --include=*.html . | xargs sed -i 's/?v=1226e/?v=新版號/g'`（換完記得把這行的舊版號也改掉）。JSON 不用換。
 - **標題加了新字要重做字型。** 標題字型只收用到的字，缺字會粗細不一。跑 `tools/update-fonts.py`，用法寫在檔案開頭；`--check` 會告訴你缺哪些字。內容會一直變的名稱（天賦名）用一般字型，不要用標題字型。
 - **手機優先。** 360 寬不能左右捲動，按鈕至少 44 高。字不能跑出框、不能被按鈕蓋住（`tests/layout-audit.js` 會抓）。不要用 `word-break:keep-all`，Safari 遇到標點也不換行，整句會衝出去。
 - **標題和名稱不能斷在詞中間**（「開啟彈／幕」「冷卻時／間恢復」）。從資料帶出來的標題、裝備名、輔助名都用 `Guide.phrase()`（`app.js` 裡叫 `ph`），不要直接放 `esc()`。成對的屬性數字寫半形斜線（282/156），全形的會被拆成兩行。
@@ -65,11 +72,15 @@
 - **寶石和數字用官方資料對。** 改技能、輔助、能力值、精魂之後跑 `python3 tools/check-data.py`：輔助掛不上去、那個等級還掉不到、屬性或精魂加錯都會報錯。傳奇裝備的詞綴範圍官方檔沒有整理，對照 `github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2` 的 `src/Data/Uniques/`。
 - **名稱以官方繁中為準。** 技能、輔助、地名、王、道具的官方繁中字串在 `github.com/repoe-fork/poe2` 的 `data/Traditional Chinese/`（跟著遊戲版本更新）：`world_areas.json` 地名、`skill_gems.json` 寶石、`base_items/QuestItem.json` 任務道具、`audio.json` 有 NPC 和王的名字。網路攻略常把國服譯名轉成繁體，不能直接用。
 - **說「檢查過了」之前，要真的每個按鈕都按過。** 包括整章完成、用過篩選、剛打開還沒載完的狀態。
+- **真人的角色代碼不要放進 repo。** 測試用的代碼由 `tests/make-code.cjs` 現做。角色只存在使用者的瀏覽器，不送出去。
+- **改了階段的技能、傳奇、過關清單，要一起改判斷。** `tests/char-code.test.cjs` 會照攻略做出每個階段的角色，沒有剛好 100% 就是名稱或判斷寫錯。
 - 文字用繁體中文，口語、短句。
 - 勾選進度存在瀏覽器（localStorage、IndexedDB），不要改既有的鍵名和清單 `id`，不然大家的進度會不見。
 
 ## 目前已知的狀況
 
+- 「跟你的角色比」讀的是 Path of Building 2 的匯出碼，拿法有三種（poe.ninja、流亡編年史、Path of Building 2）。台服那條 2026-12-26 只確認登入頁和「登入 台服 帳號」還在，沒有台服帳號可以走完；編年史給的如果是分享網址，頁面會給一顆按鈕打開純代碼。poe.ninja 和編年史都不要用程式去抓。
+- 代碼不一定附面板數字（抗性、屬性），沒有就不比那幾項。天賦書看不出是哪一本，只有十二本全拿才確定；武器組設定、放在倉庫的裝備也看不到，看不出來的一律不說「沒做到」。
 - 冰霜和剔骨的輔助寶石一律畫成象牙色；毒爆的顏色來自角色資料。官方檔 `skill_gems.json` 有每顆的 `color`（r 力量、g 敏捷、b 智慧），之後可以照它上色。
 - 天賦星盤的節點名稱和效果已對到 1.0.1（2026-12-25）。遊戲改版後跑 `tools/check-tree.py`，會列出哪些節點變了，加 `--apply` 直接更新。節點位置和連線還是 1.0.0 的。
 - 天賦路線的來歷：冰霜是照原攻略的增減表還原的，攻略寫的 10 條換點步驟全部對得上（`tools/solve-routes.py` 每次都會驗），只有 3 個小點左右兩邊效果相同、分不出原作走哪邊。剔骨的大點是 Nerotox 公開的配置，先後順序和中間的小點是本站用最短路線排的，頁面上標「推論」，找到原作的順序要換掉。冰炎的階段六是範例角色真正點的 121 點（角色匯出碼裡有節點編號），階段一到五是本站改從僧侶起點接的最短路線，同樣標「推論」。天賦樹改版後都要重跑。

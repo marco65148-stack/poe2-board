@@ -212,7 +212,7 @@ const {spawn}=require('child_process');
     await p.getByRole('tab',{name:/冰霜射擊/}).click();
     let ice=p.frameLocator('#shell-frame-ice-shot');
     await ice.locator('#hero-next-text').waitFor();await ice.locator('#ll-remain').waitFor();
-    assert.match(await ice.locator('#hero-meta').textContent(),/固定攻略・非角色同步/);
+    assert.match(await ice.locator('#hero-meta').textContent(),/固定攻略・可以貼角色來比/);
     assert.equal(await ice.locator('#ll-remain').textContent(),'31.25%');
     await ice.locator('#ll-warm').uncheck();
     assert.equal(await ice.locator('#ll-remain').textContent(),'39.5%');assert.equal(await ice.locator('#ll-status').getAttribute('data-ok'),'false');

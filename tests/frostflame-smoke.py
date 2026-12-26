@@ -15,7 +15,7 @@ with sync_playwright() as p:
         for i in range(1, 7):
             f.locator(f'#tab-s{i}').click()
             over = f.locator('html').evaluate('e=>e.scrollWidth-e.clientWidth'); assert over <= 0, (w, i, over)
-            small = f.locator('body').evaluate("e=>[...e.querySelectorAll('button,select,.btn')].filter(x=>x.offsetParent&&x.getBoundingClientRect().height<39.5).map(x=>x.className+x.textContent)"); assert not small, small
+            small = f.locator('body').evaluate("e=>[...e.querySelectorAll('button,select,.btn')].filter(x=>x.offsetParent&&x.getBoundingClientRect().height<43.5).map(x=>x.className+x.textContent)"); assert not small, small
         assert f.locator('.hero-art').evaluate('e=>e.complete&&e.naturalWidth>0'); g.close()
     c = b.new_context(viewport={'width': 390, 'height': 844}, permissions=['clipboard-read', 'clipboard-write']); g = watch(c.new_page())
     g.goto(base + 'builds/frostflame/index.html'); g.wait_for_url('**/?build=frostflame')  # 單獨開啟會導回外殼

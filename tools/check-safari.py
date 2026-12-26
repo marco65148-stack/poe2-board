@@ -4,10 +4,12 @@
     apt-get install -y webkit2gtk-driver xvfb && pip install selenium
     python3 tools/check-safari.py [寬度…，預設 360 390 430] [--shots 資料夾]
 
-每一頁、每個階段、所有摺疊都打開，跑 tests/layout-audit.js。加 --shots 會把每一段畫面存成圖，用眼睛看一遍。
+每一頁、每個階段、所有摺疊都打開，跑 tests/layout-audit.js；再貼上一份角色代碼（Safari 引擎要解得開），每一頁重跑一次。
+加 --shots 會把每一段畫面存成圖，用眼睛看一遍。
 """
 import functools
 import http.server
+import json
 import os
 import pathlib
 import subprocess
@@ -25,6 +27,10 @@ PAGES = {'毒爆': 'board.html', '冰霜': 'ice-shot/index.html', '剔骨': 'bui
 OPEN = """document.querySelectorAll('details').forEach(e=>e.open=true);
 document.querySelectorAll('[data-act]').forEach(e=>0);for(let i=1;i<7;i++){const h=document.querySelector(`[data-act="${i}"]`);if(h&&h.getAttribute('aria-expanded')!='true')h.click()}
 const m=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='展開');if(m)m.click();window.guideLoadRest&&guideLoadRest()"""
+
+
+# 貼代碼：和使用者在手機上長按貼上一樣，框裡一有內容就會讀
+PASTE = """document.querySelector('#me [data-me="paste"]').click();setTimeout(()=>{const e=document.querySelector('.me-in');e.value=arguments[0];e.dispatchEvent(new Event('input',{bubbles:true}))},150)"""
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -46,6 +52,7 @@ def main():
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(site)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     base, audit = f'http://127.0.0.1:{srv.server_port}/', (ROOT / 'tests/layout-audit.js').read_text(encoding='utf-8')
+    code = json.loads(subprocess.run(['node', str(ROOT / 'tests/make-code.cjs')], check=True, capture_output=True, text=True).stdout)['follow']['eviscerate'][3]
     x = subprocess.Popen(['Xvfb', ':83', '-screen', '0', '480x960x24'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     os.environ.update(DISPLAY=':83', WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS='1', LIBGL_ALWAYS_SOFTWARE='1', WEBKIT_DISABLE_COMPOSITING_MODE='1')
     time.sleep(1)
@@ -57,12 +64,19 @@ def main():
         d = webdriver.WebKitGTK(options=opt, service=Service('/usr/bin/WebKitWebDriver'))
         d.set_window_size(470, 900)
         for w in widths:
-            for name, url in PAGES.items():
+            for mine, (name, url) in [(m, x) for m in (False, True) for x in PAGES.items()]:
                 d.switch_to.default_content()
                 d.get(base + 'frame.html')
                 d.execute_script("const f=document.getElementById('f');f.style.width=arguments[0]+'px';f.src=arguments[1]", w, f'poe2-board/{url}?embed=1')
                 time.sleep(4)
                 d.switch_to.frame(d.find_element('id', 'f'))
+                if mine:
+                    if not d.execute_script("return !!localStorage.getItem('poe2-board.myChar')"):
+                        d.execute_script(PASTE, code)
+                        time.sleep(4)
+                    got = d.execute_script("const e=document.querySelector('.me-top');return e?e.innerText:document.querySelector('#me').innerText")
+                    if '90 級' not in got:
+                        raise SystemExit(f'{name}：Safari 引擎讀不到角色代碼：{got[:200]}')
                 d.execute_script(OPEN)
                 time.sleep(1.5)
                 d.execute_script(audit)
@@ -78,12 +92,13 @@ def main():
                         while y < full:
                             d.execute_script("scrollTo({top:arguments[0],behavior:'instant'})", y)
                             time.sleep(.15)
-                            d.save_screenshot(str(shots / f'{w}-{name}-{i + 1}-{k:02d}.png'))
+                            d.save_screenshot(str(shots / f'{w}-{name}{"-有角色" if mine else ""}-{i + 1}-{k:02d}.png'))
                             y, k = y + view, k + 1
-                print(f'{name} {w}px：', '沒問題' if not found else f'{len(found)} 個問題')
+                print(f'{name}{"（有角色）" if mine else ""} {w}px：', '沒問題' if not found else f'{len(found)} 個問題')
                 for row, stage in found.items():
                     print('   ', f'（階段 {stage}）' if n > 1 else '', row)
                 bad += len(found)
+            d.execute_script('localStorage.clear()')
     finally:
         if d:
             d.quit()

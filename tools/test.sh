@@ -18,9 +18,12 @@ node tests/evis-math.test.cjs
 node tests/loop-math.test.cjs
 node --test tests/ice-math.test.cjs
 echo "ice-math passed"
+node --test tests/char-code.test.cjs > /dev/null || { node --test tests/char-code.test.cjs; exit 1; }
+echo "char-code passed"
 node tests/site-smoke.cjs
 python3 tests/eviscerate-smoke.py "http://127.0.0.1:$PORT/poe2-board/" $1
 python3 tests/frostflame-smoke.py "http://127.0.0.1:$PORT/poe2-board/" $1
+python3 tests/char-smoke.py "http://127.0.0.1:$PORT/poe2-board/" $1
 skipped=()
 if python3 -c 'import fontTools' 2> /dev/null; then python3 tools/update-fonts.py --check ${1:+--chrome "$1"}; else skipped+=('標題缺字檢查（缺 fontTools）'); fi
 if command -v WebKitWebDriver > /dev/null && command -v Xvfb > /dev/null; then python3 tools/check-safari.py 390; else skipped+=('Safari 版面檢查（缺 WebKitWebDriver 或 Xvfb）'); fi

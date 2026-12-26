@@ -512,6 +512,7 @@
     ascDisc = null;
     ascTitleBox = null;
     freshColor = '#9fe8ff';
+    mine = null; // 使用者自己點過的節點（貼角色代碼時才有）
     onSelect = null;
     onHover = null;
     constructor(e, t) {
@@ -1355,7 +1356,24 @@
         e.arc(t.x, t.y, i * (t.t === 1 ? 0.2 : 0.3) + 1.5 * r, 0, Math.PI * 2);
         e.stroke();
       }
-      if (this.fresh.has(t.i)) {
+      if (this.mine && t.t !== 0 && t.t !== 5) {
+        // 點過的右下角一個綠點，沒點的整圈橘色；拉遠時小點只剩顏色
+        const o = t.t === 1 && this.cam.zoom < 0.05, h = this.mine.has(t.i), n = i * (t.t === 1 ? 0.2 : 0.3);
+        e.beginPath();
+        if (h) {
+          const q = o ? 0 : n * 0.72;
+          e.arc(t.x + q, t.y + q, (o ? 2.6 : t.t === 1 ? 3.6 : 5) * r, 0, Math.PI * 2);
+          e.fillStyle = '#97dba4';
+          e.fill();
+          e.lineWidth = 1.2 * r;
+          e.strokeStyle = '#0d0a08';
+        } else {
+          e.arc(t.x, t.y, o ? 3.8 * r : n + 3 * r, 0, Math.PI * 2);
+          e.lineWidth = (o ? 1.4 : 2.4) * r;
+          e.strokeStyle = '#ffb45c';
+        }
+        e.stroke();
+      } else if (this.fresh.has(t.i)) {
         const o = t.t === 1 && this.cam.zoom < 0.05;
         e.strokeStyle = this.freshColor;
         e.lineWidth = (o ? 1.1 : 1.6) * r;
@@ -1389,7 +1407,7 @@
           ((si(d.t, h) || u || (this.viewMode === 'asc' && (d.t === 6 || d.t === 7))) && t.push(d));
       }
       t.sort((d, h) => {
-        const u = (p) => (p.t === 7 || p.t === 3 || p.t === 0 ? 0 : p.t === 2 || p.t === 5 ? (this.fresh.has(p.i) ? 1 : 2) : 3);
+        const u = (p) => (p.t === 7 || p.t === 3 || p.t === 0 ? 0 : p.t === 2 || p.t === 5 ? ((this.mine ? !this.mine.has(p.i) : this.fresh.has(p.i)) ? 1 : 2) : 3);
         return u(d) - u(h);
       });
       const i = this.viewMode === 'asc' ? (this.canvas.clientWidth < 520 ? 6 : 10) : this.canvas.clientWidth < 520 ? 12 : 24,

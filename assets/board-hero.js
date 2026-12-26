@@ -40,12 +40,65 @@
     '<h2 class="sec-h">快速上手與角色狀態</h2><div class="folds"><details class="fold" id="quick"><summary>30 秒看懂玩法</summary><div class="fold-body"><ol class="qs">' + TEXT.quick.map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ol><p class="tiny">' + esc(TEXT.source) + '</p></div></details>' +
     '<details class="fold" id="compare"><summary><span><span class="ph">流派比較：</span><span class="ph">該選哪一套</span></span></summary><div class="fold-body"><div id="compare-cards"></div></div></details></div></div>');
   var foot = make('<p class="tiny board-foot">主視覺與圖示為本站自製。非官方玩家整理，角色資料和勾選進度只存在你的瀏覽器。</p>');
+  /* 跟你的角色比（每頁共用的卡片，在 char-panel.js）。這一頁收到角色後，下面整頁都會換成那隻角色 */
+  var ME = 'pasted-code', box = make('<section id="me" class="me" aria-label="跟你的角色比"></section>'), me = null, stored = false, turn = 0, feeding = false;
+  var PLACE = { skills: 'skills', gear: 'gear', passives: 'tree', quest: 'rewards' };
+  function ready(run) { if (window.PoeBoard && window.PoeBoard.view) run(window.PoeBoard); else window.addEventListener('poe-board', function () { run(window.PoeBoard); }, { once: true }); }
+  var has = function (list) { return (list || []).some(function (c) { return c.characterId === ME; }); };
+  function feed(ch) {
+    var no = ++turn; feeding = true; stored = false; // 連貼兩次時，只留最後那一次
+    ready(function (app) {
+      var db = app.db;
+      Promise.all([db.progress(ME), db.progress(db.demo), db.snapshots(db.demo)]).then(function (r) {
+        var mine = r[0], demo = r[1], old = ((r[2] || []).filter(function (x) { return x.source === 'demo'; })[0] || {}).data || {}, now = new Date().toISOString();
+        if (!mine) {
+          mine = db.blank(ME);
+          // 第一次貼：之前在示範角色上自己勾過的獎勵帶過來（數量和時間都沒變，就是沒動過）
+          var rows = demo ? Object.keys(demo.campaign.rewards).map(function (k) { return demo.campaign.rewards[k]; }) : [];
+          if (demo && !(rows.length === (old.demoTicks || 3) && rows.every(function (x) { return x.checked && x.updatedAt === demo.updatedAt; }))) mine.campaign.rewards = JSON.parse(JSON.stringify(demo.campaign.rewards));
+        }
+        // 代碼看得出來已經領過的，直接打勾；看不出來的不動
+        (CharCode.quests(ch, app.tree.campaign) || []).forEach(function (q) {
+          var was = mine.campaign.rewards[q.id];
+          if (q.done && !(was && was.checked)) mine.campaign.rewards[q.id] = { checked: true, choice: q.choice, choiceNodeId: q.node, updatedAt: now, source: 'acceptedSuggestion' };
+        });
+        mine.updatedAt = now;
+        return db.save(mine);
+      }).then(function () { if (no === turn) return app.applyHash(CharCode.snapshot(ch)).then(function () { if (no !== turn) return; feeding = false; stored = true; return app.refresh(); }); })
+        .catch(function (e) { feeding = false; console.error(e); });
+    });
+  }
+  function leave() { // 移除角色：回到示範角色
+    turn++; feeding = stored = false;
+    ready(function (app) {
+      app.db.characters().then(function (list) {
+        if (!has(list)) return;
+        return app.db.remove(ME).then(function () { try { localStorage.removeItem('poe2-board.rewards.' + ME); } catch (e) { /* 沒存 */ } return app.seedIfEmpty(); }).then(function () { return app.db.characters(); }).then(function (rest) {
+          app.characters = rest;
+          if (app.currentId === ME) app.currentId = (rest[0] || {}).characterId || '';
+          return app.refresh();
+        });
+      }).catch(function (e) { console.error(e); });
+    });
+  }
+  fetch('./data/poison-demo.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
+    me = window.CharPanel(box, {
+      build: 'poison-bow', label: function () { return '開荒示範'; }, stage: function () { return 0; }, go: function () {}, fill: feed, drop: leave,
+      lead: '貼上角色代碼，下面整頁都會換成你的角色，還會列出離這套差什麼。貼一次，每個流派都會跟著比。',
+      stages: [{ short: d.level + ' 級的配置', skills: d.skills, points: d.points, big: d.big, checks: [], more: [['from', 60, ['res', 75]], ['not', '凋零衰解', '中毒會歸零']] }],
+      jump: function (to) { var t = document.getElementById(PLACE[to] || to); if (t) t.scrollIntoView({ block: 'start', behavior: 'instant' }); return !!t; }
+    });
+    // 角色卡和下面整頁要是同一隻：卡片沒有角色就清掉，下面沒存到就再放一次
+    if (!me.char()) leave();
+    else ready(function (app) { if (has(app.characters)) stored = true; else if (!feeding) feed(me.char()); });
+  }).catch(function (e) { console.error(e); box.hidden = true; });
   G.kpis(one(hero, '#hero-kpi'), 'poison-bow');
   G.compare(one(intro, '#compare-cards'), 'poison-bow');
   one(hero, '#hero-next-go').addEventListener('click', function () { var b = one(app, '.poe-step button[data-jump]'); if (b) b.click(); });
 
   function fillHero(main) {
     var demo = !!one(app, '.poe-demo-badge'), step = one(main, '.poe-step'), n = /(\d+)\D+(\d+)/.exec(text(main, '.reward-head .muted'));
+    main.classList.toggle('is-live', !demo); // 真的角色：技能和裝備什麼名字都可能有，用一般字型才不會粗細不一
     if (n) {
       var pct = Math.round(n[1] / n[2] * 100), bar = one(hero, '#total-bar');
       one(hero, '#total-count').textContent = n[1] + '／' + n[2] + '　' + pct + '%';
@@ -59,14 +112,19 @@
     }
     var gaps = all(main, '.poe-res-row').map(function (r) { return [r.dataset.el, text(r, '.poe-res-row__name'), /缺\s*(\d+)/.exec(text(r, '.poe-gap-badge__gap'))]; }).filter(function (g) { return g[2]; });
     one(hero, '#hero-gaps').innerHTML = gaps.length ? gaps.map(function (g) { return '<span class="poe-stat-chip poe-stat-chip--' + esc(g[0]) + '">' + esc(g[1]) + '抗性缺 ' + g[2][1] + '</span>'; }).join('') : '<span class="tag ok">三元素抗性已滿 75%</span>';
-    one(hero, '#hero-meta').innerHTML = G.tag('流亡黯道 2・1.0 版', 'gold') + (demo ? G.tag('示範資料・同步後換成你的角色', 'amber') : G.tag('角色同步', 'acc'));
+    one(hero, '#hero-meta').innerHTML = G.tag('流亡黯道 2・1.0 版', 'gold') + (demo ? G.tag('示範資料・貼上代碼就換成你的角色', 'amber') : G.tag('角色同步', 'acc'));
   }
 
   function skill(card) {
-    var name = text(card, '.poe-sk-title'), main = one(card, '.poe-sk-gem--main'), dps = one(card, '.poe-sk-dps'), btn = one(card, '[data-expand]'), kw = one(card, '.poe-sk-kw');
+    var name = text(card, '.poe-sk-title'), main = one(card, '.poe-sk-gem--main'), dps = one(card, '.poe-sk-dps'), btn = one(card, '[data-expand]'), kw = one(card, '.poe-sk-kw'), group = '';
     if (!name || !main) return;
+    // 真的角色：展開只會把名稱再列一次，孔數和其他招的傷害也看不出來，這些都不顯示
+    if (!one(app, '.poe-demo-badge')) {
+      all(card, '.details,.poe-sk-count').forEach(function (x) { x.remove(); }); btn = null;
+      if (dps && text(dps, 'b') === '—') { group = (/武器組 ([一二])/.exec(dps.textContent) || [])[1] || ''; dps = null; }
+    }
     var info = [text(main, '.poe-sk-socket__lv')].concat(all(main, '.poe-sk-sub').map(function (x) { return x.textContent; })).filter(Boolean).join('・');
-    var head = make('<header class="sk-h">' + G.sock(name) + '<div><h3 class="skill-name' + (one(card, '.poe-sk-title.is-sys') ? ' is-sys' : '') + '">' + esc(name) + '</h3>' + (info ? '<span class="en">' + esc(info) + '</span>' : '') + '<div class="sk-tags">' + G.tag(text(card, '.poe-sk-tag'), 'acc') + (one(card, '.zh-badge') ? G.tag('暫無官方中文', 'amber') : '') + '</div></div></header>');
+    var head = make('<header class="sk-h">' + G.sock(name) + '<div><h3 class="skill-name' + (one(card, '.poe-sk-title.is-sys') ? ' is-sys' : '') + '">' + esc(name) + '</h3>' + (info ? '<span class="en">' + esc(info) + '</span>' : '') + '<div class="sk-tags">' + G.tag(text(card, '.poe-sk-tag'), 'acc') + (group ? G.tag('武器組' + group, 'gold') : '') + (one(card, '.zh-badge') ? G.tag('暫無官方中文', 'amber') : '') + '</div></div></header>');
     var bar = make('<div class="sk-bar"></div>');
     if (dps) {
       var n = one(dps, 'b');
@@ -83,9 +141,9 @@
     });
     var oldHead = one(card, '.poe-sk-head'), flow = one(card, '.poe-sk-flow');
     card.classList.add('sk');
-    oldHead.replaceWith(head); head.after(bar);
+    oldHead.replaceWith(head); if (bar.firstChild) head.after(bar);
     if (kw) head.lastChild.insertBefore(kw, one(head, '.sk-tags'));
-    flow.replaceWith(links);
+    if (links.firstChild) flow.replaceWith(links); else flow.remove();
   }
 
   /* 裝備名牌左邊放部位圖示，和其他頁的裝備牌同一種 */
@@ -123,6 +181,7 @@
     main.dataset.dressed = '1';
     var bar = app.querySelector(':scope > header.topbar'), drop = app.querySelector(':scope > .dropdown');
     main.insertBefore(hero, main.firstChild);
+    main.insertBefore(box, over);
     main.insertBefore(intro, over);
     if (bar) { main.insertBefore(bar, over); if (drop) bar.appendChild(drop); }
     CATS.forEach(function (c) { var s = document.getElementById(c[0]); if (s) s.insertBefore(make('<h2 class="cat-h"><span>' + c[1] + '</span></h2>'), s.firstChild); });
@@ -132,6 +191,12 @@
     /* 主程式的區塊順序和分類列不同；直接排成同一個順序，鍵盤和報讀軟體才會跟畫面一致 */
     ['rewards', 'skills', 'market', 'gear', 'tree'].forEach(function (id) { var x = document.getElementById(id); if (x) main.appendChild(x); });
     main.appendChild(foot);
+    if (window.PoeBoard && window.PoeBoard.currentId === ME) {
+      var again = one(main, '#resync-btn'), state = one(main, '.poe-sync-state');
+      if (again) again.textContent = '更新角色';
+      if (state) { state.dataset.level = 'fresh'; state.lastChild.textContent = '貼上的角色'; }
+    }
+    if (stored && me && !has(window.PoeBoard.characters)) { stored = false; me.forget(); } // 從「更多」刪掉了，上面的卡片一起清
     fillHero(main);
     watchTree();
     var y = lastY, h = held && Date.now() < held.until && one(main, held.sel);
@@ -144,6 +209,8 @@
   /* 記住剛剛點的是哪一個、在畫面的哪個高度；重畫後放回原位，清單才不會在手指下跳動 */
   var held = null, HOLD = ['reward', 'choice', 'act', 'expand', 'miss', 'rfilter'];
   app.addEventListener('click', function (e) {
+    // 貼代碼進來的角色，「重新同步」就是再貼一次
+    if (me && window.PoeBoard && window.PoeBoard.currentId === ME && e.target.closest('#resync-btn')) { e.stopPropagation(); e.preventDefault(); me.open(); return; }
     var t = e.target.closest(HOLD.map(function (k) { return '[data-' + k + ']'; }).join()), sel = '';
     if (t) HOLD.concat('idx').forEach(function (k) { if (t.dataset[k] !== undefined) sel += '[data-' + k + '="' + t.dataset[k].replace(/["\\]/g, '\\$&') + '"]'; });
     held = t && { sel: sel, top: t.getBoundingClientRect().top, focus: document.activeElement === t, until: Date.now() + 800 };

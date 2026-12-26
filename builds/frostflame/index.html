@@ -11,13 +11,15 @@
 <script>(function(){var d=document.documentElement,f;try{f=window.self!==window.top}catch(e){f=true}
 if(f||/[?&]embed=1(&|$)/.test(location.search)){d.className+=' embedded'}else{d.className+=' redirecting';location.replace('../../?build=frostflame'+location.hash)}})();</script>
 <style>@font-face{font-family:"BoardSerif";src:url("./assets/loop-serif.woff2") format("woff2");font-display:swap}.redirecting body{visibility:hidden}</style>
-<link rel="stylesheet" href="../../assets/theme.css?v=1226d">
-<link rel="stylesheet" href="./assets/styles.css?v=1226d">
-<script src="../../assets/guide.js?v=1226d" defer></script>
-<script src="../../assets/star-map.js?v=1226d" defer></script>
-<script src="../../assets/tree-panel.js?v=1226d" defer></script>
-<script src="./assets/loop-math.js?v=1226d" defer></script>
-<script src="./assets/app.js?v=1226d" defer></script>
+<link rel="stylesheet" href="../../assets/theme.css?v=1226e">
+<link rel="stylesheet" href="./assets/styles.css?v=1226e">
+<script src="../../assets/guide.js?v=1226e" defer></script>
+<script src="../../assets/star-map.js?v=1226e" defer></script>
+<script src="../../assets/tree-panel.js?v=1226e" defer></script>
+<script src="../../assets/char-code.js?v=1226e" defer></script>
+<script src="../../assets/char-panel.js?v=1226e" defer></script>
+<script src="./assets/loop-math.js?v=1226e" defer></script>
+<script src="./assets/app.js?v=1226e" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">跳到主要內容</a>
@@ -38,9 +40,10 @@ if(f||/[?&]embed=1(&|$)/.test(location.search)){d.className+=' embedded'}else{d.
       </div>
       <div id="hero-next" class="hero-next"><b>目前階段下一步</b><p id="hero-next-text"></p><button id="hero-next-go" class="btn gold" type="button">前往階段</button></div>
       <div class="meta-row" id="hero-meta"></div>
-      <p id="hero-source" class="tiny">攻略來源：<a href="#sources">查看資料出處</a>。資料不是你的即時角色面板。</p>
+      <p id="hero-source" class="tiny">攻略來源：<a href="#sources">查看資料出處</a></p>
     </div>
   </section>
+  <section id="me" class="me" aria-label="跟你的角色比"></section>
   <section class="warns" aria-labelledby="warn-h"><h2 id="warn-h" class="warn-h">置頂 3 大防雷</h2><ol class="warn-list" id="warn-list"></ol></section>
   <div id="load-error" class="panel error" role="alert" hidden></div>
   <section id="tools" class="block" aria-labelledby="tools-h"><h2 id="tools-h" class="sec-h">快速上手與懶人工具</h2>

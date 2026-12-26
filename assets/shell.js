@@ -158,7 +158,7 @@ tornado: '<path d="M3.500 4.500h17M6 8.500h12.500M8.500 12.500h9M10 16.500h5.500
   }
 
   // 內嵌頁面的「看這套」按鈕會呼叫這裡，不用整頁重載
-  window.PoeShell = { select: function (id) { if (find(id)) { mark(cats[0].id); select(id, { updateUrl: true }); } } };
+  window.PoeShell = { select: function (id, c) { if (find(id)) { mark(catBtns[c] ? c : cats[0].id); select(id, { updateUrl: true }); } } }; // c：直接停在哪一類
 
   function render() {
     tabsEl.classList.toggle('many', builds.length > 3);

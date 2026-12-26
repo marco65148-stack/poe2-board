@@ -415,6 +415,9 @@ def main():
         r['ascNodes'] = sorted(r['ascNodes'] + small)
     # from：除了職業起點，還從哪裡開始連；loose：不用連路的點；note：寫在星盤上方的提醒
     last[-1].update({'from': [SECOND_START], 'loose': LOOSE, 'note': '起點換成女巫／女術者（人格分裂）；如履薄冰、麵條化、事件視界靠受控的蛻變直接點，不用連過去。'})
+    # 大點和昇華大點的名稱：「跟你的角色比」要說還差哪幾個，不用為了名字下載整棵樹
+    used = {i for rows in out['builds'].values() for r in rows for k in ('g', 'a', 'b', 'ascNodes') for i in r[k]}
+    out['names'] = {str(i): NODE[i]['n'] for i in sorted(used) if NODE[i]['t'] in (2, 3, 7)}
     (ROOT / 'data' / 'routes.json').write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
     print('已寫入 data/routes.json')
 

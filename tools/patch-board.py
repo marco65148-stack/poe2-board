@@ -7,7 +7,7 @@
 要改這個編譯檔，就在 PATCHES 加一筆（說明, 原本的字串, 換成的字串），同一串有好幾處要一起換，
 就在後面加上處數。不要直接手改，
 這樣拿到新的編譯檔時可以整批重套。找不到原字串會直接報錯，不會改到一半。
-沒有同步角色時顯示的示範角色在 tools/demo-character.json，改完同樣跑這支。
+沒有同步角色時顯示的示範角色在 tools/demo-character.json，改完同樣跑這支（會一起更新 data/poison-demo.json）。
 """
 import hashlib
 import json
@@ -16,6 +16,7 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 FILE = HERE.parent / 'assets' / 'index-BwgK_J6M.js'
+SPEC = HERE.parent / 'data' / 'poison-demo.json'
 DEMO = json.loads((HERE / 'demo-character.json').read_text(encoding='utf-8'))
 ROWS = 'forEach(e=>e.addEventListener("click",()=>'
 
@@ -140,6 +141,25 @@ PATCHES = [
     ('示範：來過的人手機裡存的是舊的示範角色，開頁時換成新的（自己勾過的獎勵不動：數量和示範附的一樣、時間也都沒變，才算沒動過）',
      'async seedIfEmpty(){if((await H()).length)return;',
      'async refreshDemo(){const e=(await ot(Kt)).find(o=>o.source==="demo"),t=Re();if(!e||e.data?.demoVersion===t.demoVersion)return;await Ce("snapshots",{...e,generatedAt:t.generatedAt,receivedAt:T(),data:{...t,xmlHash:e.xmlHash}});const i=await ve(Kt),a=Object.values(i?.campaign.rewards??{});if(a.length===(e.data?.demoTicks??3)&&a.every(r=>r.checked&&r.updatedAt===i.updatedAt)){i.campaign.rewards={},i.suggestions={};for(const r of ts)i.campaign.rewards[r]={checked:!0,updatedAt:i.updatedAt,source:"user"};await be(i)}}async seedIfEmpty(){if((await H()).length)return void await this.refreshDemo();'),
+    # 貼角色代碼（assets/char-code.js、char-panel.js）：整頁換成那隻角色
+    ('把主程式和存檔功能交給 board-hero.js 用', 'await new ci(s).start(),Ct("lastBackupAt")',
+     'const e=window.PoeBoard=new ci(s);e.db={progress:ve,save:be,blank:Ee,remove:qt,characters:H,snapshots:ot,demo:Kt},await e.start(),window.dispatchEvent(new Event("poe-board")),Ct("lastBackupAt")'),
+    ('同步資料可以直接給整理好的，不一定要是網址', 'async applyHash(e){try{const t=await St(e);', 'async applyHash(e){try{const t=typeof e=="string"?await St(e):e;'),
+    ('貼代碼換角色時的提示', 'this.toastMsg("已同步角色資料，章節獎勵勾選保持不變")', 'this.toastMsg(t.dataSource?.via==="code"?"整頁都換成你的角色了":"已同步角色資料，章節獎勵勾選保持不變")'),
+    ('代碼裡沒有市集價格，不要說成「沒有換裝建議」', '\'<article class="card" style="padding:20px">目前沒有換裝建議。</article>\'',
+     '(e.live?\'<article class="card" style="padding:20px">代碼裡沒有市集價格，所以這裡不列換裝建議。還缺什麼，看最上面的「跟你的角色比」。</article>\':\'<article class="card" style="padding:20px">目前沒有換裝建議。</article>\')'),
+    ('沒有查過市集時，不要說「暫無掛單」', 'sub:u+"。暫無同時補"+a+"的掛單，建議到市集放寬條件。",chips:[],button:{label:"放寬條件"',
+     'sub:p?u+"。暫無同時補"+a+"的掛單，建議到市集放寬條件。":u+"。先換能補這幾項的手套、鞋子、戒指。",chips:[],button:{label:p?"放寬條件":"看裝備"'),
+    ('示範：說怎麼換成自己的技能', '此頁為示範，等同步後顯示你的寶石。', '這是示範角色。在最上面貼上角色代碼，就會換成你的技能。'),
+    ('示範：說怎麼換成自己的裝備', '尚未收到真實裝備。示範資料不會當成你身上的裝備。', '示範角色沒有裝備資料。在最上面貼上角色代碼，就會列出你身上的裝備。'),
+    ('全身裝備：副手、第二枚戒指、護符有戴就列出來，備用武器沒放就不列', '${Rs.map(t=>{const i=e.get(t),a=Bs(',
+     '${["Weapon 1","Weapon 2","Weapon 1 Swap","Weapon 2 Swap","Helmet","Body Armour","Gloves","Boots","Belt","Amulet","Ring 1","Ring 2","Charm 1","Charm 2","Charm 3"].filter(t=>e.has(t)||Rs.includes(t)&&t!=="Weapon 1 Swap").map(t=>{const i=e.get(t),a=Bs('),
+    ('武器沒有附數值時，不要列四格「未記錄」', 'crit:e.crit??e.critChance};return`<div class="poe-weapon__wells">',
+     'crit:e.crit??e.critChance};if(Object.values(t).every(i=>i==null||i===""))return"";return`<div class="poe-weapon__wells">'),
+    ('沒有詞綴的裝備（普通裝）不要掛「沒有可比較的關鍵數值」', '||"沒有可比較的關鍵數值"', '||""'),
+    ('同上：沒有數值就整塊不畫', '${c||`<div class="poe-gear-slot__stats"><span class="poe-stat-chip">${m(ls(i))}</span></div>`}',
+     '${c||(ls(i)?`<div class="poe-gear-slot__stats"><span class="poe-stat-chip">${m(ls(i))}</span></div>`:"")}'),
+    ('每秒傷害算不出來時寫「—」，不要寫 0', '${we(s.coreStats.dps)}</p>', '${we(s.coreStats.dps||NaN)}</p>'),
 ]
 
 # 示範角色整段換掉（說明, 開頭, 結尾, 中間換成什麼），內容在 tools/demo-character.json
@@ -153,6 +173,14 @@ SWAPS = [
     # 版本是內容算出來的，內容一改就跟著變，舊的示範角色才會被換掉
     ('示範：版本', 'function Re(s=T()){return{', 'v:2,kind:"snapshot"', 'demoVersion:"' + hashlib.sha1((js(DEMO) + js([p[2] for p in PATCHES if p[0].startswith('示範')])).encode()).hexdigest()[:8] + '",demoTicks:ts.length,'),
 ]
+
+
+def spec():
+    """「跟你的角色比」在毒爆頁比的是示範角色：技能、輔助、星盤上的點和大點名稱"""
+    tree = {n['i']: n for n in json.loads((HERE.parent / 'data' / 'tree-1_0.min.json').read_text(encoding='utf-8'))['nodes']}
+    nodes = [i for i in DEMO['nodes'] if tree[i]['t'] not in (0, 5)]
+    return js({'level': 38, 'skills': [{'name': s['name'], 'sup': [g['name'] for g in s['gems'][1:]]} for s in DEMO['skills']],
+               'points': [i for i in nodes if not tree[i].get('a')], 'big': [[i, tree[i]['n']] for i in nodes if tree[i]['t'] in (2, 3, 7)]}) + '\n'
 
 
 def swap(text, name, start, end, new):
@@ -190,11 +218,14 @@ def main():
         else:
             raise SystemExit(f'應該有 {times} 處，實際 {rest.count(old)} 處：{name}')
     if check:
+        if not SPEC.exists() or SPEC.read_text(encoding='utf-8') != spec():
+            todo.append('data/poison-demo.json')
         if todo:
             raise SystemExit('還沒套用：' + '、'.join(todo))
         print(f'{done} 筆修補都在')
         return
     FILE.write_text(text, encoding='utf-8')
+    SPEC.write_text(spec(), encoding='utf-8')
     print(f'套用 {len(todo)} 筆，原本就有 {done} 筆')
 
 
