@@ -11,15 +11,16 @@
 <script>(function(){var d=document.documentElement,f;try{f=window.self!==window.top}catch(e){f=true}
 if(f||/[?&]embed=1(&|$)/.test(location.search)){d.className+=' embedded'}else{d.className+=' redirecting';location.replace('../../?build=eviscerate'+location.hash)}})();</script>
 <style>@font-face{font-family:"BoardSerif";src:url("./assets/evis-serif.woff2") format("woff2");font-display:swap}.redirecting body{visibility:hidden}</style>
-<link rel="stylesheet" href="../../assets/theme.css?v=1226e">
-<link rel="stylesheet" href="./assets/styles.css?v=1226e">
-<script src="../../assets/guide.js?v=1226e" defer></script>
-<script src="../../assets/star-map.js?v=1226e" defer></script>
-<script src="../../assets/tree-panel.js?v=1226e" defer></script>
-<script src="../../assets/char-code.js?v=1226e" defer></script>
-<script src="../../assets/char-panel.js?v=1226e" defer></script>
-<script src="./assets/evis-math.js?v=1226e" defer></script>
-<script src="./assets/app.js?v=1226e" defer></script>
+<link rel="stylesheet" href="../../assets/theme.css?v=1230b">
+<link rel="stylesheet" href="./assets/styles.css?v=1230b">
+<script src="../../assets/guide.js?v=1230b" defer></script>
+<script src="../../assets/rewards.js?v=1230b" defer></script>
+<script src="../../assets/star-map.js?v=1230b" defer></script>
+<script src="../../assets/tree-panel.js?v=1230b" defer></script>
+<script src="../../assets/char-code.js?v=1230b" defer></script>
+<script src="../../assets/char-panel.js?v=1230b" defer></script>
+<script src="./assets/evis-math.js?v=1230b" defer></script>
+<script src="./assets/app.js?v=1230b" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">跳到主要內容</a>
@@ -56,7 +57,9 @@ if(f||/[?&]embed=1(&|$)/.test(location.search)){d.className+=' embedded'}else{d.
   <section id="progress" class="cat" aria-labelledby="progress-h"><h2 id="progress-h" class="cat-h"><span>進度</span></h2>
     <div id="stages"><div class="legend" id="legend"></div>
     <div class="stage-tabs" id="stage-tabs" role="tablist" aria-label="選擇養成階段"></div><div id="stage-view" role="tabpanel" tabindex="-1"></div></div>
-    <h3 id="data" class="sec-h">範例角色與使用率</h3><div id="data-view"></div></section>
+    <h3 id="data" class="sec-h">範例角色與使用率</h3><div id="data-view"></div>
+    <div id="rewards"></div>
+  </section>
   <section id="skills" class="cat" aria-labelledby="skills-h"><h2 id="skills-h" class="cat-h"><span>技能</span></h2>
     <div id="stage-skills"></div>
     <h3 id="combo" class="sec-h">刷圖、打王連招與打擊計算器</h3><div id="combo-view"></div><div id="strike" class="panel"></div></section>

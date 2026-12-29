@@ -158,7 +158,7 @@ def main():
                 texts[n['n']].append(' '.join(one.get('s') or []))
     digits = lambda t: sorted(re.findall(r'\d+(?:\.\d+)?', t))
     table = {r['stage']: r for r in extra['statAndManaGuide']['strIntTable']}
-    names = {4: '43–59 級', 5: '初入異界', 6: '十五階地圖', 7: '懦夫的遺產', 8: '獵首', 9: '畢業'}
+    names = {4: '43 級～劇情結束', 5: '初入異界', 6: '十五階地圖', 7: '懦夫的遺產', 8: '獵首', 9: '畢業'}
     for s in ice['stages']:
         i, where = s['index'], '冰霜・' + s['shortTitle']
         attr, spirit = skills(where, [(k['name'], k['supports'], k['socketNote']) for k in s['skills']], {1: 25, 2: 30, 3: 42, 4: 59}.get(i, 100))
@@ -175,7 +175,7 @@ def main():
             count['天賦'] += 1
             if not any(set(digits(k['effect'])) <= set(digits(t)) for t in texts[k['name']]):
                 bad.append(f'{where} 天賦「{k["name"]}」：頁面寫「{k["effect"]}」，官方是 {texts[k["name"]]}')
-    for k, level in (('31 級弓技能寶石', 9), ('龍捲射擊（41 級寶石）', 11), ('20 級弓技能（畢業）', 20)):
+    for k, level in (('弓技能寶石 9 級（角色 31 級）', 9), ('龍捲射擊 11 級寶石（角色 41 級）', 11), ('20 級弓技能（畢業）', 20)):
         same('冰霜 ' + k, next(x['need'] for x in ice['statCheck']['items'] if x['label'] == k), need(level))
     same('希望之火要的敏捷', next(x['need'] for x in ice['statCheck']['items'] if '希望之火' in x['label']), ref['bases']['部落弓'][0][2])
 

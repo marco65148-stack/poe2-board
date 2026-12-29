@@ -11,7 +11,7 @@ const {spawn}=require('child_process');
     assert.ok(process.env.POE2_TEST_SITE,'set POE2_TEST_SITE to parent of staged poe2-board');
     const port=process.env.POE2_TEST_PORT || '18762';
     // stdio 要忽略：沒人讀的話，伺服器的紀錄塞滿管線（64 KB）就會卡住，後面的頁面全部逾時
-    server=spawn('python',['-m','http.server',port,'--bind','127.0.0.1'],{cwd:process.env.POE2_TEST_SITE,stdio:'ignore'});
+    server=spawn('python3',['-m','http.server',port,'--bind','127.0.0.1'],{cwd:process.env.POE2_TEST_SITE,stdio:'ignore'});
     const base='http://127.0.0.1:'+port+'/poe2-board/';
     for(let attempt=0;attempt<40;attempt++){
       try{if((await fetch(base)).ok)break}catch{}
@@ -22,29 +22,8 @@ const {spawn}=require('child_process');
     if(process.env.CHROMIUM_ARGS)options.args=JSON.parse(process.env.CHROMIUM_ARGS);
     browser=await chromium.launch(options);
     const errors=[];
-    // 手機首屏：主視覺裡就要看得到「現在先做什麼」和抗性缺口，按鈕不用捲動就按得到
-    for(const height of [640,780,844]){
-      const page=await browser.newPage({viewport:{width:360,height}});page.on('pageerror',e=>errors.push(String(e)));
-      await page.goto(base);
-      const f=page.frameLocator('#shell-frame-poison-bow');
-      await f.locator('.poe-res-panel').waitFor();await f.locator('#hero-kpi .kpi-c').first().waitFor();
-      const result=await f.locator('body').evaluate(el=>{
-        const rec=s=>{const r=el.querySelector(s).getBoundingClientRect();return{y:r.y,bottom:r.bottom,height:r.height}};
-        return{next:rec('#hero-next'),button:rec('#hero-next-go'),gaps:el.querySelectorAll('#hero-gaps>*').length,res:rec('.poe-res-panel'),step:rec('.poe-step:first-child'),screen:innerHeight,nav:rec('.bottom-nav').height,rows:el.querySelectorAll('.poe-res-row').length,scrollWidth:document.documentElement.scrollWidth}
-      });
-      assert.equal(result.nav,0,'內嵌時應隱藏頁內導覽');
-      assert.equal(await page.locator('.shell-cat').count(),5);
-      assert.equal(result.rows,4);
-      assert.ok(result.gaps>=1);
-      assert.ok(result.next.bottom<=result.screen,'下一步要在首屏');
-      assert.ok(result.button.bottom<=result.screen&&result.button.height>=43.5);
-      assert.ok(result.res.y<result.step.y,'手機先看抗性缺口再看行動');
-      assert.equal(result.scrollWidth,360);
-      console.log('mobile 360x'+height,JSON.stringify(result));
-      await page.close();
-    }
     // 每個流派一致：同一份樣式、同樣的開頭結構、同樣的分類牌；主色各自不同。新流派加在這裡
-    const BUILDS=[['poison-bow','poison'],['ice-shot','ice'],['eviscerate','chaos'],['frostflame','flame']];
+    const BUILDS=[['ice-shot','ice'],['eviscerate','chaos'],['frostflame','flame']];
     assert.deepEqual((await (await fetch(base+'data/builds.json')).json()).builds.map(b=>[b.id,b.theme]),BUILDS,'data/builds.json 有新流派，這裡也要加');
     for(const [width,height] of [[390,844],[1280,900]]){
       const seen=[];
@@ -62,7 +41,7 @@ const {spawn}=require('child_process');
         },theme));
         await page.close();
       }
-      seen.forEach((x,i)=>assert.deepEqual(x.same,seen[0].same,BUILDS[i][0]+' 和毒爆頁不一致'));
+      seen.forEach((x,i)=>assert.deepEqual(x.same,seen[0].same,BUILDS[i][0]+' 和冰霜頁不一致'));
       assert.equal(seen[0].same.sheet,1);assert.ok(seen[0].same.art);assert.equal(seen[0].same.cats,'進度,技能,裝備,天賦');assert.equal(seen[0].same.cards,BUILDS.length);assert.equal(seen[0].same.over,0);
       assert.equal(new Set(seen.map(x=>x.accent)).size,BUILDS.length);
       console.log(BUILDS.length+' builds '+width,JSON.stringify(seen[0].same));
@@ -70,72 +49,80 @@ const {spawn}=require('child_process');
     // 最上面那排流派按鈕：手機上一排看得完、不用左右滑，字也不能被切掉
     for(const width of [360,375,390,430,768,1280]){
       const page=await browser.newPage({viewport:{width,height:800}});page.on('pageerror',e=>errors.push(String(e)));await page.goto(base);await page.locator('.shell-tab').nth(BUILDS.length-1).waitFor();await page.evaluate(()=>document.fonts.ready);
+      assert.deepEqual(await page.locator('.shell-tab').evaluateAll(ts=>ts.map(t=>t.id)),BUILDS.map(([id])=>'shell-tab-'+id));
       const bar=await page.evaluate(()=>{const t=document.getElementById('shell-tabs');return{over:t.scrollWidth-t.clientWidth,cut:[...t.children].filter(b=>b.scrollWidth>b.clientWidth+1||b.getBoundingClientRect().height<38).map(b=>b.textContent)}});
       assert.deepEqual(bar,{over:0,cut:[]},width+' 寬的流派列放不下');await page.close();
     }
     console.log('build tabs fit in one row from 360 to 1280');
-    // 毒爆頁重畫：主視覺留著、捲動不跳、星盤照樣畫得出來、彈窗按得到
+    // 舊流派設定、直接開同步頁和連續同步
     {
-      const page=await browser.newPage({viewport:{width:390,height:844}});page.on('pageerror',e=>errors.push(String(e)));
-      await page.goto(base+'?build=poison-bow');const f=page.frameLocator('#shell-frame-poison-bow'),body=f.locator('body');
-      const row=f.locator('.reward-row[aria-checked],.reward-row').nth(2);await row.waitFor();await f.locator('#hero-kpi .kpi-c').first().waitFor();
-      await body.evaluate(()=>{window.__pic=document.querySelector('.hero-pic img')});
-      await row.scrollIntoViewIfNeeded();await page.waitForTimeout(300);
-      const top=()=>row.evaluate(r=>r.getBoundingClientRect().top),y0=await top(),c0=await f.locator('#total-count').textContent();
-      await row.click();await page.waitForTimeout(300);
-      const y1=await top(),after=await body.evaluate(()=>({same:window.__pic===document.querySelector('.hero-pic img'),heroes:document.querySelectorAll('.hero').length,plaques:document.querySelectorAll('.cat-h').length}));
-      assert.ok(Math.abs(y1-y0)<3,'勾選後按的那一列在畫面上移動了 '+y0+'→'+y1);assert.deepEqual([after.same,after.heroes,after.plaques],[true,1,4]);
-      assert.notEqual(await f.locator('#total-count').textContent(),c0);
-      await page.locator('#shell-cat-passives').click();await page.waitForTimeout(2200);
-      assert.ok(await f.locator('#tree-canvas').evaluate(c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]+d[i+1]+d[i+2]>120)n++;return c.hasAttribute('width')&&n>1000}),'星盤空白');
-      await f.locator('#more-btn').click();await f.locator('#close-modal').click({timeout:3000});assert.equal(await f.locator('.modal').count(),0);
+      const page=await browser.newPage();page.on('pageerror',e=>errors.push(String(e)));
+      const f=page.frameLocator('#shell-frame-ice-shot');
+      async function iceOnly(){
+        await f.locator('#hero-next-go').waitFor();
+        assert.equal(await page.locator('#shell-frame-poison-bow').count(),0);
+        assert.equal(await page.locator('#shell-tab-ice-shot').getAttribute('aria-selected'),'true');
+      }
+      await page.goto(base);await iceOnly();
+      await page.evaluate(()=>localStorage.setItem('poe2-board.shell.build','poison-bow'));
+      await page.reload();await iceOnly();
+      await page.evaluate(()=>localStorage.setItem('poe2-board.shell.build','frostflame'));
+      await page.goto(base+'?build=poison-bow');await iceOnly();
+      await page.goto(base+'board.html#rewards');await page.waitForURL(base+'?build=ice-shot#rewards');await iceOnly();
+      const sync=page.locator('#shell-frame-poison-bow');
+      async function received(hash){
+        await sync.waitFor();
+        await page.waitForFunction(h=>document.querySelector('#shell-frame-poison-bow').contentWindow.location.hash===h,hash);
+        assert.equal(await sync.evaluate(el=>el.contentWindow.location.href),base+'board.html'+hash);
+        assert.equal(new URL(page.url()).hash,hash);
+        assert.equal(await page.locator('.shell-tab[aria-selected=true]').count(),0);
+      }
+      await page.goto(base+'board.html#r=test%2B1');await page.waitForURL(base+'#r=test%2B1');await received('#r=test%2B1');
+      await page.evaluate(()=>location.hash='#r=test%2F2');await received('#r=test%2F2');
+      await page.locator('#shell-tab-ice-shot').click();await f.locator('#hero-next-go').waitFor();
+      assert.equal(new URL(page.url()).hash,'');
       // 比較卡直接切流派，網址跟著變
       await f.locator('#compare>summary').click();await f.locator('[data-build="eviscerate"]').click();
       await page.frameLocator('#shell-frame-eviscerate').locator('#hero-next-go').waitFor();
       assert.match(page.url(),/build=eviscerate/);assert.equal(await page.locator('#shell-tab-eviscerate').getAttribute('aria-selected'),'true');
-      // 單獨開 board.html 會導回外殼，同步連結的 # 內容要帶著走
-      await page.goto(base+'board.html#rewards');await page.waitForURL(/\?build=poison-bow#rewards$/);
-      await page.close();console.log('board re-render, tree, dialog, compare switch and redirect passed');
+      await page.close();
     }
-    // 來過的人手機裡存著舊的示範角色：開頁要換成新的，自己勾過的獎勵不能動（就算是一載入就勾）
-    for(const who of ['自己勾過','沒動過','12 月 25 日版沒動過']){
-      const ctx=await browser.newContext({viewport:{width:390,height:844}}),page=await ctx.newPage();page.on('pageerror',e=>errors.push(String(e)));
-      const state=()=>page.evaluate(()=>[document.querySelector('.poe-tree-detail__count').textContent,document.querySelector('#total-count').textContent]);
-      await page.goto(base+'board.html?embed=1');await page.locator('.poe-res-panel').waitFor();await page.waitForTimeout(300);
-      const fresh=await state();
-      if(who==='自己勾過'){await page.locator('[data-reward]').first().evaluate(b=>b.click());await page.waitForTimeout(400);}
-      const mine=await state();assert.equal(mine[1]===fresh[1],who!=='自己勾過');
-      // 那一版只附 3 項已拿的獎勵，也沒有記數量
-      await page.evaluate(first=>new Promise((ok,no)=>{const r=indexedDB.open('poe2-board');r.onerror=no;r.onsuccess=()=>{const t=r.result.transaction(['snapshots','character_progress'],'readwrite'),o=t.objectStore('snapshots'),c=t.objectStore('character_progress'),q=o.getAll(),g=c.getAll();
-        q.onsuccess=()=>q.result.forEach(x=>{x.data.demoVersion='old';if(first){delete x.data.demoVersion;delete x.data.demoTicks}x.data.passiveTree.allocatedNodeIds=x.data.passiveTree.allocatedNodeIds.slice(0,9);o.put(x)});
-        g.onsuccess=()=>first&&g.result.forEach(x=>{x.campaign.rewards=Object.fromEntries(Object.entries(x.campaign.rewards).slice(0,3));c.put(x)});t.oncomplete=()=>{r.result.close();ok()}}}),who.startsWith('12 月'));
-      await page.reload();await page.locator('.poe-res-panel').waitFor();await page.waitForTimeout(300);
-      assert.deepEqual(await state(),mine,who+'：舊的示範角色沒有換新，或勾過的獎勵被動到');await ctx.close();
-    }
-    console.log('old demo character is refreshed, ticks are kept');
-    // 章節獎勵：28 筆都要有地點和拿法；打勾、整章完成、用過篩選之後，每一章都還打得開
+    // 三頁共用新清單，舊角色只讀取已勾項目
     {
-      const page=await browser.newPage({viewport:{width:390,height:844}});page.on('pageerror',e=>errors.push(String(e)));
-      await page.goto(base+'board.html?embed=1');await page.locator('#hero-kpi .kpi-c').first().waitFor();
-      const ALL=[5,4,5,8,4,2],act=n=>page.locator(`[data-act="${n}"]`),sum=page.locator('.reward-sum');
-      const rows=()=>page.evaluate(()=>[...document.querySelectorAll('#rewards .acc')].map(a=>a.querySelectorAll('.poe-reward-card').length));
-      const tick=async(id,on)=>{const r=page.locator('[data-reward]').and(page.locator(`[data-reward=${JSON.stringify(id)}]`)),is=async()=>/\bdone\b/.test(await r.getAttribute('class'));if(await is()!==on){await r.click();for(let i=0;i<40&&await is()!==on;i++)await page.waitForTimeout(25);assert.equal(await is(),on,id)}};
-      for(let n=1;n<=6;n++)if(await act(n).getAttribute('aria-expanded')!=='true')await act(n).click();
-      assert.deepEqual(await rows(),ALL);
-      const list=await page.evaluate(()=>[...document.querySelectorAll('.poe-reward-card')].map(c=>({id:c.querySelector('[data-reward]').dataset.reward,t:['.name','.reward-place','.reward-how'].map(q=>(c.querySelector(q)||{textContent:''}).textContent.trim())})));
-      for(const x of list){assert.ok(x.t.every(Boolean),'缺名稱、地點或拿法 '+x.id);assert.ok(!/待確認|天賦點數/.test(x.t.join()),x.t.join('｜'))}
-      for(const x of list)await tick(x.id,true);
-      assert.deepEqual(await rows(),ALL,'打勾後章節不可以自己收起來');
-      assert.match(await sum.textContent(),/天賦點 ＋24・精魂 ＋100・生命 ＋20・生命 ＋5%/);
-      await act(1).click();assert.equal((await rows())[0],0);await act(1).click();assert.equal((await rows())[0],5,'完成的章節要能再打開');
-      await tick(list.find(x=>/^quest:13:/.test(x.id)).id,false);
-      const chip=page.locator('[data-miss]');assert.equal(await chip.textContent(),'＋10% 火抗');
-      await chip.click();assert.deepEqual(await rows(),[0,0,1,0,0,0]);assert.match(await chip.getAttribute('class'),/\bon\b/);
-      await chip.click();assert.deepEqual(await rows(),ALL,'再按一次要恢復');
-      await chip.click();await page.locator('[data-rfilter="all"]').click();assert.deepEqual(await rows(),ALL,'按全部要清掉篩選');
-      const opts=await page.evaluate(()=>[...document.querySelectorAll('.poe-reward-option')].map(o=>o.innerText.trim().split('\n').filter(Boolean)));
-      assert.ok(opts.length>=15&&opts.every(o=>o.length<2||o[0]!==o[1]),'選項名稱和說明重複');
-      await page.close();console.log('28 rewards: places, how-to, ticking, finished chapters, filters and totals passed');
+      const page=await browser.newPage();
+      const ids=require('../data/tree-1_0.min.json').campaign.map(x=>x.id);
+      ids.push('endgame:medved','endgame:vorana','endgame:uhtred','endgame:olroth');
+      await page.goto(base+'ice-shot/index.html?embed=1');
+      await page.locator('#rewards output').waitFor();
+      const old=JSON.stringify({[ids[0]]:{checked:true},[ids[2]]:{checked:false}});
+      const record={characterId:'test',campaign:{rewards:{[ids[1]]:{checked:true},[ids[0]]:{checked:false}}}};
+      await page.evaluate(([old,record])=>new Promise((resolve,reject)=>{
+        localStorage.setItem('poe2-board.rewards.test',old);
+        const req=indexedDB.open('poe2-board',1);
+        req.onupgradeneeded=()=>req.result.createObjectStore('character_progress',{keyPath:'characterId'}).put(record);
+        req.onerror=()=>reject(req.error);
+        req.onsuccess=()=>{req.result.close();resolve()};
+      }),[old,record]);
+      for(const path of ['ice-shot','builds/eviscerate','builds/frostflame']){
+        await page.goto(base+path+'/index.html?embed=1');
+        const buttons=page.locator('#progress > #rewards:last-child .ck');
+        await page.waitForFunction(n=>document.querySelector('#rewards output')?.textContent===n,path==='ice-shot'?'2／32':'3／32');
+        assert.deepEqual(await buttons.evaluateAll(list=>list.map(b=>b.dataset.reward)),ids);
+        if(path==='ice-shot'){await buttons.first().click();await buttons.last().click()}
+        assert.equal(await page.evaluate(()=>localStorage.getItem('poe2-board.rewards.test')),old);
+        assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('poe2-board.rewards.shared'))),{'endgame:olroth':true});
+      }
+      assert.deepEqual(await page.evaluate(()=>new Promise((resolve,reject)=>{
+        const req=indexedDB.open('poe2-board');
+        req.onerror=()=>reject(req.error);
+        req.onsuccess=()=>{
+          const rows=req.result.transaction('character_progress').objectStore('character_progress').getAll();
+          rows.onsuccess=()=>resolve(rows.result);
+          rows.onerror=()=>reject(rows.error);
+          req.result.close();
+        };
+      })),[record]);
+      await page.close();
     }
     // 冰霜頁剛打開、下面的內容還沒載入時就按「天賦」，停的位置要對
     {
@@ -176,18 +163,11 @@ const {spawn}=require('child_process');
         await low.selectOption({index:1});await page.waitForTimeout(250);assert.ok(Math.abs(await y()-y0)<4,'換階段後畫面跳走 '+y0+'→'+await y());assert.equal(await pick.evaluate(e=>e.selectedIndex),1,'星盤要跟著換');
         await page.close();
       }
-      // 毒爆用同一個元件；全螢幕時點節點也要看得到說明
-      const page=await browser.newPage({viewport:{width:390,height:844}});page.on('pageerror',e=>errors.push(String(e)));
-      await page.goto(base+'board.html?embed=1');await page.locator('#tree-canvas').scrollIntoViewIfNeeded();await page.waitForTimeout(1500);
-      assert.ok(await page.locator('#tree-canvas').evaluate(lit)>250);assert.equal(await page.evaluate(()=>typeof StarMap),'function');
-      await page.locator('[data-zoom="full"]').click();await page.waitForTimeout(400);assert.equal(await page.locator('[data-zoom="full"]').textContent(),'離開全螢幕');
-      const seen=await page.evaluate(()=>{const s=document.querySelector('.tree-stage').getBoundingClientRect(),d=document.querySelector('.tree-inspect').getBoundingClientRect();return [s.top<=0,Math.abs(d.bottom-innerHeight)<2,d.top>=s.bottom-1]});assert.deepEqual(seen,[true,true,true]);
-      await page.locator('[data-zoom="full"]').click();await page.close();
       console.log('star maps: every stage lit on all three builds, tap, search, full screen, plate and both pickers passed');
     }
     // 版面：字不能跑出框、不能被按鈕蓋住、不用左右滑；四塊大標固定一行。每頁每個階段、摺疊全開都檢查
     for(const width of [360,430,820,1280]){
-      for(const [name,url] of [['毒爆','board.html'],['冰霜','ice-shot/index.html'],['剔骨','builds/eviscerate/index.html'],['冰炎','builds/frostflame/index.html']]){
+      for(const [name,url] of [['冰霜','ice-shot/index.html'],['剔骨','builds/eviscerate/index.html'],['冰炎','builds/frostflame/index.html']]){
         const page=await browser.newPage({viewport:{width,height:860}});page.on('pageerror',e=>errors.push(String(e)));
         await page.goto(base+url+'?embed=1');await page.locator('.cat-h').first().waitFor();await page.waitForTimeout(700);
         await page.evaluate(()=>{window.guideLoadRest&&guideLoadRest();for(let i=1;i<7;i++){const h=document.querySelector(`[data-act="${i}"]`);if(h&&h.getAttribute('aria-expanded')!=='true')h.click()}});await page.waitForTimeout(500);
@@ -205,11 +185,6 @@ const {spawn}=require('child_process');
     const p=await browser.newPage({viewport:{width:1440,height:900}});
     p.on('pageerror',e=>errors.push(String(e)));
     await p.goto(base);
-    const poison=p.frameLocator('#shell-frame-poison-bow');
-    await poison.locator('.poe-res-panel').waitFor();
-    const desktop=await poison.locator('body').evaluate(el=>({next:el.querySelector('.poe-next-steps').getBoundingClientRect().y,res:el.querySelector('.poe-res-panel').getBoundingClientRect().y}));
-    assert.ok(desktop.next<desktop.res);console.log('desktop preserved',desktop);
-    await p.getByRole('tab',{name:/冰霜射擊/}).click();
     let ice=p.frameLocator('#shell-frame-ice-shot');
     await ice.locator('#hero-next-text').waitFor();await ice.locator('#ll-remain').waitFor();
     assert.match(await ice.locator('#hero-meta').textContent(),/固定攻略・可以貼角色來比/);
@@ -226,7 +201,7 @@ const {spawn}=require('child_process');
     const check=ice.locator('#stage-view [data-ck]').first();
     await check.click();assert.equal(await check.getAttribute('aria-checked'),'true');
     const progress=await ice.locator('#total-count').textContent();assert.match(progress,/1／50/);
-    await p.getByRole('tab',{name:/毒爆箭矢/}).click();assert.ok(await poison.locator('.poe-demo-badge').isVisible());
+    await p.getByRole('tab',{name:/剔骨雙劍/}).click();await p.frameLocator('#shell-frame-eviscerate').locator('#hero-next-go').waitFor();
     await p.getByRole('tab',{name:/冰霜射擊/}).click();assert.equal(await ice.locator('#total-count').textContent(),progress);
     await p.reload();ice=p.frameLocator('#shell-frame-ice-shot');
     await ice.locator('#stage-view [data-ck]').first().waitFor();assert.equal(await ice.locator('#total-count').textContent(),progress);assert.equal(await ice.locator('#stage-view [data-ck]').first().getAttribute('aria-checked'),'true');

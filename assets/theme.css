@@ -634,3 +634,7 @@ td.good{color:var(--ok);font-weight:700}td.bad{color:var(--red)}
 @media (max-width:419px){.fit th,.fit td{padding-inline:4px}.fit td{font-size:.9rem}.fit :is(th,td):last-child{padding-right:9px}.fit tr>:first-child{padding-left:9px}}
 @media (max-width:359px){.hero-next{grid-template-columns:minmax(0,1fr)}.hero-next .btn{grid-column:1;grid-row:auto}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.motes{display:none}}
+
+#rewards h3,#rewards h4{font-family:var(--sans)}
+#rewards .ck small{display:block;margin-top:4px;color:var(--dim);font-size:.9rem}
+.mods li,.ck,.src .tiny,#lowlife p{text-spacing-trim:space-all}

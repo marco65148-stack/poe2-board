@@ -1,5 +1,7 @@
 # poe2-board 交接說明
 
+預設流派是冰霜射擊（`ice-shot`）。毒爆箭矢已從流派列和比較卡移除。`board.html` 只接收 `#r=…` 同步連結，由外殼直接載入，不要加回 `data/builds.json`。
+
 給接手的人或 AI（Codex、Claude、Grok 都適用）。動手前先看完這一頁。
 
 - 網站：https://marco65148-stack.github.io/poe2-board/
@@ -63,7 +65,7 @@
 
 - **每頁要一致。** 外觀只改 `theme.css`，不要在某一頁另外寫一套；流派之間只差主色（`<html data-theme="poison｜ice｜chaos｜flame">`）。`tests/site-smoke.cjs` 會檢查每頁開頭的結構和尺寸相同。
 - **改了 CSS 或 JS 要換版號。** 網址後面的 `?v=` 不換，手機可能還拿到舊檔。一次換完：
-  `grep -rl '?v=1226e' --include=*.html . | xargs sed -i 's/?v=1226e/?v=新版號/g'`（換完記得把這行的舊版號也改掉）。JSON 不用換。
+  `grep -rl '?v=1230b' --include=*.html . | xargs sed -i 's/?v=1230b/?v=新版號/g'`（換完記得把這行的舊版號也改掉）。JSON 不用換。
 - **標題加了新字要重做字型。** 標題字型只收用到的字，缺字會粗細不一。跑 `tools/update-fonts.py`，用法寫在檔案開頭；`--check` 會告訴你缺哪些字。內容會一直變的名稱（天賦名）用一般字型，不要用標題字型。
 - **手機優先。** 360 寬不能左右捲動，按鈕至少 44 高。字不能跑出框、不能被按鈕蓋住（`tests/layout-audit.js` 會抓）。不要用 `word-break:keep-all`，Safari 遇到標點也不換行，整句會衝出去。
 - **標題和名稱不能斷在詞中間**（「開啟彈／幕」「冷卻時／間恢復」）。從資料帶出來的標題、裝備名、輔助名都用 `Guide.phrase()`（`app.js` 裡叫 `ph`），不要直接放 `esc()`。成對的屬性數字寫半形斜線（282/156），全形的會被拆成兩行。

@@ -147,7 +147,8 @@
       <p class="muted">這階段先做這 3 件事</p>
       <ol class="top3">${s.top3.map(t => `<li>${esc(t)}</li>`).join('')}</ol><p class="note" style="margin-top:12px">${srcTag(s.note[0]).replace('src-tag', 'src-tag n0')} ${esc(s.note[1])}</p></div>
       <div class="card"><h3>過關清單</h3><p class="muted" id="stage-count"></p><ul class="checks two">${s.checks.map((c, i) => `<li><button type="button" class="ck" role="checkbox" aria-checked="${!!checks[cid(s, i)]}" data-ck="${cid(s, i)}"><span>${esc(c)}</span></button></li>`).join('')}</ul></div>`;
-    $('#stage-skills').innerHTML = `<div class="panel">${picker('技能與輔助')}<p class="tiny">點名稱可以複製繁中名稱。</p>${s.spirit ? `<p class="note"><b>精魂夠不夠：</b>${esc(s.spirit)}</p>` : ''}<div class="grid skills">${s.skills.map(skillCard).join('')}</div></div>`;
+    const index = D.stages.indexOf(s);
+    $('#stage-skills').innerHTML = `<div class="panel">${picker('技能與輔助')}<p class="tiny">點名稱可以複製繁中名稱。${index >= 4 ? "沒列出的技能沿用上一階段。" : ""}</p>${s.spirit ? `<p class="note"><b>精魂夠不夠：</b>${esc(s.spirit)}</p>` : ''}<div class="grid skills">${s.skills.map(skillCard).join('')}</div></div>`;
     $('#stage-gear').innerHTML = `<div class="panel">${picker('裝備重點')}<p class="tiny">國際服市集請用英文名搜尋。</p><div class="grid ${s.gear.length > 2 ? 'g3' : 'g2'}">${s.gear.map(gearCard).join('')}</div></div>`;
     star = star || TreePanel($('#stage-star'), { build: 'eviscerate', routes: [[0], [1], [2], [3], [4], [5]], note: STAR_NOTE });
     star.stage(D.stages.indexOf(s), picker('天賦星盤'));
@@ -187,7 +188,7 @@
       const s = D.stages.find(y => y.id === x.stage);
       return `<div class="price"><div class="price-top"><b>${i + 1}．${esc(x.item)}</b>${tag(label(s), 'gold')}</div><span class="price-v">${esc(x.price)}</span><p class="tiny">${esc(x.why)}</p><div><button type="button" class="btn sm" data-copy="${esc(x.en)}">複製英文名</button></div></div>`;
     }).join('')}</div><div class="verdict"><h4>預算抓多少</h4><p>${esc(g.sum)}</p></div><p class="tiny" style="margin-top:10px">${esc(g.note)}</p></div>`;
-    $('#compare-view').innerHTML = '<div id="compare-cards"></div><p class="note">每一套都是夏烏拉侍僧。毒爆箭矢開荒，存到幾顆神聖石再轉剔骨，最省事。</p>';
+    $('#compare-view').innerHTML = '<div id="compare-cards"></div><p class="note">每一套都是夏烏拉侍僧。先用冰霜射擊開荒，存到幾顆神聖石再轉剔骨，最省事。</p>';
     Guide.compare($('#compare-cards'), 'eviscerate');
     $('#data-view').innerHTML = `<div class="panel"><div class="nums n3">${D.meta.kpi.map(k => `<div><span>${esc(k[1])}</span><strong>${esc(k[0])}</strong></div>`).join('')}</div><p class="muted">${esc(u.base)}</p><div class="grid g2">${u.groups.map(x => `<div><h4>${esc(x.title)}</h4><div class="usage">${x.rows.map(r => `<div class="u-row"><span>${esc(r[0])}</span><strong>${r[1]}%</strong><div class="u-bar"><i style="width:${r[1]}%"></i></div></div>`).join('')}</div></div>`).join('')}</div></div>
       <h4 class="role-h">三隻範例角色</h4><div class="grid g3">${D.samples.map(x => `<div class="card sample"><h3>${esc(x.name)}</h3>${tag(x.tag, 'ice')}${x.lv ? tag(x.lv + ' 級', 'gold') : ''}<dl>${x.stats.map(y => `<div><dt>${esc(y[0])}</dt><dd>${esc(y[1])}</dd></div>`).join('')}</dl><p class="tiny">${esc(x.text)}</p>${link(x.url, /youtube/.test(x.url) ? '看影片' : '看完整配置')}</div>`).join('')}</div>`;

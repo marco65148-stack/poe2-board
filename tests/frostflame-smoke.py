@@ -75,9 +75,9 @@ with sync_playwright() as p:
     if not t('.star-more').evaluate('e=>e.open'): t('.star-more summary').click()
     for k in range(t('[data-filter]').count()): t('[data-filter]').nth(k).click()
     t('[data-whole]').click(); expect(t('[data-whole]')).to_have_text('只看路線'); t('[data-whole]').click()
-    # 比較卡：四張都在，按了會切過去
+    # 比較卡：三張都在，按了會切過去
     if not t('#compare').evaluate('e=>e.open'): t('#compare > summary').click()
-    assert t('.bcard').count() == 4; expect(t('.bcard .now')).to_have_text('你正在看這套')
+    assert t('.bcard').count() == 3; expect(t('.bcard .now')).to_have_text('你正在看這套')
     t('[data-build="ice-shot"]').click(); expect(g.locator('#shell-tab-ice-shot')).to_have_attribute('aria-selected', 'true')
     b.close()
 assert not errs, errs

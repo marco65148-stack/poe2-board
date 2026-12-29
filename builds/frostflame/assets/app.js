@@ -116,7 +116,7 @@
       <div><b class="cd-sum" id="cd-sum" aria-live="polite"></b>
         <div class="beats" id="beats" role="img"></div>
         <div class="nums n3" style="margin-top:12px"><div><span>龍捲</span><strong id="k-tornado"></strong></div><div><span>旋風一輪</span><strong id="k-gale"></strong></div><div><span>元素解放</span><strong id="k-burst"></strong></div></div></div></div>
-      <p class="note" id="k-note"></p><p class="tiny">${esc(D.cdr.note)} 旋風要裝倫達之風才有。元素解放的秒數是最快值，兩個來源各算各的，要有點燃可以吃才會炸。</p>`;
+      <p class="note" id="k-note"></p><p class="tiny">${esc(D.cdr.note)} 旋風要裝倫達之風才有。同一輪旋風對同一個目標最多每 0.66 秒命中一次。這裡的秒數是施放間隔，不是命中次數。元素解放的秒數是最快值，兩個來源各算各的，要有點燃可以吃才會炸。</p>`;
     cdrOut();
   }
   const sec = n => (n >= 1.95 ? n.toFixed(1) : n.toFixed(2)) + ' 秒';
@@ -199,7 +199,7 @@
       const s = D.stages.find(y => y.id === x.stage);
       return `<div class="price"><div class="price-top"><b>${i + 1}．${esc(x.item)}</b>${tag(label(s), 'gold')}</div><span class="price-v">${esc(x.price)}</span><p class="tiny">${esc(x.why)}</p><div class="copies">${(x.copy || [['複製英文名', x.en]]).map(c => copyBtn(...c)).join('')}</div></div>`;
     }).join('')}</div><div class="verdict"><h4>預算抓多少</h4><p>${esc(g.sum)}</p></div><p class="tiny" style="margin-top:10px">${esc(g.note)}</p></div>`;
-    $('#compare-view').innerHTML = '<div id="compare-cards"></div><p class="note">每一套都是夏烏拉侍僧，轉流派昇華不用重來。先用毒爆箭矢開荒，想放空刷圖再轉這套；預算不多，剔骨的花費更好控制。</p>';
+    $('#compare-view').innerHTML = '<div id="compare-cards"></div><p class="note">每一套都是夏烏拉侍僧，轉流派昇華不用重來。先用冰霜射擊開荒，想放空刷圖再轉這套；預算不多，剔骨的花費更好控制。</p>';
     Guide.compare($('#compare-cards'), 'frostflame');
     const bars = (rows, max, show) => `<div class="usage">${rows.map(r => `<div class="u-row"><span>${esc(r[0])}</span><strong>${esc(show(r))}</strong><div class="u-bar"><i style="width:${Math.max(1.5, r[1] / max * 100)}%"></i></div></div>`).join('')}</div>`, p = D.spend, f = D.flames;
     $('#data-view').innerHTML = `<div class="panel"><div class="nums n3">${D.meta.kpi.map(k => `<div><span>${esc(k[1])}</span><strong>${esc(k[0])}</strong></div>`).join('')}</div><div class="grid g2"><div><h4>${esc(p.title)}</h4>${bars(p.rows, p.max, r => r[2])}<p class="tiny">${esc(p.text)}</p></div>

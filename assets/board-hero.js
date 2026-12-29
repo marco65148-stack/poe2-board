@@ -29,9 +29,8 @@
 
   /* 只建立一次，重畫時搬回原位，圖片不會重新載入 */
   var hero = make('<section id="top" class="hero" aria-labelledby="hero-title">' +
-    '<picture class="hero-pic"><source media="(min-width:768px)" srcset="./assets/hero/poison-d.webp" width="1760" height="792"><img src="./assets/hero/poison-m.webp" width="1100" height="676" alt="披斗篷的僧侶拉滿長弓，站在爆開的毒雲前" fetchpriority="high"></picture>' +
     '<div class="hero-in"><div class="hero-t"><p class="eyebrow">' + G.icon('poison') + '僧侶・夏烏拉侍僧</p><h1 id="hero-title">毒爆箭矢<small>中毒流</small></h1></div>' +
-    '<p class="sub">' + esc(TEXT.sub) + '</p><div class="hero-kpi" id="hero-kpi"></div>' +
+    '<p class="sub">' + esc(TEXT.sub) + '</p>' +
     '<div class="progress"><div class="progress-label"><span>章節獎勵進度</span><strong id="total-count"></strong></div><div class="bar" role="progressbar" aria-label="章節獎勵完成度" aria-valuemin="0" aria-valuemax="100" id="total-bar"><i></i></div></div>' +
     '<div class="hero-next" id="hero-next"><b></b><p id="hero-next-text"></p><button id="hero-next-go" class="btn gold" type="button"></button><div class="hero-gaps" id="hero-gaps"></div></div>' +
     '<div class="meta-row" id="hero-meta"></div></div></section>');
@@ -92,7 +91,6 @@
     if (!me.char()) leave();
     else ready(function (app) { if (has(app.characters)) stored = true; else if (!feeding) feed(me.char()); });
   }).catch(function (e) { console.error(e); box.hidden = true; });
-  G.kpis(one(hero, '#hero-kpi'), 'poison-bow');
   G.compare(one(intro, '#compare-cards'), 'poison-bow');
   one(hero, '#hero-next-go').addEventListener('click', function () { var b = one(app, '.poe-step button[data-jump]'); if (b) b.click(); });
 

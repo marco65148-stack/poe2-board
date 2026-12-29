@@ -2,7 +2,8 @@
 (function () {
   'use strict';
   var STORE_KEY = 'poe2-board.shell.build';
-  var FALLBACK = [{ id: 'poison-bow', label: '毒爆箭矢', src: './board.html', default: true, acceptSyncHash: true, theme: 'poison', icon: 'poison', sections: { progress: 'rewards', gear: 'market', passives: 'tree' } }];
+  var FALLBACK = [{ id: 'ice-shot', label: '冰霜射擊', src: './ice-shot/index.html', embedParam: true, default: true, theme: 'ice', icon: 'ice' }];
+  var SYNC = { id: 'poison-bow', label: '角色同步', src: './board.html', theme: 'poison', icon: 'poison', sections: { progress: 'rewards', gear: 'market', passives: 'tree' } };
   var tabsEl = document.getElementById('shell-tabs');
   var stageEl = document.getElementById('shell-stage');
   var noteEl = document.getElementById('shell-note');
@@ -28,7 +29,7 @@ tornado: '<path d="M3.500 4.500h17M6 8.500h12.500M8.500 12.500h9M10 16.500h5.500
 
   function isSync(h) { return typeof h === 'string' && h.indexOf('#r=') === 0; }
   function find(id) { for (var i = 0; i < builds.length; i++) if (builds[i].id === id) return builds[i]; return null; }
-  function syncBuild() { for (var i = 0; i < builds.length; i++) if (builds[i].acceptSyncHash) return builds[i]; return builds[0]; }
+  function activeBuild() { return current === SYNC.id ? SYNC : find(current); }
   function defaultBuild() { for (var i = 0; i < builds.length; i++) if (builds[i].default) return builds[i]; return builds[0]; }
   function remember(id) { try { localStorage.setItem(STORE_KEY, id); } catch (e) {} }
   function recalled() { try { return localStorage.getItem(STORE_KEY); } catch (e) { return null; } }
@@ -43,7 +44,7 @@ tornado: '<path d="M3.500 4.500h17M6 8.500h12.500M8.500 12.500h9M10 16.500h5.500
     }
   }
   function spy() {
-    var b = find(current);
+    var b = activeBuild();
     if (!b || Date.now() < lockUntil) return;
     var d = frameDoc(b), w = frames[b.id].contentWindow, hit = cats[0].id;
     if (!d || !d.documentElement) return;
@@ -66,7 +67,7 @@ tornado: '<path d="M3.500 4.500h17M6 8.500h12.500M8.500 12.500h9M10 16.500h5.500
     })();
   }
   function go(c, smooth) {
-    var b = find(current), t = b && target(b, c);
+    var b = activeBuild(), t = b && target(b, c);
     mark(c);
     if (!t) return false;
     var w = frames[b.id].contentWindow, top = c === cats[0].id, far = Math.abs(top ? w.scrollY : t.getBoundingClientRect().top) > w.innerHeight * 2.5;
@@ -126,7 +127,7 @@ tornado: '<path d="M3.500 4.500h17M6 8.500h12.500M8.500 12.500h9M10 16.500h5.500
 
   function select(id, opts) {
     opts = opts || {};
-    var b = find(id) || defaultBuild();
+    var b = isSync(opts.hash) ? SYNC : find(id) || defaultBuild();
     var f = frames[b.id];
     if (!f) {
       f = document.createElement('iframe');
@@ -137,7 +138,7 @@ tornado: '<path d="M3.500 4.500h17M6 8.500h12.500M8.500 12.500h9M10 16.500h5.500
       f.src = frameSrc(b, opts.hash);
       stageEl.appendChild(f);
       frames[b.id] = f;
-      tabs[b.id].setAttribute('aria-controls', f.id);
+      if (tabs[b.id]) tabs[b.id].setAttribute('aria-controls', f.id);
     } else if (opts.hash) {
       try { f.contentWindow.location.hash = opts.hash; } catch (e) { f.src = frameSrc(b, opts.hash); }
     }
@@ -145,15 +146,15 @@ tornado: '<path d="M3.500 4.500h17M6 8.500h12.500M8.500 12.500h9M10 16.500h5.500
     for (var t in tabs) {
       var on = t === b.id;
       tabs[t].setAttribute('aria-selected', on ? 'true' : 'false');
-      tabs[t].tabIndex = on ? 0 : -1;
+      tabs[t].tabIndex = on || (b === SYNC && t === builds[0].id) ? 0 : -1;
     }
-    if (tabs[b.id].scrollIntoView) tabs[b.id].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    if (tabs[b.id] && tabs[b.id].scrollIntoView) tabs[b.id].scrollIntoView({ block: 'nearest', inline: 'nearest' });
     var again = current !== b.id && f.dataset.seen === '1';
     current = b.id;
     f.dataset.seen = '1';
     if (b.theme) document.documentElement.setAttribute('data-theme', b.theme); else document.documentElement.removeAttribute('data-theme');
     if (again && !opts.hash) { var keep = cat; spy(); if (cat !== keep) go(keep, false); }
-    remember(b.id);
+    if (b !== SYNC) remember(b.id);
     if (opts.updateUrl) setUrl(b.id);
   }
 
@@ -200,19 +201,20 @@ tornado: '<path d="M3.500 4.500h17M6 8.500h12.500M8.500 12.500h9M10 16.500h5.500
 
   function start(list, failed) {
     builds = list;
-    if (failed) { noteEl.textContent = '流派清單讀取失敗，先顯示毒爆箭矢'; noteEl.hidden = false; }
+    if (failed) { noteEl.textContent = '流派清單讀取失敗，先顯示冰霜射擊'; noteEl.hidden = false; }
     render();
     renderCats();
     var hash = location.hash;
     var param = new URLSearchParams(location.search).get('build');
     if (isSync(hash)) {
-      select(syncBuild().id, { hash: hash, updateUrl: true });
+      select(SYNC.id, { hash: hash });
     } else {
-      var b = find(param) || find(recalled()) || defaultBuild();
+      var b = param === SYNC.id ? defaultBuild() : find(param) || find(recalled()) || defaultBuild();
       select(b.id, { hash: hash.length > 1 ? hash : '' });
     }
     window.addEventListener('hashchange', function () {
-      if (isSync(location.hash)) select(syncBuild().id, { hash: location.hash, updateUrl: true });
+      if (isSync(location.hash)) select(SYNC.id, { hash: location.hash });
+      else if (current === SYNC.id) select(new URLSearchParams(location.search).get('build') || recalled());
     });
   }
 

@@ -23,7 +23,7 @@ from selenium.webdriver.webkitgtk.options import Options
 from selenium.webdriver.webkitgtk.service import Service
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-PAGES = {'毒爆': 'board.html', '冰霜': 'ice-shot/index.html', '剔骨': 'builds/eviscerate/index.html', '冰炎': 'builds/frostflame/index.html'}
+PAGES = {'冰霜': 'ice-shot/index.html', '剔骨': 'builds/eviscerate/index.html', '冰炎': 'builds/frostflame/index.html'}
 OPEN = """document.querySelectorAll('details').forEach(e=>e.open=true);
 document.querySelectorAll('[data-act]').forEach(e=>0);for(let i=1;i<7;i++){const h=document.querySelector(`[data-act="${i}"]`);if(h&&h.getAttribute('aria-expanded')!='true')h.click()}
 const m=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='展開');if(m)m.click();window.guideLoadRest&&guideLoadRest()"""

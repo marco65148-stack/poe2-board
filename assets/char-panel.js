@@ -99,7 +99,7 @@
           var rows = r.groups[g[0]].slice().sort(function (a, b) { return a.ok - b.ok; });
           var tail = g[0] === 'tree' && r.points[1] ? '<p class="tiny">整條路線點了 ' + r.points[0] + '／' + r.points[1] + ' 點。' + (many && r.points[0] < r.points[1] ? '還沒點的，下面的星盤會圈起來。' : '') + '</p>' : '';
           return fold(g[0], g[1], g[2], r.sum[g[0]][0], r.sum[g[0]][1], '<ul class="me-rows">' + rows.map(rowHtml).join('') + '</ul>' + tail + (g[3] ? '<button type="button" class="btn sm" data-me-go="' + g[3] + '">看' + g[1] + '</button>' : ''));
-        }).join('') + (quests ? fold('quest', '任務獎勵', 'banner', quests[0], quests[1], (left.length ? '<p class="tiny">這些常駐加成還沒領，回去補就有：</p><ul class="me-rows">' + left.map(function (q) { return '<li class="bad"><b>第' + '零一二三四五六'.charAt(q[0]) + '章・<span class="ph">' + esc(q[1]) + '</span></b><span class="ph">' + esc(q[2]) + '</span><small>' + esc(q[3]) + '</small></li>'; }).join('') + '</ul>' : '<p class="tiny">' + (quests[0] >= quests[3] ? '劇情的常駐加成都領到了。' : '這個等級該領的都領了。天賦書看不出是哪幾本，點數夠不夠以遊戲裡為準。') + '</p>') + '<button type="button" class="btn sm" data-me-go="quest">看章節獎勵</button>') : '') + '</div><div class="me-end"><p class="tiny">角色只存在這個瀏覽器裡，沒有傳出去。' + (sure ? '<br><b>移除之後，毒爆箭矢頁幫這隻角色勾的章節獎勵也會清掉。</b>' : '') + '</p><button type="button" class="btn sm' + (sure ? ' danger' : '') + '" data-me="drop">' + (sure ? '確定移除' : '移除角色') + '</button></div></div>';
+        }).join('') + (quests ? fold('quest', '任務獎勵', 'banner', quests[0], quests[1], (left.length ? '<p class="tiny">這些常駐加成還沒領，回去補就有：</p><ul class="me-rows">' + left.map(function (q) { return '<li class="bad"><b>第' + '零一二三四五六'.charAt(q[0]) + '章・<span class="ph">' + esc(q[1]) + '</span></b><span class="ph">' + esc(q[2]) + '</span><small>' + esc(q[3]) + '</small></li>'; }).join('') + '</ul>' : '<p class="tiny">' + (quests[0] >= quests[3] ? '劇情的常駐加成都領到了。' : '這個等級該領的都領了。天賦書看不出是哪幾本，點數夠不夠以遊戲裡為準。') + '</p>')) : '') + '</div><div class="me-end"><p class="tiny">角色只存在這個瀏覽器裡，沒有傳出去。' + (sure ? '<br><b>移除後，幫這隻角色勾選的章節獎勵也會清掉。</b>' : '') + '</p><button type="button" class="btn sm' + (sure ? ' danger' : '') + '" data-me="drop">' + (sure ? '確定移除' : '移除角色') + '</button></div></div>';
     }
     function brokenHtml() { return '<div class="panel me-box"><p class="me-err" role="alert"><b>路線資料讀不到，</b>可能是網路斷了。你的角色還在。</p><div class="me-acts"><button type="button" class="btn" data-me="again">再試一次</button></div></div>'; }
 
@@ -214,7 +214,6 @@
     host.addEventListener('toggle', function (e) { if (e.target.dataset && e.target.dataset.g) open[e.target.dataset.g] = e.target.open; }, true);
     function jump(to) {
       if (opt.jump && opt.jump(to)) return;
-      if (to === 'quest') { try { if (root.parent !== root && root.parent.PoeShell) { root.parent.PoeShell.select('poison-bow', 'progress'); return; } } catch (e) { /* 不在外殼內 */ } to = 'rewards'; }
       var t = document.getElementById(to); if (t) t.scrollIntoView({ block: 'start', behavior: 'instant' });
     }
     // 別的流派頁貼了新代碼、或移除了，這一頁跟著換
