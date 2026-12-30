@@ -8,6 +8,7 @@
 [data-theme="ice"]{--acc:#66cdf6;--acc-l:#cdf0fe;--acc-rgb:92,200,242}
 [data-theme="chaos"]{--acc:#d990ff;--acc-l:#f4dbff;--acc-rgb:208,124,255}
 [data-theme="flame"]{--acc:#ff9469;--acc-l:#ffe1d0;--acc-rgb:255,112,62}
+[data-theme="decay"]{--acc:#ff719e;--acc-l:#ffd5e4;--acc-rgb:255,76,136}
 *,*::before,*::after{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);color:var(--ivory2);font-family:var(--serif)}

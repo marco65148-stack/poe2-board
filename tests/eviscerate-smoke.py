@@ -41,11 +41,11 @@ with sync_playwright() as p:
         top = lambda fid, el: g.frame_locator('#shell-frame-' + fid).locator('#' + el).evaluate('e=>e.getBoundingClientRect().top')
         pos = [top('ice-shot', i) for i in ids]; assert pos == sorted(pos), pos
         g.locator('#shell-cat-gear').click(); g.wait_for_timeout(1300)
-        for name, fid in [('冰霜射擊', 'ice-shot'), ('剔骨雙劍', 'eviscerate'), ('冰炎龍捲', 'frostflame'), ('冰霜射擊', 'ice-shot')]:
+        for name, fid in [('冰霜射擊', 'ice-shot'), ('剔骨雙劍', 'eviscerate'), ('冰炎龍捲', 'frostflame'), ('衰敗流', 'decay'), ('冰霜射擊', 'ice-shot')]:
             g.get_by_role('tab', name=name).click(); g.wait_for_timeout(1500)
             expect(g.locator('.shell-cat[aria-current]')).to_have_text('裝備')
             y = top(fid, 'gear'); assert -5 <= y <= h * .35, (w, name, y)
-        for fid in ['ice-shot', 'eviscerate', 'frostflame']:
+        for fid in ['ice-shot', 'eviscerate', 'frostflame', 'decay']:
             f = g.frame_locator('#shell-frame-' + fid); pos = [f.locator('#' + i).evaluate('e=>e.getBoundingClientRect().top') for i in ids]; assert pos == sorted(pos)
         # 階段選單：三區與進度同步，且畫面不亂跳
         g.get_by_role('tab', name='剔骨雙劍').click(); f = g.frame_locator('#shell-frame-eviscerate'); sel = f.locator('#gear [data-pick]')

@@ -10,6 +10,7 @@
 [data-theme="ice"]{--acc:#66cdf6;--acc-l:#cdf0fe;--acc-d:#2b86b4;--acc-rgb:92,200,242;--haze:rgba(60,150,205,.17)}
 [data-theme="chaos"]{--acc:#d990ff;--acc-l:#f4dbff;--acc-d:#8c48b6;--acc-rgb:208,124,255;--haze:rgba(140,56,190,.18)}
 [data-theme="flame"]{--acc:#ff9469;--acc-l:#ffe1d0;--acc-d:#b04a24;--acc-rgb:255,112,62;--haze:rgba(196,58,26,.17)}
+[data-theme="decay"]{--acc:#ff719e;--acc-l:#ffd5e4;--acc-d:#ab2959;--acc-rgb:255,76,136;--haze:rgba(208,34,98,.16)}
 
 /* ---------- 共用色票與字型 ---------- */
 :root{
