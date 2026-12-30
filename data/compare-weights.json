@@ -1,0 +1,119 @@
+{
+  "note": "經驗值。核心傷害約五成、防禦生存約三成、功能約兩成。精確值看 Path of Building 2。",
+  "band": 8,
+  "builds": {
+    "ice-shot": {
+      "label": "冰霜射擊",
+      "weapons": ["bow"],
+      "offhand": ["quiver"],
+      "weaponHint": "這套主手用弓，箭袋放副手",
+      "weights": { "damage": 0.5, "defense": 0.3, "utility": 0.2 },
+      "slotWeights": {
+        "bow": { "damage": 0.7, "defense": 0.1, "utility": 0.2 },
+        "quiver": { "damage": 0.65, "defense": 0.15, "utility": 0.2 },
+        "helmet": { "damage": 0.15, "defense": 0.65, "utility": 0.2 },
+        "body": { "damage": 0.15, "defense": 0.65, "utility": 0.2 },
+        "gloves": { "damage": 0.45, "defense": 0.35, "utility": 0.2 },
+        "boots": { "damage": 0.1, "defense": 0.5, "utility": 0.4 },
+        "ring": { "damage": 0.45, "defense": 0.4, "utility": 0.15 },
+        "amulet": { "damage": 0.5, "defense": 0.3, "utility": 0.2 },
+        "belt": { "damage": 0.15, "defense": 0.55, "utility": 0.3 }
+      },
+      "keys": {
+        "cold": "冰冷傷害",
+        "projectile": "投射物",
+        "attackSpeed": "攻擊速度",
+        "crit": "暴擊",
+        "skillLevel": "技能等級",
+        "flatEle": "附加元素／物理點傷",
+        "phys": "物理傷害",
+        "extraArrow": "額外箭"
+      }
+    },
+    "eviscerate": {
+      "label": "剔骨雙劍",
+      "weapons": ["twohand-sword", "sword"],
+      "offhand": ["twohand-sword", "sword"],
+      "weaponHint": "這套用雙手劍；綠獠牙是單手劍",
+      "weights": { "damage": 0.5, "defense": 0.3, "utility": 0.2 },
+      "slotWeights": {
+        "twohand-sword": { "damage": 0.7, "defense": 0.1, "utility": 0.2 },
+        "sword": { "damage": 0.65, "defense": 0.1, "utility": 0.25 },
+        "helmet": { "damage": 0.15, "defense": 0.65, "utility": 0.2 },
+        "body": { "damage": 0.15, "defense": 0.65, "utility": 0.2 },
+        "gloves": { "damage": 0.25, "defense": 0.55, "utility": 0.2 },
+        "boots": { "damage": 0.1, "defense": 0.5, "utility": 0.4 },
+        "ring": { "damage": 0.4, "defense": 0.35, "utility": 0.25 },
+        "amulet": { "damage": 0.5, "defense": 0.3, "utility": 0.2 },
+        "belt": { "damage": 0.15, "defense": 0.5, "utility": 0.35 }
+      },
+      "keys": {
+        "meleeLevel": "近戰技能等級",
+        "phys": "物理傷害",
+        "chaos": "混沌傷害",
+        "flatEle": "附加元素（原罪會轉混沌）",
+        "attackSpeed": "攻擊速度",
+        "strength": "力量",
+        "dexterity": "敏捷",
+        "energyShield": "能量護盾"
+      }
+    },
+    "frostflame": {
+      "label": "冰炎龍捲",
+      "weapons": ["staff", "wand"],
+      "offhand": ["shield", "focus"],
+      "weaponHint": "這套主手法杖或短杖，副手盾或法器",
+      "weights": { "damage": 0.5, "defense": 0.3, "utility": 0.2 },
+      "slotWeights": {
+        "staff": { "damage": 0.7, "defense": 0.1, "utility": 0.2 },
+        "wand": { "damage": 0.65, "defense": 0.1, "utility": 0.25 },
+        "shield": { "damage": 0.2, "defense": 0.45, "utility": 0.35 },
+        "focus": { "damage": 0.35, "defense": 0.35, "utility": 0.3 },
+        "helmet": { "damage": 0.2, "defense": 0.5, "utility": 0.3 },
+        "body": { "damage": 0.15, "defense": 0.65, "utility": 0.2 },
+        "gloves": { "damage": 0.35, "defense": 0.4, "utility": 0.25 },
+        "boots": { "damage": 0.1, "defense": 0.45, "utility": 0.45 },
+        "ring": { "damage": 0.4, "defense": 0.4, "utility": 0.2 },
+        "amulet": { "damage": 0.55, "defense": 0.25, "utility": 0.2 },
+        "belt": { "damage": 0.25, "defense": 0.5, "utility": 0.25 }
+      },
+      "keys": {
+        "cooldown": "冷卻恢復",
+        "spellLevel": "法術／冰冷法術等級",
+        "cold": "冰冷傷害",
+        "spellDamage": "法術傷害",
+        "energyShield": "能量護盾",
+        "coldRes": "冰冷抗性（湊冰川親和）",
+        "trigger": "消耗點燃時觸發元素解放"
+      }
+    },
+    "decay": {
+      "label": "衰敗流",
+      "weapons": ["dagger", "claw"],
+      "offhand": ["dagger", "claw"],
+      "weaponHint": "這套用匕首",
+      "weights": { "damage": 0.5, "defense": 0.3, "utility": 0.2 },
+      "slotWeights": {
+        "dagger": { "damage": 0.7, "defense": 0.1, "utility": 0.2 },
+        "claw": { "damage": 0.65, "defense": 0.1, "utility": 0.25 },
+        "helmet": { "damage": 0.2, "defense": 0.6, "utility": 0.2 },
+        "body": { "damage": 0.15, "defense": 0.65, "utility": 0.2 },
+        "gloves": { "damage": 0.3, "defense": 0.5, "utility": 0.2 },
+        "boots": { "damage": 0.1, "defense": 0.5, "utility": 0.4 },
+        "ring": { "damage": 0.4, "defense": 0.35, "utility": 0.25 },
+        "amulet": { "damage": 0.45, "defense": 0.25, "utility": 0.3 },
+        "belt": { "damage": 0.15, "defense": 0.5, "utility": 0.35 }
+      },
+      "keys": {
+        "attackSpeed": "攻擊速度",
+        "attackLevel": "攻擊技能等級",
+        "chaos": "混沌傷害",
+        "phys": "物理傷害",
+        "projectile": "投射物技能等級",
+        "spirit": "精魂",
+        "energyShield": "能量護盾",
+        "leech": "偷取"
+      }
+    }
+  }
+}

@@ -25,6 +25,8 @@ body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidd
 .shell-tab[aria-selected="true"]{color:#fff;background:linear-gradient(rgba(var(--acc-rgb),.34),rgba(var(--acc-rgb),.10)),#14100c;box-shadow:inset 0 0 0 1.500px var(--acc),0 0 16px rgba(var(--acc-rgb),.3)}
 .shell-tab[aria-selected="true"] svg{opacity:1;stroke:var(--acc-l);filter:drop-shadow(0 0 5px rgba(var(--acc-rgb),.9))}
 .shell-note{flex:0 1 auto;min-width:0;font-size:.8rem;color:#eab952;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shell-compare{flex:0 0 auto;display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;border-bottom:1px solid rgba(200,164,92,.38);color:var(--gold-l);text-decoration:none;font:700 .95rem/1 var(--serif);letter-spacing:.08em;background:linear-gradient(#16110c,#0d0a08)}
+.shell-compare:hover{color:#fff}
 
 /* 共用分類列：桌機在流派列下方，手機固定在底部 */
 .shell-cats{flex:0 0 auto;display:flex;justify-content:center;gap:4px;height:50px;padding:0 12px;background:linear-gradient(#120e0a,#0b0908);border-bottom:1px solid rgba(200,164,92,.38);box-shadow:0 6px 16px rgba(0,0,0,.45);z-index:2}
@@ -53,6 +55,7 @@ body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidd
   .shell-tabs.many{gap:4px}
   .shell-tabs.many .shell-tab{padding:0 4px 0 3px;gap:3px;font-size:.875rem;letter-spacing:0}
   .shell-tabs.many .shell-tab svg{width:16px;height:16px}
+  .shell-compare{min-height:44px}
   .shell-cats{order:2;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:0;height:calc(60px + env(safe-area-inset-bottom));padding:0 0 env(safe-area-inset-bottom);border:0;border-top:1px solid rgba(200,164,92,.42);background:linear-gradient(#1a140e,#0b0908);box-shadow:0 -6px 16px rgba(0,0,0,.45)}
   .shell-cat{min-width:0;padding:0;flex-direction:column;gap:5px;font-size:.84rem;letter-spacing:.04em}
   .shell-cat svg{width:23px;height:23px}

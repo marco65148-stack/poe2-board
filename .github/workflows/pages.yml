@@ -23,7 +23,7 @@ jobs:
         run: |
           rm -rf _site
           mkdir -p _site
-          cp -r index.html board.html assets data _site/
+          cp -r index.html board.html compare.html assets data _site/
           if [ -d builds ]; then cp -r builds _site/builds; fi
           touch _site/.nojekyll
           python3 - <<'PY'
