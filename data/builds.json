@@ -16,6 +16,9 @@
       "facts": { "range": "貼身", "cost": "中到高", "ops": "低（兩鍵）", "fit": "想衝傷害、已進異界、有幾顆神聖石" } },
     { "id": "frostflame", "label": "冰炎龍捲", "school": "自動流", "subtitle": "夏烏拉侍僧・零按鍵清圖", "src": "./builds/frostflame/index.html", "embedParam": true,
       "theme": "flame", "icon": "tornado", "thumb": "./assets/hero/flame-t.webp",
-      "facts": { "range": "中距離", "cost": "高", "ops": "走路就好", "fit": "想放空刷圖、預算夠的人" } }
+      "facts": { "range": "中距離", "cost": "高", "ops": "走路就好", "fit": "想放空刷圖、預算夠的人" } },
+    { "id": "decay", "label": "衰敗流", "school": "匕首流", "subtitle": "夏烏拉侍僧・雙匕首引爆衰敗", "src": "./builds/decay/index.html", "embedParam": true,
+      "theme": "decay", "icon": "chaos", "thumb": "./assets/hero/chaos-t.webp",
+      "facts": { "range": "近距離", "cost": "起步低", "ops": "疊層引爆", "fit": "喜歡飛刀清圖、打王自己抓引爆時機" } }
   ]
 }

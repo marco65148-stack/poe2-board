@@ -23,7 +23,7 @@ const {spawn}=require('child_process');
     browser=await chromium.launch(options);
     const errors=[];
     // 每個流派一致：同一份樣式、同樣的開頭結構、同樣的分類牌；主色各自不同。新流派加在這裡
-    const BUILDS=[['ice-shot','ice'],['eviscerate','chaos'],['frostflame','flame']];
+    const BUILDS=[['ice-shot','ice'],['eviscerate','chaos'],['frostflame','flame'],['decay','decay']];
     assert.deepEqual((await (await fetch(base+'data/builds.json')).json()).builds.map(b=>[b.id,b.theme]),BUILDS,'data/builds.json 有新流派，這裡也要加');
     for(const [width,height] of [[390,844],[1280,900]]){
       const seen=[];
@@ -167,7 +167,7 @@ const {spawn}=require('child_process');
     }
     // 版面：字不能跑出框、不能被按鈕蓋住、不用左右滑；四塊大標固定一行。每頁每個階段、摺疊全開都檢查
     for(const width of [360,430,820,1280]){
-      for(const [name,url] of [['冰霜','ice-shot/index.html'],['剔骨','builds/eviscerate/index.html'],['冰炎','builds/frostflame/index.html']]){
+      for(const [name,url] of [['冰霜','ice-shot/index.html'],['剔骨','builds/eviscerate/index.html'],['冰炎','builds/frostflame/index.html'],['衰敗','builds/decay/index.html']]){
         const page=await browser.newPage({viewport:{width,height:860}});page.on('pageerror',e=>errors.push(String(e)));
         await page.goto(base+url+'?embed=1');await page.locator('.cat-h').first().waitFor();await page.waitForTimeout(700);
         await page.evaluate(()=>{window.guideLoadRest&&guideLoadRest();for(let i=1;i<7;i++){const h=document.querySelector(`[data-act="${i}"]`);if(h&&h.getAttribute('aria-expanded')!=='true')h.click()}});await page.waitForTimeout(500);
