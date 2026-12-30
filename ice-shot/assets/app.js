@@ -1,4 +1,4 @@
-/* 僧侶・夏烏拉侍僧 冰霜射擊攻略頁：首屏資料來自 ./assets/build_data.json，下方區塊資料（比較表、價格、版本、裝備總表、影片章節）捲到附近或閒置時才載入 ./assets/extras.json */
+/* 僧侶・夏烏拉侍僧 冰霜射擊攻略頁：首屏資料來自 ./assets/build_data.json，下方區塊資料（價格、版本、裝備總表、影片章節）捲到附近或閒置時才載入 ./assets/extras.json */
 (() => {
   'use strict';
   // 單獨開啟時 index.html 已導向外殼，不必再讀資料
@@ -74,7 +74,7 @@
     Guide.kpis($('#hero-kpi'), 'ice-shot');
     Guide.compare($('#compare-cards'), 'ice-shot');
     $('#hero-sub').textContent = m.subtitle;
-    $('#hero-meta').innerHTML = tag(m.version, 'gold') + tag('資料更新 ' + m.dataDate, 'ice') + tag(`${D.stages.length} 個階段`) + '<span class="tag amber" data-me-tag>固定攻略・可以貼角色來比</span>';
+    $('#hero-meta').innerHTML = tag('核對版本 1.0.1', 'gold') + tag('價格快照 2026/12/20～23', 'ice') + tag('資料更新 ' + m.dataDate, 'ice') + tag(`${D.stages.length} 個階段`) + '<span class="tag amber" data-me-tag>固定攻略・可以貼角色來比</span>';
     $('#hero-source').innerHTML = '攻略來源：<a href="#sources">查看資料出處</a>';
     updateHeroNext();
     $('#warn-list').innerHTML = (D.topWarnings || []).map((w, i) => `<li class="wcard"><span class="wnum" aria-hidden="true">${i + 1}</span><div><b>${ph(w.title)}</b><p>${esc(w.text)}</p></div></li>`).join('');
@@ -347,21 +347,10 @@
     renderSteps(); renderBossVariants(); updateCalc();
   }
 
-  /* ---------- 轉職比較與版本（延後載入） ---------- */
-  function renderCompare() {
-    const c = D.comparisonWithPoison, p = D.patchNotes;
+  /* ---------- 版本紀錄（延後載入） ---------- */
+  function renderPatch() {
+    const p = D.patchNotes;
     $('#compare-view').innerHTML = `
-    <div class="panel">
-      <h3>${ph(c.title)}</h3><p>${esc(c.scenario)}</p><p class="tiny">${esc(c.sourceNote)}</p>
-      ${table([['比較項目', 'aspect'], ['冰霜射擊', 'iceShot'], ['毒爆箭矢', 'poison']], c.dimensions, { cls: 'cmp' })}
-      <div class="verdict"><h4>結論</h4><p>${esc(c.conclusion)}</p><p class="tiny">${esc(c.trialTip)}</p></div>
-    </div>
-    <div class="grid g3">
-      ${card('什麼時候適合轉', list(c.bestTimeToSwitch))}
-      ${card('可以直接沿用', list(c.reusable))}
-      ${card('必須重買或重洗', list(c.mustRebuyOrReset))}
-    </div>
-    <div class="panel"><h3>轉職前 3 件必做檢查</h3><ul class="checks">${c.preSwitchChecks.map(x => ck(x.id, x.text)).join('')}</ul></div>
     ${p ? `<div class="panel" id="patch"><h3>${ph(p.title)}</h3><ul class="req">${p.items.map(i => `<li>${tag(i.tag, 'ice')}${i.text ? esc(i.text) : ''}${list(i.points)}</li>`).join('')}</ul></div>` : ''}`;
   }
 
@@ -425,7 +414,7 @@
     const m = D.meta, v = D.videoChapters;
     $('#foot-view').innerHTML = `
       <h2 class="sec-h">出處與影片章節</h2>
-      <div class="grid g2 src">${m.sources.map(s => card('', `<b>${esc(s.label)}</b><p class="tiny">${esc(s.detail)}・更新 ${esc(s.updated)}</p>${link(s.url, s.id === 'laoe-video' ? '觀看影片' : s.id === 'laoe-doc' ? '看文字攻略' : '看配置頁')}`)).join('')}</div>
+      <div class="grid g2 src">${m.sources.map(s => card('', `<b>${esc(s.label)}</b><p class="tiny">${esc(s.detail)}・更新 ${esc(s.updated)}</p>${link(s.url, s.id === 'laoe-video' ? '觀看影片' : s.id === 'laoe-doc' ? '看文字攻略' : '看配置頁（即時配置可能改變）')}`)).join('')}</div>
       <div class="panel">
         <h3>資料庫核對說明</h3><p>${hlNum(m.translationNotice)}</p>
         <p class="tiny">${esc(m.dataDateNote)}</p><p class="tiny">${esc(m.priceNotice)}</p>
@@ -448,7 +437,7 @@
           D[k] = a && b && typeof a === 'object' && typeof b === 'object' && !Array.isArray(a) ? Object.assign(a, b) : b;
         });
         extrasDone = true;
-        renderCompare(); renderGear(); renderPrices(); renderFoot();
+        renderPatch(); renderGear(); renderPrices(); renderFoot();
       })
       .catch(() => {
         extrasP = null;

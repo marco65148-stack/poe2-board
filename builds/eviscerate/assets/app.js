@@ -45,7 +45,7 @@
     $('#hero-sub').textContent = m.subtitle;
     $('#hero-class').innerHTML = ico('dual') + '僧侶・夏烏拉侍僧';
     Guide.kpis($('#hero-kpi'), 'eviscerate');
-    $('#hero-meta').innerHTML = tag(m.version, 'gold') + tag('資料更新 ' + m.date, 'ice') + tag(D.stages.length + ' 個階段') + '<span class="tag amber" data-me-tag>固定攻略・可以貼角色來比</span>';
+    $('#hero-meta').innerHTML = tag('核對版本 1.0.1', 'gold') + tag('價格快照 2026/12/24～25', 'ice') + tag('資料更新 ' + m.date, 'ice') + tag(D.stages.length + ' 個階段') + '<span class="tag amber" data-me-tag>固定攻略・可以貼角色來比</span>';
     $('#warn-list').innerHTML = D.warnings.map((w, i) => `<li class="wcard"><span class="wnum" aria-hidden="true">${i + 1}</span><div><b>${ph(w.title)}</b><p>${esc(w.text)}</p></div></li>`).join('');
     $('#how-view').innerHTML = `<div class="flow">${D.flow.map(f => `<div class="flow-n">${ico(f.icon)}<div><b>${esc(f.title)}</b><span>${esc(f.text)}</span></div></div>`).join('<div class="flow-a" aria-hidden="true"></div>')}</div><p class="note">${esc(D.flowNote)}</p>`;
     $('#legend').innerHTML = `<span>${srcTag('data')}poe.ninja 真實角色統計</span><span>${srcTag('guide')}公開攻略或影片</span><span>${srcTag('infer')}本站整理者判斷</span>`;
@@ -191,7 +191,7 @@
     $('#compare-view').innerHTML = '<div id="compare-cards"></div><p class="note">每一套都是夏烏拉侍僧。先用冰霜射擊開荒，存到幾顆神聖石再轉剔骨，最省事。</p>';
     Guide.compare($('#compare-cards'), 'eviscerate');
     $('#data-view').innerHTML = `<div class="panel"><div class="nums n3">${D.meta.kpi.map(k => `<div><span>${esc(k[1])}</span><strong>${esc(k[0])}</strong></div>`).join('')}</div><p class="muted">${esc(u.base)}</p><div class="grid g2">${u.groups.map(x => `<div><h4>${esc(x.title)}</h4><div class="usage">${x.rows.map(r => `<div class="u-row"><span>${esc(r[0])}</span><strong>${r[1]}%</strong><div class="u-bar"><i style="width:${r[1]}%"></i></div></div>`).join('')}</div></div>`).join('')}</div></div>
-      <h4 class="role-h">三隻範例角色</h4><div class="grid g3">${D.samples.map(x => `<div class="card sample"><h3>${esc(x.name)}</h3>${tag(x.tag, 'ice')}${x.lv ? tag(x.lv + ' 級', 'gold') : ''}<dl>${x.stats.map(y => `<div><dt>${esc(y[0])}</dt><dd>${esc(y[1])}</dd></div>`).join('')}</dl><p class="tiny">${esc(x.text)}</p>${link(x.url, /youtube/.test(x.url) ? '看影片' : '看完整配置')}</div>`).join('')}</div>`;
+      <h4 class="role-h">三隻範例角色</h4><div class="grid g3">${D.samples.map(x => `<div class="card sample"><h3>${esc(x.name)}</h3>${tag(x.tag, 'ice')}${x.lv ? tag(x.lv + ' 級', 'gold') : ''}<dl>${x.stats.map(y => `<div><dt>${esc(y[0])}</dt><dd>${esc(y[1])}</dd></div>`).join('')}</dl><p class="tiny">${esc(x.text)}</p>${link(x.url, /youtube/.test(x.url) ? '看影片' : '看完整配置（即時配置可能改變）')}</div>`).join('')}</div>`;
     $('#foot-view').innerHTML = `<h2 class="sec-h">資料出處</h2><div class="grid g2 src">${D.sources.map(x => `<div class="card"><b>${esc(x.label)}</b><p class="tiny">${esc(x.text)}</p>${link(x.url, '開啟來源')}</div>`).join('')}</div><p class="tiny" style="margin-top:14px">${esc(D.sourceNote)}</p><p class="tiny">主視覺與圖示為本站自製。標題字型依<a href="../../assets/OFL.txt" target="_blank" rel="noopener">開放字型授權</a>使用。非官方玩家整理，勾選進度只存在你的瀏覽器。</p>`;
   }
 

@@ -205,14 +205,20 @@ def main():
         aura = [k for k in s['skills'] if k.get('via') == '瀆神']
         if spirit or aura:
             part = [spirit, L['瀆神精魂'] * len(aura)]
-            real = [part[0], part[1] * (L['增幅光環 II 倍率'] if any('增幅光環 II' in k['sup'] for k in aura) else 100) // 100]
+            # 2026-12-30 https://poe2db.tw/us/Heightened_Curse 的保留倍率。增幅光環 II 只改消耗。
+            reserved = sum(L['瀆神精魂'] * (140 if '增強詛咒' in k['sup'] else 100) // 100 for k in aura)
             said = digits(s.get('spirit', ''))
-            for n in [x for x in part + real if x] + ([sum(real)] if aura and s['id'] != 's6' else []):
-                if str(n) not in said:
+            required = [spirit]
+            if aura:
+                # 靈魂經脈 +10%，瀆神品質另加最多 10%（https://poe2db.tw/us/Blasphemy），分別進位
+                recovery = -(-spirit * 100 // 110)
+                after = recovery - (-reserved * 100 // 110)
+                quality = recovery - (-reserved * 100 // 120)
+                required += [part[1], reserved, spirit + reserved, after, quality, sum(part), 140, L['增幅光環 II 倍率']]
+                same(where + ' 原配置、靈魂經脈、加品質、拔增強詛咒', [spirit + reserved, after, quality, sum(part)], [114, 105, 98, 90])
+            for n in required:
+                if n and str(n) not in said:
                     bad.append(f'{where} 精魂：要有 {n}，頁面寫「{s.get("spirit")}」')
-            after = sum(-(-x * 100 // 110) for x in real)  # 靈魂經脈：保留效用 +10%，每個技能各自進位
-            if aura and s['id'] != 's6':
-                same(where + ' 點了靈魂經脈後的精魂', str(after) in said and after <= 100, True)
         # 星盤上寫的「力量 4 個（到 27）」：算式要對，而且真的夠這一檔的輔助用
         for name, count_, total in re.findall(r'(力量|敏捷) (\d+) 個(?:（到 (\d+)）)?', route['attr']):
             extra = 13 if '麵條化' in json.dumps(route.get('note', ''), ensure_ascii=False) else 0

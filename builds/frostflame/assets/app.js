@@ -45,7 +45,7 @@
     $('#hero-sub').textContent = m.subtitle;
     $('#hero-class').innerHTML = ico('twister') + '僧侶・夏烏拉侍僧';
     Guide.kpis($('#hero-kpi'), 'frostflame');
-    $('#hero-meta').innerHTML = tag(m.version, 'gold') + tag('資料更新 ' + m.date, 'ice') + tag(D.stages.length + ' 個階段') + '<span class="tag amber" data-me-tag>固定攻略・可以貼角色來比</span>';
+    $('#hero-meta').innerHTML = tag('核對版本 1.0.1', 'gold') + tag('價格快照 2026/12/18～26', 'ice') + tag('資料更新 ' + m.date, 'ice') + tag(D.stages.length + ' 個階段') + '<span class="tag amber" data-me-tag>固定攻略・可以貼角色來比</span>';
     $('#warn-list').innerHTML = D.warnings.map((w, i) => `<li class="wcard"><span class="wnum" aria-hidden="true">${i + 1}</span><div><b>${ph(w.title)}</b><p>${esc(w.text)}</p></div></li>`).join('');
     $('#how-view').innerHTML = `<div class="flow">${D.flow.map(f => `<div class="flow-n">${ico(f.icon)}<div><b>${esc(f.title)}</b><span>${esc(f.text)}</span></div></div>`).join('<div class="flow-a" aria-hidden="true"></div>')}</div><p class="note">${esc(D.flowNote)}</p>`;
     $('#legend').innerHTML = `<span>${srcTag('data')}範例角色或遊戲資料</span><span>${srcTag('guide')}公開攻略或玩家回報</span><span>${srcTag('infer')}本站整理者判斷</span>`;

@@ -60,7 +60,7 @@
   function row(item) {
     const { esc, phrase } = Guide;
     const title = [item.areaZh, item.title].filter(Boolean).map(phrase).join('・');
-    const effects = item.opt ? item.opt.map(o => o.s.join('、')).join(' 或 ') : item.s.join('、');
+    const effects = item.opt ? item.opt.map(o => o.s.join('、')).join(' 或 ') : item.s.join('、').replace('+2 天賦點數', '+2 武器組天賦點');
     return `<li><button type="button" class="ck" role="checkbox" data-reward="${esc(item.id)}">
       <span><strong>${title}</strong><br>${esc(effects)}<small>${esc(item.how)}</small></span>
     </button></li>`;
@@ -74,7 +74,7 @@
       groups.get(label).push(item);
     }
     groups.set('終局', endgame);
-    root.innerHTML = `<div class="panel"><h3>永久獎勵 <output></output></h3>
+    root.innerHTML = `<div class="panel"><h3>永久獎勵 <output></output></h3><p class="tiny">劇情共 12 筆武器組天賦獎勵，每筆 2 點，合計 24 點。</p>
       ${Array.from(groups, ([label, items]) => `<h4>${label}</h4><ul class="checks two">${items.map(row).join('')}</ul>`).join('')}
       <p class="tiny">終局獎勵來源為 PoE2DB（poe2db.tw）。</p>
       <p class="tiny">毒爆箭矢頁以前勾過的會自動帶過來。</p></div>`;
