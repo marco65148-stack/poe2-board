@@ -156,6 +156,8 @@ tornado: '<path d="M3.500 4.500h17M6 8.500h12.500M8.500 12.500h9M10 16.500h5.500
     if (again && !opts.hash) { var keep = cat; spy(); if (cat !== keep) go(keep, false); }
     if (b !== SYNC) remember(b.id);
     if (opts.updateUrl) setUrl(b.id);
+    var cmp = document.getElementById('shell-compare');
+    if (cmp) cmp.href = './compare.html?build=' + encodeURIComponent(b === SYNC ? (recalled() || defaultBuild().id) : b.id);
   }
 
   // 內嵌頁面的「看這套」按鈕會呼叫這裡，不用整頁重載

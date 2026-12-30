@@ -25,7 +25,7 @@ for(const e of document.querySelectorAll('*'))for(const p of ['::before','::afte
 BASE = set('0123456789.,%／+－-×→・：（）「」、。，？！階段一二三四五六七八九十完成資料載入失敗攻略重新整理前往看我該去獎勵市集更多匯入預覽備份'
            '跟你的角色比這個階段開荒示範先補樣數值裝備技能天賦任務獎勵貼上代碼讀取中級—…')  # 第二行是貼了角色才會出現的字（char-panel.js）
 PAGES = [('ice-shot/index.html', 'ice-shot/assets/ice-serif.woff2'), ('builds/eviscerate/index.html', 'builds/eviscerate/assets/evis-serif.woff2'), ('builds/frostflame/index.html', 'builds/frostflame/assets/loop-serif.woff2'),
-         ('board.html', 'assets/board-serif.woff2')]
+         ('board.html', 'assets/board-serif.woff2'), ('compare.html', 'assets/board-serif.woff2')]
 
 def write(chars, out):
     out = ROOT / out

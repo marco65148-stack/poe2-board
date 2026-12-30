@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-Hant-TW" data-theme="ice">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>裝備比較｜流亡黯道 2</title>
+<meta name="description" content="貼上遊戲裡複製的裝備，跟身上那件比，十秒內看要不要換。資料只存在這台瀏覽器。">
+<meta name="theme-color" content="#0e0c0a">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%2307080B'/><path d='M16 4l3 8 8 3-8 3-3 8-3-8-8-3 8-3z' fill='none' stroke='%23C8A45C' stroke-width='1.6'/></svg>">
+<style>@font-face{font-family:"BoardSerif";src:url("./assets/board-serif.woff2") format("woff2");font-display:swap}</style>
+<link rel="stylesheet" href="./assets/theme.css?v=1230e">
+<script src="./assets/guide.js?v=1230e" defer></script>
+<script src="./assets/item-parse.js?v=1230e" defer></script>
+<script src="./assets/item-compare.js?v=1230e" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要內容</a>
+<main id="main" class="wrap cmp-page">
+  <p class="cmp-back"><a class="btn" id="cmp-back" href="./">回養成中心</a></p>
+  <h1>裝備比較</h1>
+  <p class="muted">滑鼠停在裝備上按 Ctrl+C，把文字貼進來。不用看懂詞綴，看顏色和那一句就好。</p>
+  <label class="cmp-label" for="cmp-new">貼上想換的那件</label>
+  <textarea id="cmp-new" class="cmp-in" rows="8" placeholder="在這裡貼上 Item Class: 開頭的文字"></textarea>
+  <p class="cmp-label" id="cmp-build-h">要比哪一套</p>
+  <div class="cmp-builds" id="cmp-builds" role="group" aria-labelledby="cmp-build-h"></div>
+  <div id="cmp-old-wrap" hidden>
+    <label class="cmp-label" for="cmp-old">第一次比這個部位：貼上你現在穿的</label>
+    <textarea id="cmp-old" class="cmp-in" rows="6" placeholder="把身上那件也複製進來"></textarea>
+  </div>
+  <div id="cmp-result"></div>
+  <p class="tiny">裝備只存在你的瀏覽器，不會上傳。按「重來」只清這次貼上的文字，不會清掉已記下的身上裝備，也不會動到攻略進度。</p>
+</main>
+<noscript><p class="panel error">這個頁面需要開啟瀏覽器的指令碼功能才能顯示內容。</p></noscript>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var params = new URLSearchParams(location.search);
+  var from = params.get('build');
+  Promise.all([
+    fetch('./data/compare-config.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }),
+    fetch('./data/compare-weights.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }),
+    fetch('./data/builds.json', { cache: 'no-cache' }).then(function (r) { return r.json(); })
+  ]).then(function (xs) {
+    var cfg = xs[0], pack = xs[1], list = (xs[2].builds || []).filter(function (b) { return pack.builds[b.id]; });
+    var last = null, shell = null;
+    try { last = localStorage.getItem('poe2-board.compare.build'); } catch (e) {}
+    try { shell = localStorage.getItem('poe2-board.shell.build'); } catch (e) {}
+    var build = (from && pack.builds[from] && from) || (last && pack.builds[last] && last) || (shell && pack.builds[shell] && shell) || 'ice-shot';
+    var back = document.getElementById('cmp-back');
+    back.href = './?build=' + encodeURIComponent(build);
+    ItemCompare.mount({ cfg: cfg, pack: pack, builds: list, build: build });
+  }).catch(function () {
+    document.getElementById('cmp-result').innerHTML = '<p class="panel error">比較資料讀取失敗，請重新整理。</p>';
+  });
+});
+</script>
+</body>
+</html>

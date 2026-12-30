@@ -639,3 +639,35 @@ td.good{color:var(--ok);font-weight:700}td.bad{color:var(--red)}
 #rewards h3,#rewards h4{font-family:var(--sans)}
 #rewards .ck small{display:block;margin-top:4px;color:var(--dim);font-size:.9rem}
 .mods li,.ck,.src .tiny,#lowlife p{text-spacing-trim:space-all}
+
+/* ---------- 裝備比較 ---------- */
+.cmp-page{padding-bottom:28px}
+.cmp-page h1{margin:8px 0 8px;font-size:1.7rem}
+.cmp-back{margin:12px 0 0}
+.cmp-label{display:block;margin:16px 0 8px;font-weight:700;color:var(--gold-l)}
+.cmp-in{width:100%;min-height:148px;padding:12px;resize:vertical;border-radius:var(--r2);border:1px solid #4b3b26;color:var(--ivory);font:400 1rem/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--well);box-shadow:inset 0 2px 4px rgba(0,0,0,.7),0 0 0 1px rgba(200,164,92,.12)}
+.cmp-builds{display:grid;grid-template-columns:1fr;gap:10px}
+.cmp-build{width:100%;min-height:52px;font-size:1.05rem}
+.cmp-verdict{margin:16px 0 10px;padding:18px 14px;border-radius:var(--r);text-align:center}
+.cmp-verdict b{display:block;font:700 1.35rem/1.4 var(--sans);letter-spacing:.02em}
+.cmp-verdict.good{background:rgba(40,110,62,.35);box-shadow:inset 0 0 0 1px rgba(151,219,164,.7);color:#d9f8df}
+.cmp-verdict.bad{background:rgba(140,40,32,.38);box-shadow:inset 0 0 0 1px rgba(238,122,99,.7);color:#ffd9d0}
+.cmp-verdict.mid{background:rgba(140,110,28,.35);box-shadow:inset 0 0 0 1px rgba(234,185,82,.7);color:#ffe9b0}
+.cmp-verdict.na{background:rgba(80,80,80,.28);box-shadow:inset 0 0 0 1px rgba(200,200,200,.35);color:#eee}
+.cmp-reasons,.cmp-warns,.cmp-unk{margin:8px 0 12px;padding-left:1.2em}
+.cmp-warns{color:#ffcdbf}
+.cmp-item{margin:12px 0}
+.cmp-acts{display:grid;grid-template-columns:1fr;gap:10px;margin:14px 0}
+.cmp-acts .btn{width:100%;min-height:52px}
+.cmp-tbl{width:100%;border-collapse:collapse}
+.cmp-tbl th,.cmp-tbl td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.cmp-tbl tr.win td{color:var(--ok)}
+.cmp-tbl tr.lose td{color:#ffb9a9}
+.cmp-tbl tr.unk td{color:var(--amber)}
+.cmp-entry{margin:10px 0 14px}
+.cmp-entry .btn{width:100%;min-height:48px}
+@media (min-width:768px){
+  .cmp-builds{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cmp-acts{grid-template-columns:1fr 1fr}
+  .cmp-entry .btn{width:auto}
+}

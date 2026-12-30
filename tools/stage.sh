@@ -5,7 +5,7 @@
 set -e
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; S="${1:-/tmp/poe2-site}/poe2-board"
 rm -rf "$S"; mkdir -p "$S"; cd "$ROOT"
-cp -r index.html board.html assets data builds ice-shot "$S/"
+cp -r index.html board.html compare.html assets data builds ice-shot "$S/"
 find "$S" -name '*.b64' | while read -r f; do base64 -d "$f" > "${f%.b64}"; rm "$f"; done
 for f in OFL.txt board-serif.woff2 bronze_frame.webp button_plate.webp divider_gem.webp ember_vignette.webp gem_socket.webp medallion_base.webp obsidian_stone_tile.webp rare_header.webp unique_header.webp; do cp "$S/assets/$f" "$S/ice-shot/assets/"; done
 echo "$S"

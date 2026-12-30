@@ -20,7 +20,9 @@ node --test tests/ice-math.test.cjs
 echo "ice-math passed"
 node --test tests/char-code.test.cjs > /dev/null || { node --test tests/char-code.test.cjs; exit 1; }
 echo "char-code passed"
+node tests/item-parse.test.cjs
 node tests/site-smoke.cjs
+python3 tests/compare-smoke.py "http://127.0.0.1:$PORT/poe2-board/" $1
 python3 tests/eviscerate-smoke.py "http://127.0.0.1:$PORT/poe2-board/" $1
 python3 tests/frostflame-smoke.py "http://127.0.0.1:$PORT/poe2-board/" $1
 python3 tests/char-smoke.py "http://127.0.0.1:$PORT/poe2-board/" $1

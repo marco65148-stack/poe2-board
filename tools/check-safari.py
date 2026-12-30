@@ -23,7 +23,7 @@ from selenium.webdriver.webkitgtk.options import Options
 from selenium.webdriver.webkitgtk.service import Service
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-PAGES = {'冰霜': 'ice-shot/index.html', '剔骨': 'builds/eviscerate/index.html', '冰炎': 'builds/frostflame/index.html'}
+PAGES = {'冰霜': 'ice-shot/index.html', '剔骨': 'builds/eviscerate/index.html', '冰炎': 'builds/frostflame/index.html', '衰敗': 'builds/decay/index.html', '比較': 'compare.html'}
 OPEN = """document.querySelectorAll('details').forEach(e=>e.open=true);
 document.querySelectorAll('[data-act]').forEach(e=>0);for(let i=1;i<7;i++){const h=document.querySelector(`[data-act="${i}"]`);if(h&&h.getAttribute('aria-expanded')!='true')h.click()}
 const m=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='展開');if(m)m.click();window.guideLoadRest&&guideLoadRest()"""
@@ -65,9 +65,12 @@ def main():
         d.set_window_size(470, 900)
         for w in widths:
             for mine, (name, url) in [(m, x) for m in (False, True) for x in PAGES.items()]:
+                if mine and url == 'compare.html':
+                    continue
                 d.switch_to.default_content()
                 d.get(base + 'frame.html')
-                d.execute_script("const f=document.getElementById('f');f.style.width=arguments[0]+'px';f.src=arguments[1]", w, f'poe2-board/{url}?embed=1')
+                src = f'poe2-board/{url}' + ('' if url == 'compare.html' else '?embed=1')
+                d.execute_script("const f=document.getElementById('f');f.style.width=arguments[0]+'px';f.src=arguments[1]", w, src)
                 time.sleep(4)
                 d.switch_to.frame(d.find_element('id', 'f'))
                 if mine:
