@@ -413,6 +413,38 @@ with sync_playwright() as p:
         page.on('response', lambda r: errs.append(f'{r.status} {r.url}') if r.status >= 400 else None)
         page.goto(base + 'compare.html')
         page.evaluate('localStorage.clear()')
+        page.goto(base + 'compare.html?build=ice-shot')
+        page.locator('#cmp-new').wait_for()
+        ice_new, ice_old = SAMPLES['ice-shot'][0][1], SAMPLES['ice-shot'][0][2]
+        page.locator('#cmp-new').fill(ice_new)
+        page.locator('.cmp-verdict').wait_for()
+        assert '這個部位還沒記下你身上穿的' in page.locator('#cmp-result').inner_text()
+        page.locator('#cmp-old').fill(ice_old)
+        page.locator('.cmp-verdict').wait_for()
+        assert '換這件比較好' in page.locator('.cmp-verdict').inner_text() or '不用換' in page.locator('.cmp-verdict').inner_text() or '差不多' in page.locator('.cmp-verdict').inner_text()
+        saved = page.evaluate('JSON.parse(localStorage.getItem("poe2-board.compare.gear")||"{}")')
+        assert 'ice-shot' in saved and 'bow' in saved['ice-shot']
+        page.locator('[data-build="eviscerate"]').click()
+        page.locator('.cmp-verdict').wait_for()
+        body = page.locator('#cmp-result').inner_text()
+        assert 'Dust String' not in body, body
+        assert '這個部位還沒記下你身上穿的' in body, body
+        saved = page.evaluate('JSON.parse(localStorage.getItem("poe2-board.compare.gear")||"{}")')
+        assert 'ice-shot' in saved and 'bow' in saved['ice-shot']
+        assert 'eviscerate' not in saved or 'bow' not in saved.get('eviscerate', {})
+        page.locator('[data-build="ice-shot"]').click()
+        page.locator('#cmp-reset').click()
+        page.evaluate('localStorage.clear()')
+        page.locator('#cmp-new').fill(ice_new)
+        page.locator('#cmp-old-wrap').wait_for()
+        helm = SAMPLES['ice-shot'][2][2]
+        page.locator('#cmp-old').fill(helm)
+        page.locator('.cmp-verdict').wait_for()
+        body = page.locator('#cmp-result').inner_text()
+        assert '兩件裝備的部位不同' in body, body
+        saved = page.evaluate('JSON.parse(localStorage.getItem("poe2-board.compare.gear")||"{}")')
+        assert not saved.get('ice-shot', {}).get('bow'), saved
+        page.evaluate('localStorage.clear()')
         for build in SAMPLES:
             run(page, build, width)
         page.close()
