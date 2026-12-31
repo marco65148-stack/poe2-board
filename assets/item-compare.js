@@ -227,10 +227,18 @@
 
     function setBuild(id) {
       if (!pack.builds[id]) id = 'ice-shot';
+      if (id !== state.build) {
+        state.oldText = '';
+        $('#cmp-old').value = '';
+      }
       state.build = id;
       save(STORE_BUILD, id);
       document.documentElement.setAttribute('data-theme', (builds.filter(function (b) { return b.id === id; })[0] || {}).theme || 'ice');
       render();
+    }
+
+    function wrongSlot(item) {
+      return state.neu && state.neu.slot && item && item.slot && item.slot !== state.neu.slot;
     }
 
     function parseNow() {
@@ -271,6 +279,8 @@
         return;
       }
 
+      var mismatch = wrongSlot(state.old);
+      if (mismatch) state.old = null;
       var needOld = !state.old || !state.old.ok;
       $('#cmp-old-wrap').hidden = !needOld && !!stored(state.neu.slot);
       if (needOld) $('#cmp-old-wrap').hidden = false;
@@ -281,7 +291,7 @@
 
       var html = '<div class="cmp-verdict ' + view.cls + '" role="status"><b>' + view.mark + ' ' + view.text + '</b>';
       html += '<p class="tiny">評分僅供參考，精確值看 Path of Building 2。權重是經驗值。</p></div>';
-      html += '<ul class="cmp-reasons">' + (needOld ? ['這個部位還沒記下你身上穿的，先把現在穿的那件貼上'] : cmp.reasons).map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>';
+      html += '<ul class="cmp-reasons">' + (mismatch ? ['兩件裝備的部位不同，請重新貼上現在穿的同部位裝備。'] : needOld ? ['這個部位還沒記下你身上穿的，先把現在穿的那件貼上'] : cmp.reasons).map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>';
       if (cmp.warns.length) html += '<ul class="cmp-warns">' + cmp.warns.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>';
       html += itemCard(state.neu, '撿到的／想換的');
       if (state.old && state.old.ok) html += itemCard(state.old, '你現在穿的');
@@ -321,13 +331,14 @@
     document.getElementById('cmp-new').addEventListener('input', function () {
       state.neuText = this.value;
       state.oldText = '';
+      $('#cmp-old').value = '';
       render();
     });
     document.getElementById('cmp-old').addEventListener('input', function () {
       state.oldText = this.value;
       if (state.neu && state.neu.slot && state.oldText) {
         var parsed = ItemParse.parseItem(state.oldText);
-        if (parsed.ok) remember(state.neu.slot, state.oldText, parsed);
+        if (parsed.ok && !wrongSlot(parsed)) remember(state.neu.slot, state.oldText, parsed);
       }
       render();
     });
