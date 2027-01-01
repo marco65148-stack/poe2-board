@@ -251,7 +251,7 @@
     return out;
   }
 
-  var api = { parseItem: parseItem, slotOf: slotOf, SLOT_ZH: SLOT_ZH };
+  var api = { parseMod: parseMod, parseItem: parseItem, slotOf: slotOf, SLOT_ZH: SLOT_ZH };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.ItemParse = api;
 })(typeof window !== 'undefined' ? window : global);

@@ -641,6 +641,8 @@ td.good{color:var(--ok);font-weight:700}td.bad{color:var(--red)}
 .mods li,.ck,.src .tiny,#lowlife p{text-spacing-trim:space-all}
 
 /* ---------- 裝備比較 ---------- */
+.cmp-advice>summary{font-family:var(--sans);line-height:1.65}
+.cmp-advice span{min-width:0;overflow-wrap:anywhere}
 .cmp-page{padding-bottom:28px}
 .cmp-page h1{margin:8px 0 8px;font-size:1.7rem}
 .cmp-back{margin:12px 0 0}

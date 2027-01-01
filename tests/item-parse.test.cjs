@@ -214,3 +214,37 @@ ok('weapon mismatch warning', () => {
 });
 
 console.log('item-parse passed');
+
+require('../assets/item-advice.js');
+function advice(slot, mods, build = 'ice-shot', rarity = '稀有', old) {
+  const item = parse.parseItem('物品種類：' + slot + '\n稀有度：' + rarity + '\n樣本（階級：1）\n--------\n物品等級：82\n' + mods);
+  const before = JSON.stringify(item);
+  const result = ItemAdvice.inspect(item, build, cmp.compare(item, old, pack, build), pack.builds[build].weapons);
+  assert.equal(JSON.stringify(item), before);
+  return result;
+}
+const blue = advice('鞋子', '+31% 火焰抗性（固定）\n增加30%移動速度', 'ice-shot', '魔法');
+assert.match(advice('戒指', '+10全部能力值').space, /已辨識 1 條/);
+assert.equal(blue.action, '留著改造');
+assert.match(blue.space, /共剩 1 個空位.*藍裝還能改造/);
+assert.equal(blue.rows[1].tier, undefined);
+const bow = advice('弓', '{ Prefix Modifier (Tier: 2) }\nAdds 4 to 10 Physical Damage\n後綴：增加11%攻擊速度（階級：1）');
+assert.equal(bow.rows[0].where, '加在裝備本身');
+assert.equal(bow.rules.filter(r => r.hit).length, 2);
+assert.match(bow.space, /前綴剩 2 個，後綴剩 2 個/);
+assert.equal(advice('弓', '附加100至300物理傷害').rules[1].status, '需按 Alt 確認階級');
+assert.equal(advice('戒指', '+20%火焰抗性\n+15%火焰抗性').action, '直接賣商人');
+assert.equal(advice('戒指', '攻擊附加3至5物理傷害 (Tier: 3)').action, '自己用');
+assert.equal(advice('戒指', '攻擊附加3至5物理傷害', 'frostflame').rows[0].use, '沒用');
+for (const id of ['ice-shot', 'eviscerate', 'decay']) {
+  const a = advice('項鍊', '增加20%施法速度\n+2全部冰冷法術技能等級', id);
+  assert.ok(a.rows.every(r => r.use === '沒用'));
+  assert.equal(a.action, '上市集賣');
+}
+assert.equal(advice('長杖', '67%更多法術傷害\n43%額外元素傷害\n+3全部法術技能等級\n增加34%施法速度', 'frostflame').rules.filter(r => r.hit).length, 4);
+assert.equal(advice('雙手劍', '全部近戰技能的等級+2', 'eviscerate').rules[3].status, '未達標');
+assert.equal(advice('匕首', '增加20%攻擊速度', 'decay').action, '自己用');
+assert.match(advice('弓', '+2全部投射物技能等級', 'ice-shot', '傳奇').space, /不套用/);
+const boots = parse.parseItem('物品種類：鞋子\n稀有度：稀有\n--------\n增加35%移動速度\n+120最大生命');
+assert.equal(advice('鞋子', '增加30%移動速度', 'ice-shot', '稀有', boots).action, '留著改造');
+console.log('太刀三步判斷通過');
