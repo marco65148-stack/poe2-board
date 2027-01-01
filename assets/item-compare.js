@@ -235,6 +235,7 @@
       save(STORE_BUILD, id);
       document.documentElement.setAttribute('data-theme', (builds.filter(function (b) { return b.id === id; })[0] || {}).theme || 'ice');
       render();
+      $('#cmp-equipped').innerHTML = ItemAdvice.equipped(load('poe2-board.myChar', null), id, pack, STAT_META);
     }
 
     function wrongSlot(item) {
@@ -250,12 +251,19 @@
       else state.old = null;
     }
 
+    // 外文原文留在輸入框，未辨識的行用行號對照。
+    function lineLabel(item, text) {
+      if (!/[a-z]/i.test(text)) return text;
+      var index = item.raw.split('\n').findIndex(function (line) { return line.trim() === text; });
+      return index < 0 ? '請對照貼上的原文' : '原文第 ' + (index + 1) + ' 行';
+    }
+
     function itemCard(item, title) {
       if (!item) return '';
-      var unk = item.unknown.length ? '<p class="tiny">未辨識：' + item.unknown.map(esc).join('、') + '</p>' : '';
+      var unk = item.unknown.length ? '<p class="tiny">未辨識：' + item.unknown.map(function (t) { return esc(lineLabel(item, t)); }).join('、') + '</p>' : '';
       return '<article class="panel cmp-item"><h3>' + esc(title) + '</h3><p><b>' + phrase(item.name || '未辨識') + '</b></p>' +
-        '<p class="tiny">' + esc(item.rarity || '未辨識') + '・' + esc(item.slotZh || item.itemClass || '部位未辨識') +
-        (item.base && item.base !== item.name ? '・' + esc(item.base) : '') +
+        '<p class="tiny">' + esc(item.rarity || '未辨識') + '・' + esc(ItemParse.SLOT_ZH[item.slot] || '部位未辨識') +
+        (item.base && item.base !== item.name ? '・' + phrase(item.base) : '') +
         (item.itemLevel ? '・物品等級 ' + item.itemLevel : '') + '</p>' + unk + '</article>';
     }
 
@@ -273,7 +281,7 @@
         return;
       }
       if (!state.neu || !state.neu.ok) {
-        var junk = (state.neu && state.neu.unknown.length ? state.neu.unknown : [state.neuText]).map(function (t) { return '<li>未辨識：' + esc(t) + '</li>'; }).join('');
+        var junk = (state.neu && state.neu.unknown.length ? state.neu.unknown : [state.neuText]).map(function (t) { return '<li>未辨識：' + esc(lineLabel(state.neu, t)) + '</li>'; }).join('');
         result.innerHTML = '<div class="cmp-verdict na"><b>⚪ 資料不足</b><p>這段文字看不出是裝備。讀不懂的行列在下面，沒有用猜的。</p></div><ul class="cmp-unk">' + junk + '</ul>';
         $('#cmp-old-wrap').hidden = true;
         return;
@@ -290,9 +298,10 @@
       if (needOld) view = { cls: 'na', mark: '⚪', text: '資料不足' };
 
       var html = '<div class="cmp-verdict ' + view.cls + '" role="status"><b>' + view.mark + ' ' + view.text + '</b>';
-      html += '<p class="tiny">評分僅供參考，精確值看 Path of Building 2。權重是經驗值。</p></div>';
+      html += '<p class="tiny">評分僅供參考，精確值看配裝模擬器。權重是經驗值。</p></div>';
       html += '<ul class="cmp-reasons">' + (mismatch ? ['兩件裝備的部位不同，請重新貼上現在穿的同部位裝備。'] : needOld ? ['這個部位還沒記下你身上穿的，先把現在穿的那件貼上'] : cmp.reasons).map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>';
       if (cmp.warns.length) html += '<ul class="cmp-warns">' + cmp.warns.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>';
+      html += ItemAdvice.render(state.neu, state.build, cmp, pack, STAT_META);
       html += itemCard(state.neu, '撿到的／想換的');
       if (state.old && state.old.ok) html += itemCard(state.old, '你現在穿的');
 
@@ -300,7 +309,7 @@
         html += '<details class="fold" id="cmp-table"><summary>詞綴對照</summary><div class="fold-body"><div class="tbl-wrap"><table class="cmp-tbl"><thead><tr><th>項目</th><th>新的</th><th>身上</th></tr></thead><tbody>';
         cmp.rows.forEach(function (r) {
           var cls = r.unk ? 'unk' : r.win ? 'win' : r.lose ? 'lose' : '';
-          html += '<tr class="' + cls + '"><td>' + esc(r.zh) + '</td><td>' + esc(fmt(r.neu)) + '</td><td>' + esc(fmt(r.old)) + '</td></tr>';
+          html += '<tr class="' + cls + '"><td>' + esc(r.unk ? lineLabel(r.id === 'unk' ? state.neu : state.old, r.zh) : r.zh) + '</td><td>' + esc(fmt(r.neu)) + '</td><td>' + esc(fmt(r.old)) + '</td></tr>';
         });
         html += '</tbody></table></div></div></details>';
       }
@@ -311,11 +320,11 @@
       html += '</div>';
 
       if (state.neu.rarity === '傳奇') {
-        html += '<p><a class="btn mk" target="_blank" rel="noopener noreferrer" href="' + esc(ninjaUrl(cfg, state.neu)) + '">去 poe.ninja 看這類傳奇</a></p>';
+        html += '<p><a class="btn mk" target="_blank" rel="noopener noreferrer" href="' + esc(ninjaUrl(cfg, state.neu)) + '">去忍者網看這類傳奇</a></p>';
       } else if (state.neu.rarity === '稀有' || state.neu.rarity === '魔法') {
         html += '<p><a class="btn mk" target="_blank" rel="noopener noreferrer" href="' + esc(cfg.tradeBase) + '">去交易站看類似的</a></p>';
       }
-      html += '<p class="tiny">聯盟：' + esc(cfg.league) + '。價格每天會變，這裡不幫你查價。</p>';
+      html += '<p class="tiny">本聯盟的價格每天會變，這裡不幫你查價。</p>';
       result.innerHTML = html;
     }
 

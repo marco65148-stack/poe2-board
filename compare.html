@@ -9,10 +9,11 @@
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%2307080B'/><path d='M16 4l3 8 8 3-8 3-3 8-3-8-8-3 8-3z' fill='none' stroke='%23C8A45C' stroke-width='1.6'/></svg>">
 <style>@font-face{font-family:"BoardSerif";src:url("./assets/board-serif.woff2") format("woff2");font-display:swap}</style>
-<link rel="stylesheet" href="./assets/theme.css?v=1230f">
+<link rel="stylesheet" href="./assets/theme.css?v=0101a">
 <script src="./assets/guide.js?v=1230f" defer></script>
-<script src="./assets/item-parse.js?v=1230f" defer></script>
-<script src="./assets/item-compare.js?v=1230f" defer></script>
+<script src="./assets/item-parse.js?v=0101a" defer></script>
+<script src="./assets/item-advice.js?v=0101b" defer></script>
+<script src="./assets/item-compare.js?v=0101b" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">跳到主要內容</a>
@@ -21,7 +22,7 @@
   <h1>裝備比較</h1>
   <p class="muted">滑鼠停在裝備上按 Ctrl+C，把文字貼進來。不用看懂詞綴，看顏色和那一句就好。</p>
   <label class="cmp-label" for="cmp-new">貼上想換的那件</label>
-  <textarea id="cmp-new" class="cmp-in" rows="8" placeholder="在這裡貼上 Item Class: 開頭的文字"></textarea>
+  <textarea id="cmp-new" class="cmp-in" rows="8" placeholder="在這裡貼上完整的裝備文字"></textarea>
   <p class="cmp-label" id="cmp-build-h">要比哪一套</p>
   <div class="cmp-builds" id="cmp-builds" role="group" aria-labelledby="cmp-build-h"></div>
   <div id="cmp-old-wrap" hidden>
@@ -30,6 +31,7 @@
   </div>
   <div id="cmp-result"></div>
   <p class="tiny">裝備只存在你的瀏覽器，不會上傳。按「重來」只清這次貼上的文字，不會清掉已記下的身上裝備，也不會動到攻略進度。</p>
+  <section><b class="cmp-label">你身上的裝備</b><div id="cmp-equipped"></div></section>
 </main>
 <noscript><p class="panel error">這個頁面需要開啟瀏覽器的指令碼功能才能顯示內容。</p></noscript>
 <script>

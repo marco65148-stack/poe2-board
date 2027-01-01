@@ -415,10 +415,35 @@ with sync_playwright() as p:
         page.evaluate('localStorage.clear()')
         page.goto(base + 'compare.html?build=ice-shot')
         page.locator('#cmp-new').wait_for()
+        assert '到流派頁貼上角色代碼' in page.locator('#cmp-equipped').inner_text()
+        page.evaluate('''localStorage.setItem('poe2-board.myChar', JSON.stringify({items:[
+          {slot:'Boots',rar:'magic',baseZh:'測試鞋子',ilvl:82,impZh:['+10%火焰抗性'],modsZh:['增加30%移動速度']},
+          {slot:'Weapon 1',rar:'rare',baseZh:'教徒之弓',modsZh:['+12敏捷']},
+          {slot:'Weapon 1 Swap',rar:'unique',zh:'希望之火'},
+          ...['Ring 1','Amulet','Helmet','Charm 1'].map(slot=>({slot,rar:'rare',baseZh:'測試裝備'}))
+        ]}))''')
+        page.reload()
+        equipped = page.locator('#cmp-equipped')
+        assert equipped.locator('details[open]').count() == 0
+        for label in ['戒指 1','項鍊','頭盔','護符 1','武器組二・主手・希望之火','資料不足：角色資料裡沒有這件的詞綴。']:
+            assert label in equipped.inner_text(), label
+        for note in ['物品等級只供參考','到市集找裝備時','這裡是照原則判斷','依太刀遊戲社']:
+            assert equipped.text_content().count(note) == 1
+        page.locator('#cmp-equipped summary').first.click()
+        gear = page.locator('#cmp-equipped').inner_text()
+        assert '測試鞋子' in gear and '藍裝還能改造' in gear and '資料不足' in gear
+        page.locator('#cmp-new').fill('Item Class: Bows\nRarity: Rare\nTest\n--------\n{ Prefix Modifier (Tier: 2) }\nAdds 4 to 10 Physical Damage')
+        page.locator('#cmp-result .cmp-advice summary').click()
+        result = page.locator('#cmp-result').inner_text()
+        assert '附加物理傷害 3 階以上' in result and '2 階' in result and '加在裝備本身' in result and 'Tier' not in result and 'Prefix' not in result
+        page.locator('#cmp-reset').click()
+        page.evaluate('localStorage.clear()')
         ice_new, ice_old = SAMPLES['ice-shot'][0][1], SAMPLES['ice-shot'][0][2]
         page.locator('#cmp-new').fill(ice_new)
         page.locator('.cmp-verdict').wait_for()
         assert '這個部位還沒記下你身上穿的' in page.locator('#cmp-result').inner_text()
+        result = page.locator('#cmp-result').inner_text()
+        assert 'Storm Needle' in result and 'Expert Dualstring Bow' in result and '自己用：' in result, result
         page.locator('#cmp-old').fill(ice_old)
         page.locator('.cmp-verdict').wait_for()
         assert '換這件比較好' in page.locator('.cmp-verdict').inner_text() or '不用換' in page.locator('.cmp-verdict').inner_text() or '差不多' in page.locator('.cmp-verdict').inner_text()
@@ -444,6 +469,11 @@ with sync_playwright() as p:
         assert '兩件裝備的部位不同' in body, body
         saved = page.evaluate('JSON.parse(localStorage.getItem("poe2-board.compare.gear")||"{}")')
         assert not saved.get('ice-shot', {}).get('bow'), saved
+        page.reload()
+        page.locator('#cmp-new').fill(ice_new.split('+2 to Level')[0])
+        page.locator('#cmp-old').fill(ice_new)
+        result = page.locator('#cmp-result').inner_text()
+        assert all(t in result for t in ['不用換，身上的比較好', '留著改造：', '所以建議可能不同']), result
         page.evaluate('localStorage.clear()')
         for build in SAMPLES:
             run(page, build, width)
